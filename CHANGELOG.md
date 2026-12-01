@@ -2,6 +2,17 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.13.0] - 2026-12-01
+
+### Adicionado
+
+- interface web do ClassClavis publicada na raiz do Worker de homologação;
+- separação explícita entre o acesso humano à aplicação e o endpoint técnico de saúde.
+
+### Alterado
+
+- mensagens de acesso administrativo adequadas ao ambiente publicado.
+
 ## [0.12.0] - 2026-12-01
 
 ### Alterado

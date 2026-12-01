@@ -61,7 +61,7 @@ async function initialize() {
 function showAccessPanel(invalid = false) {
   $("#workspace").classList.add("hidden");
   $("#access-panel").classList.remove("hidden");
-  if (invalid) $("#access-panel .access-card p:last-child").textContent = "O token desta sessão expirou ou não é válido. Reinicie o servidor local e use o novo endereço gerado.";
+  if (invalid) $("#access-panel .access-card p:last-child").textContent = "A sessão administrativa expirou ou não é válida. Abra novamente o ClassClavis pelo acesso autorizado.";
 }
 
 function renderAll() {
