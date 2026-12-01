@@ -26,6 +26,6 @@ ClassPuente autentica o contexto Moodle ou LTI. O ClassClavis verifica institui�
 
 ## Identidade externa na homologação
 
-O Moodle IFSC está cadastrado como provedor-piloto LTI 1.3. Isso apenas prepara o modelo de dados e a interface: a versão 0.9.0 não registra uma ferramenta no Moodle, não recebe lançamentos LTI reais e não altera salas ou usuários.
+O Moodle IFSC está cadastrado como provedor-piloto LTI 1.3. Isso apenas prepara o modelo de dados e a interface: a versão 0.10.0 não registra uma ferramenta no Moodle, não recebe lançamentos LTI reais e não altera salas ou usuários.
 
 Ao vincular uma identidade, o ClassClavis calcula `SHA-256(provedor + emissor + subject)`. O `subject` original não é persistido nem devolvido nas listagens. Uma resolução posterior repete o cálculo e encontra a pessoa ativa correspondente.

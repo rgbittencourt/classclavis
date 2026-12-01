@@ -154,7 +154,13 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
       headers: { Origin: "https://site-nao-autorizado.example", "Access-Control-Request-Method": "GET" }
     });
     assert.equal(deniedPreflight.status, 403);
-    assert.equal((await fetch(`${base}/api/v1/health`)).status, 200);
+    const health = await (await fetch(`${base}/api/v1/health`)).json();
+    assert.equal(health.version, "0.10.0");
+    assert.equal(health.signingKeyMode, "ephemeral");
+    const jwks = await (await fetch(`${base}/api/v1/jwks`)).json();
+    assert.equal(jwks.keys.length, 1);
+    assert.equal(jwks.keys[0].kid, health.signingKeyId);
+    assert.equal(jwks.keys[0].d, undefined);
     assert.equal((await fetch(`${base}/api/v1/dashboard`)).status, 401);
     const headers = { Authorization: "Bearer test-owner-token" };
     const dashboard = await (await fetch(`${base}/api/v1/dashboard`, { headers })).json();

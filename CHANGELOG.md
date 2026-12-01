@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.10.0] - 2026-12-01
+
+### Adicionado
+
+- chave Ed25519 persistente por `CLASSCLAVIS_SIGNING_KEY_B64`;
+- identificador `kid` nas concessões assinadas;
+- endpoint público `GET /api/v1/jwks` sem material privado;
+- diagnóstico do modo e identificador da chave no health check;
+- gerador local de chave e guia de preparação para hospedagem.
+
 ## [0.9.0] - 2026-12-01
 
 ### Adicionado

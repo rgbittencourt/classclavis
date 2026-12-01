@@ -4,7 +4,7 @@
 
 O ClassPuente obtém o contexto autenticado do Moodle sem expor credenciais ao aplicativo de aula. Quando houver LTI, os identificadores devem ser estáveis, pseudonimizados e limitados ao contexto necessário.
 
-Na homologação v0.9.0, o provedor `moodle_ifsc` usa o emissor `https://moodle.ifsc.edu.br` e protocolo `lti13`. Esse registro é declarativo: ainda não existe troca de chaves ou lançamento LTI real. O futuro adaptador deverá validar assinatura, emissor, público e `nonce` antes de solicitar a resolução ao ClassClavis.
+Na homologação v0.10.0, o provedor `moodle_ifsc` usa o emissor `https://moodle.ifsc.edu.br` e protocolo `lti13`. Esse registro é declarativo: ainda não existe troca de chaves ou lançamento LTI real. O futuro adaptador deverá validar assinatura, emissor, público e `nonce` antes de solicitar a resolução ao ClassClavis.
 
 O identificador LTI (`sub`) nunca deve aparecer em relatórios ou interfaces administrativas. O ClassClavis conserva apenas uma impressão digital abreviada para diagnóstico e o hash integral para correspondência.
 

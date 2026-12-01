@@ -8,8 +8,8 @@ function decode(value) {
   return Buffer.from(value, "base64url").toString("utf8");
 }
 
-export function signGrant(payload, privateKeyPem) {
-  const header = { alg: "EdDSA", typ: "CLASS-CLAVIS", v: 1 };
+export function signGrant(payload, privateKeyPem, { keyId } = {}) {
+  const header = { alg: "EdDSA", typ: "CLASS-CLAVIS", v: 1, ...(keyId ? { kid: keyId } : {}) };
   const body = { ...payload };
   const message = `${encode(header)}.${encode(body)}`;
   const signature = sign(null, Buffer.from(message), createPrivateKey(privateKeyPem));
@@ -29,7 +29,7 @@ export function verifyGrant(token, publicKeyPem, { now = new Date() } = {}) {
     const instant = (now instanceof Date ? now : new Date(now)).getTime();
     if (payload.nbf && instant < Date.parse(payload.nbf)) return { valid: false, reason: "not_yet_valid" };
     if (payload.exp && instant > Date.parse(payload.exp)) return { valid: false, reason: "expired" };
-    return { valid: true, payload };
+    return { valid: true, header, payload };
   } catch {
     return { valid: false, reason: "malformed" };
   }
