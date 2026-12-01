@@ -1,4 +1,4 @@
-const state = { token: "", dashboard: null, institutions: [], applications: [], users: [], invitations: [], licenses: [], audit: [] };
+const state = { token: "", dashboard: null, institutions: [], applications: [], users: [], invitations: [], identityProviders: [], identities: [], licenses: [], audit: [] };
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
@@ -44,10 +44,10 @@ async function initialize() {
   state.token = obtainToken();
   if (!state.token) return showAccessPanel();
   try {
-    const [me, dashboard, institutions, applications, users, invitations, licenses, audit] = await Promise.all([
-      api("/me"), api("/dashboard"), api("/institutions"), api("/applications"), api("/users"), api("/invitations"), api("/licenses"), api("/audit-events?limit=100")
+    const [me, dashboard, institutions, applications, users, invitations, identityProviders, identities, licenses, audit] = await Promise.all([
+      api("/me"), api("/dashboard"), api("/institutions"), api("/applications"), api("/users"), api("/invitations"), api("/identity-providers"), api("/external-identities"), api("/licenses"), api("/audit-events?limit=100")
     ]);
-    Object.assign(state, { dashboard, institutions, applications, users, invitations, licenses, audit });
+    Object.assign(state, { dashboard, institutions, applications, users, invitations, identityProviders, identities, licenses, audit });
     $("#owner-name").textContent = me.name;
     $("#workspace").classList.remove("hidden");
     renderAll();
@@ -77,10 +77,13 @@ function renderAll() {
   $("#applications-grid").innerHTML = state.applications.map((app) => `<article class="app-card"><div><p class="eyebrow">ECOSSISTEMA CLASS</p><h3>${app.name}</h3><p>${app.features} recurso(s) de acesso catalogado(s).</p></div><div class="app-card__meta"><span class="status ${app.status}">${statusLabel(app.status)}</span><span>${app.slug}</span></div></article>`).join("");
   $("#users-body").innerHTML = state.users.map((user) => `<tr><td><strong>${user.displayName || "Sem nome"}</strong>${user.isOwner ? " · Proprietário" : ""}</td><td>${user.email || "—"}</td><td>${roleLabel(user.isOwner ? "owner" : user.role)}</td><td>${user.institutionName || "Acesso global"}</td><td><span class="status">${statusLabel(user.status)}</span></td></tr>`).join("");
   renderInvitations();
+  renderIdentities();
   renderLicenses();
   renderAudit();
   $("#license-institution").innerHTML = state.institutions.map((item) => `<option value="${item.id}">${item.name}</option>`).join("");
   $("#license-user").innerHTML = state.users.filter((item) => item.status === "active").map((item) => `<option value="${item.id}">${item.displayName || item.email}</option>`).join("");
+  $("#identity-user").innerHTML = state.users.filter((item) => item.status === "active").map((item) => `<option value="${item.id}">${item.displayName || item.email}</option>`).join("");
+  $("#identity-provider").innerHTML = state.identityProviders.map((item) => `<option value="${item.slug}">${item.name} · ${item.protocol.toUpperCase()} (${statusLabel(item.status)})</option>`).join("");
   $("#invitation-institution").innerHTML = state.institutions.map((item) => `<option value="${item.id}">${item.name}</option>`).join("");
   $("#license-apps").innerHTML = state.applications.map((app) => `<label><input type="checkbox" name="application" value="${app.slug}">${app.name}</label>`).join("");
   const expiry = new Date(); expiry.setFullYear(expiry.getFullYear() + 1);
@@ -92,6 +95,11 @@ function renderAll() {
 function renderInvitations() {
   $("#invitations-empty").classList.toggle("hidden", state.invitations.length > 0);
   $("#invitations-body").innerHTML = state.invitations.map((item) => `<tr><td><strong>${item.email}</strong></td><td>${item.institutionName || "—"}</td><td>${roleLabel(item.intendedRole)}</td><td>${formatDate(item.expiresAt, false)}</td><td><span class="status ${item.status}">${statusLabel(item.status)}</span></td></tr>`).join("");
+}
+
+function renderIdentities() {
+  $("#identities-empty").classList.toggle("hidden", state.identities.length > 0);
+  $("#identities-body").innerHTML = state.identities.map((item) => `<tr><td><strong>${item.displayName}</strong></td><td>${item.providerName || item.provider}</td><td><code>${item.subjectFingerprint}…</code></td><td>${formatDate(item.lastSeenAt)}</td></tr>`).join("");
 }
 
 function renderLicenses() {
@@ -168,6 +176,31 @@ async function acceptInvitation(event) {
   }
 }
 
+async function linkIdentity(event) {
+  event.preventDefault();
+  if (event.submitter?.value === "cancel") return $("#identity-dialog").close();
+  $("#identity-error").textContent = "";
+  try {
+    await api("/external-identities", { method: "POST", body: JSON.stringify({
+      userId: $("#identity-user").value,
+      providerSlug: $("#identity-provider").value,
+      subject: $("#identity-subject").value
+    }) });
+    [state.identities, state.audit] = await Promise.all([api("/external-identities"), api("/audit-events?limit=100")]);
+    $("#identity-dialog").close();
+    $("#identity-subject").value = "";
+    renderIdentities(); renderAudit();
+    selectView("identities"); toast("Identidade vinculada sem armazenar o identificador original.");
+  } catch (error) {
+    const messages = {
+      external_identity_already_linked: "Esta identidade já pertence a outra pessoa.",
+      invalid_external_subject: "O identificador informado não é válido.",
+      user_not_found_or_inactive: "A pessoa selecionada não está ativa."
+    };
+    $("#identity-error").textContent = messages[error.message] || "Não foi possível vincular a identidade.";
+  }
+}
+
 function toggleLicenseSubject() {
   const individual = $("#license-subject-type").value === "user";
   $("#license-user-label").classList.toggle("hidden", !individual);
@@ -176,7 +209,7 @@ function toggleLicenseSubject() {
 
 function statusLabel(value) { return ({ active: "Ativo", pilot: "Piloto", pending: "Pendente", allowed: "Permitido", revoked: "Revogado" })[value] || value || "—"; }
 function roleLabel(value) { return ({ owner: "Proprietário", institution_admin: "Administrador institucional", campus_manager: "Gestor de câmpus", teacher: "Professor", student: "Estudante", auditor: "Auditor" })[value] || value || "—"; }
-function eventLabel(value) { return ({ license_issued: "Licença emitida", invitation_created: "Convite criado", invitation_revoked: "Convite revogado" })[value] || value?.replaceAll("_", " ") || "—"; }
+function eventLabel(value) { return ({ license_issued: "Licença emitida", invitation_created: "Convite criado", invitation_revoked: "Convite revogado", invitation_accepted: "Convite aceito", external_identity_linked: "Identidade vinculada", external_identity_resolved: "Identidade reconhecida" })[value] || value?.replaceAll("_", " ") || "—"; }
 function reasonLabel(value) { return ({ owner_action: "Ação do proprietário" })[value] || value || "—"; }
 function formatDate(value, time = true) { if (!value) return "—"; return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", ...(time ? { timeStyle: "short" } : {}) }).format(new Date(value)); }
 function toast(message) { const node = $("#toast"); node.textContent = message; node.classList.add("show"); setTimeout(() => node.classList.remove("show"), 3200); }
@@ -185,9 +218,11 @@ $$('.tab').forEach((tab) => tab.addEventListener("click", () => selectView(tab.d
 $$('[data-go]').forEach((button) => button.addEventListener("click", () => selectView(button.dataset.go)));
 $("#open-license-dialog").addEventListener("click", () => $("#license-dialog").showModal());
 $("#open-invitation-dialog").addEventListener("click", () => $("#invitation-dialog").showModal());
+$("#open-identity-dialog").addEventListener("click", () => $("#identity-dialog").showModal());
 $("#license-form").addEventListener("submit", issueLicense);
 $("#invitation-form").addEventListener("submit", createInvitation);
 $("#license-subject-type").addEventListener("change", toggleLicenseSubject);
 $("#accept-invitation-form").addEventListener("submit", acceptInvitation);
+$("#identity-form").addEventListener("submit", linkIdentity);
 $("#logout").addEventListener("click", () => { sessionStorage.removeItem("classclavis_owner_token"); location.reload(); });
 initialize();

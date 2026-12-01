@@ -97,6 +97,25 @@ test("licença individual fica vinculada apenas ao usuário ativo", () => {
   db.close();
 });
 
+test("identidade Moodle guarda somente hash e resolve a pessoa ativa", () => {
+  const db = openDatabase(":memory:");
+  const repo = createRepository(db);
+  const subject = "lti-subject-secreto-14617";
+  const linked = repo.linkExternalIdentity({
+    userId: "user_owner_rogerio", providerSlug: "moodle_ifsc", subject
+  });
+  assert.equal(linked.subjectFingerprint.length, 12);
+  const stored = db.prepare("SELECT subject_hash AS subjectHash FROM external_identities WHERE id = ?").get(linked.id);
+  assert.equal(stored.subjectHash.length, 64);
+  assert.equal(stored.subjectHash.includes(subject), false);
+  const resolved = repo.resolveExternalIdentity({ providerSlug: "moodle_ifsc", subject });
+  assert.equal(resolved.userId, "user_owner_rogerio");
+  assert.equal(resolved.displayName, "Prof. Rogério Bittencourt");
+  assert.equal(repo.externalIdentities()[0].lastSeenAt !== null, true);
+  assert.throws(() => repo.resolveExternalIdentity({ providerSlug: "moodle_ifsc", subject: "outro-subject" }), /external_identity_not_resolved/);
+  db.close();
+});
+
 test("API local protege dados e permite emissão pelo proprietário", async () => {
   const { server } = createClassClavisServer({ dbPath: ":memory:", ownerToken: "test-owner-token" });
   server.listen(0, "127.0.0.1");
@@ -135,6 +154,15 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
       body: JSON.stringify({ code: createdInvitation.inviteCode, displayName: "Colega IFSC" })
     });
     assert.equal(accepted.status, 200);
+    const linkedIdentity = await fetch(`${base}/api/v1/external-identities`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: "user_owner_rogerio", providerSlug: "moodle_ifsc", subject: "api-lti-subject" })
+    });
+    assert.equal(linkedIdentity.status, 201);
+    const identities = await (await fetch(`${base}/api/v1/external-identities`, { headers })).json();
+    assert.equal(identities.length, 1);
+    assert.equal(Object.hasOwn(identities[0], "subjectHash"), false);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

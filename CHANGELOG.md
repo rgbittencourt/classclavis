@@ -2,6 +2,25 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.7.0] - 2026-12-01
+
+### Adicionado
+
+- catálogo local de provedores de identidade;
+- Moodle IFSC cadastrado como provedor-piloto LTI 1.3;
+- área administrativa de identidades externas;
+- vínculo entre pessoa ativa e identificador fornecido pelo provedor;
+- resolução local da identidade vinculada e atualização do último reconhecimento;
+- eventos de vínculo e resolução na auditoria;
+- contrato de API para provedores e identidades externas;
+- testes de pseudonimização, resolução e ausência do identificador original nas respostas.
+
+### Segurança
+
+- o identificador externo é combinado com provedor e emissor antes do hash SHA-256;
+- listas administrativas expõem somente uma impressão digital abreviada;
+- nenhuma credencial Moodle, senha ou conteúdo pedagógico é armazenado.
+
 ## [0.6.0] - 2026-12-01
 
 ### Adicionado

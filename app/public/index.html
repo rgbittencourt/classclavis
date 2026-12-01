@@ -72,6 +72,7 @@
         <button class="tab" data-view="applications" type="button">Ferramentas</button>
         <button class="tab" data-view="users" type="button">Pessoas</button>
         <button class="tab" data-view="invitations" type="button">Convites</button>
+        <button class="tab" data-view="identities" type="button">Identidades</button>
         <button class="tab" data-view="licenses" type="button">Licenças</button>
         <button class="tab" data-view="audit" type="button">Auditoria</button>
       </nav>
@@ -79,7 +80,7 @@
       <section id="view-overview" class="view active" aria-labelledby="overview-title">
         <div class="section-heading">
           <div><p class="eyebrow">PANORAMA</p><h2 id="overview-title">Governança preparada para homologação</h2></div>
-          <span class="version-pill">ClassClavis v0.6.0</span>
+          <span class="version-pill">ClassClavis v0.7.0</span>
         </div>
         <div id="metrics" class="metrics" aria-live="polite"></div>
         <div class="two-columns">
@@ -112,6 +113,12 @@
       <section id="view-invitations" class="view" aria-labelledby="invitations-title">
         <div class="section-heading"><div><p class="eyebrow">ENTRADA CONTROLADA</p><h2 id="invitations-title">Convites de acesso</h2></div><button id="open-invitation-dialog" class="primary-button" type="button">+ Criar convite</button></div>
         <div class="panel table-wrap"><table><thead><tr><th>Destinatário</th><th>Instituição</th><th>Papel</th><th>Validade</th><th>Situação</th></tr></thead><tbody id="invitations-body"></tbody></table><p id="invitations-empty" class="empty-state">Nenhum convite criado.</p></div>
+      </section>
+
+      <section id="view-identities" class="view" aria-labelledby="identities-title">
+        <div class="section-heading"><div><p class="eyebrow">IDENTIDADE CONFIÁVEL</p><h2 id="identities-title">Vínculos externos</h2></div><button id="open-identity-dialog" class="primary-button" type="button">+ Vincular identidade</button></div>
+        <p class="section-copy">O identificador original nunca aparece nesta lista: apenas uma impressão digital irreversível é preservada.</p>
+        <div class="panel table-wrap"><table><thead><tr><th>Pessoa</th><th>Provedor</th><th>Impressão digital</th><th>Última identificação</th></tr></thead><tbody id="identities-body"></tbody></table><p id="identities-empty" class="empty-state">Nenhuma identidade externa vinculada.</p></div>
       </section>
 
       <section id="view-licenses" class="view" aria-labelledby="licenses-title">
@@ -161,8 +168,20 @@
     </form>
   </dialog>
 
+  <dialog id="identity-dialog">
+    <form id="identity-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">VÍNCULO EXTERNO</p><h2>Vincular identidade</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit" formnovalidate>×</button></div>
+      <label>Pessoa ativa<select id="identity-user" required></select></label>
+      <label>Provedor confiável<select id="identity-provider" required></select></label>
+      <label>Identificador fornecido pelo provedor<input id="identity-subject" required minlength="3" maxlength="500" autocomplete="off" placeholder="Identificador LTI/OIDC"></label>
+      <p class="privacy-note">O identificador será transformado em hash antes de ser armazenado. Esta tela não acessa nem modifica o Moodle.</p>
+      <p id="identity-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit" formnovalidate>Cancelar</button><button class="primary-button" value="default" type="submit">Vincular identidade</button></div>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <footer><div class="footer__inner"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis-Continente</span><span>DESENVOLVIDO PELO <strong>Prof. Rogério Bittencourt</strong> · INOVALAB</span><span>ClassClavis v0.6.0 · Ecossistema Digital de Aprendizagem <em>Class</em></span></div></footer>
+  <footer><div class="footer__inner"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis-Continente</span><span>DESENVOLVIDO PELO <strong>Prof. Rogério Bittencourt</strong> · INOVALAB</span><span>ClassClavis v0.7.0 · Ecossistema Digital de Aprendizagem <em>Class</em></span></div></footer>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

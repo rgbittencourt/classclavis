@@ -2,7 +2,7 @@
 
 ## Finalidade
 
-O painel da versão 0.6.0 permite validar a administração de instituições, pessoas, convites, ferramentas, licenças e auditoria sem conectar o ClassClavis ao Moodle, ao ClassNotlibro ou a qualquer serviço em produção.
+O painel da versão 0.7.0 permite validar a administração de instituições, pessoas, convites, identidades externas, ferramentas, licenças e auditoria sem conectar o ClassClavis ao Moodle, ao ClassNotlibro ou a qualquer serviço em produção.
 
 Ele escuta exclusivamente em `127.0.0.1`: outras máquinas da rede não conseguem acessar o painel.
 
@@ -45,6 +45,7 @@ A pasta `data/` não é versionada pelo Git e não deve ser enviada ao GitHub.
 - emissão de licença individual;
 - criação de convite local, sem envio de e-mail;
 - aceitação local do convite e criação do vínculo institucional;
+- vínculo pseudonimizado com um provedor de identidade cadastrado;
 - criação automática das concessões correspondentes;
 - registro da ação no histórico de auditoria.
 
@@ -62,4 +63,4 @@ Pressione `Ctrl+C` no terminal que executa o servidor. Ao iniciar novamente sem 
 - não está publicada como serviço de produção;
 - não substitui a futura integração com o ClassAtrium.
 
-Esses limites são intencionais: a versão 0.6.0 serve para homologar a experiência administrativa e o modelo de dados com risco mínimo.
+Esses limites são intencionais: a versão 0.7.0 serve para homologar a experiência administrativa e o modelo de dados com risco mínimo.

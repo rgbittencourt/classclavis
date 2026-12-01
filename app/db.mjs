@@ -27,6 +27,10 @@ function seed(db) {
     (id, display_name, primary_email_normalized, status, is_owner, created_at, updated_at)
     VALUES (?, ?, NULL, 'active', 1, ?, ?)`)
     .run("user_owner_rogerio", "Prof. Rogério Bittencourt", now, now);
+  db.prepare(`INSERT OR IGNORE INTO identity_providers
+    (id, slug, name, protocol, issuer, status, created_at, updated_at)
+    VALUES (?, ?, ?, 'lti13', ?, 'pilot', ?, ?)`)
+    .run("idp_moodle_ifsc", "moodle_ifsc", "Moodle IFSC", "https://moodle.ifsc.edu.br", now, now);
 
   const apps = [
     ["app_classauthor", "classauthor", "ClassAuthor", "active"],
@@ -88,6 +92,71 @@ export function createRepository(db) {
         LEFT JOIN institutions i ON i.id = m.institution_id
         LEFT JOIN campuses c ON c.id = m.campus_id
         ORDER BY u.is_owner DESC, u.display_name, u.primary_email_normalized`).all();
+    },
+    identityProviders() {
+      return db.prepare(`SELECT id, slug, name, protocol, issuer, status
+        FROM identity_providers ORDER BY name`).all();
+    },
+    externalIdentities() {
+      return db.prepare(`SELECT ei.id, ei.user_id AS userId, u.display_name AS displayName,
+        ei.provider, ip.name AS providerName, ei.issuer,
+        substr(ei.subject_hash, 1, 12) AS subjectFingerprint,
+        ei.last_seen_at AS lastSeenAt, ei.created_at AS createdAt
+        FROM external_identities ei
+        JOIN users u ON u.id = ei.user_id
+        LEFT JOIN identity_providers ip ON ip.slug = ei.provider
+        ORDER BY ei.created_at DESC`).all();
+    },
+    linkExternalIdentity(input) {
+      const user = db.prepare("SELECT id FROM users WHERE id = ? AND status = 'active'").get(input.userId);
+      if (!user) throw new Error("user_not_found_or_inactive");
+      const provider = db.prepare(`SELECT slug, issuer FROM identity_providers
+        WHERE slug = ? AND status IN ('pilot','active')`).get(input.providerSlug);
+      if (!provider) throw new Error("identity_provider_not_found");
+      const subject = String(input.subject || "").trim();
+      if (subject.length < 3 || subject.length > 500) throw new Error("invalid_external_subject");
+      const subjectHash = hashExternalSubject(provider.slug, provider.issuer, subject);
+      const existing = db.prepare(`SELECT id, user_id AS userId FROM external_identities
+        WHERE provider = ? AND issuer = ? AND subject_hash = ?`)
+        .get(provider.slug, provider.issuer, subjectHash);
+      if (existing) {
+        if (existing.userId !== input.userId) throw new Error("external_identity_already_linked");
+        return { id: existing.id, userId: existing.userId, provider: provider.slug, alreadyLinked: true };
+      }
+      const id = randomUUID();
+      const now = new Date().toISOString();
+      db.prepare(`INSERT INTO external_identities
+        (id, user_id, provider, issuer, subject_hash, last_seen_at, created_at)
+        VALUES (?, ?, ?, ?, ?, NULL, ?)`)
+        .run(id, input.userId, provider.slug, provider.issuer, subjectHash, now);
+      audit(db, {
+        actorUserId: "user_owner_rogerio", eventType: "external_identity_linked", decision: "allowed",
+        reason: "owner_action", resourceType: "external_identity", resourceId: id,
+        metadata: { userId: input.userId, provider: provider.slug }
+      });
+      return { id, userId: input.userId, provider: provider.slug, subjectFingerprint: subjectHash.slice(0, 12) };
+    },
+    resolveExternalIdentity(input) {
+      const provider = db.prepare(`SELECT slug, issuer FROM identity_providers
+        WHERE slug = ? AND status IN ('pilot','active')`).get(input.providerSlug);
+      if (!provider) throw new Error("identity_provider_not_found");
+      const subject = String(input.subject || "").trim();
+      if (!subject) throw new Error("invalid_external_subject");
+      const subjectHash = hashExternalSubject(provider.slug, provider.issuer, subject);
+      const identity = db.prepare(`SELECT ei.id, ei.user_id AS userId, u.display_name AS displayName,
+        u.status, ei.provider, ei.issuer FROM external_identities ei
+        JOIN users u ON u.id = ei.user_id
+        WHERE ei.provider = ? AND ei.issuer = ? AND ei.subject_hash = ?`)
+        .get(provider.slug, provider.issuer, subjectHash);
+      if (!identity || identity.status !== "active") throw new Error("external_identity_not_resolved");
+      const now = new Date().toISOString();
+      db.prepare("UPDATE external_identities SET last_seen_at = ? WHERE id = ?").run(now, identity.id);
+      audit(db, {
+        actorUserId: identity.userId, eventType: "external_identity_resolved", decision: "allowed",
+        reason: "trusted_subject_match", resourceType: "external_identity", resourceId: identity.id,
+        metadata: { provider: provider.slug }
+      });
+      return { ...identity, lastSeenAt: now };
     },
     invitations() {
       return db.prepare(`SELECT inv.id, inv.email_normalized AS email,
@@ -279,6 +348,10 @@ function issueLicense(db, input) {
 
 function count(db, table, where) {
   return db.prepare(`SELECT COUNT(*) AS total FROM ${table} WHERE ${where}`).get().total;
+}
+
+function hashExternalSubject(provider, issuer, subject) {
+  return createHash("sha256").update(`${provider}\u0000${issuer}\u0000${subject}`).digest("hex");
 }
 
 function audit(db, event) {

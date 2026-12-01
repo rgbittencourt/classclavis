@@ -7,6 +7,7 @@
 3. **Aplicativos Class:** verificam a assinatura e habilitam somente os recursos concedidos.
 4. **Serviços sensíveis:** repetem a autorização no servidor antes de acessar dados, relatórios, LTI ou operações administrativas.
 5. **Auditoria:** registra emissão, uso, negação, suspensão e revogação sem armazenar conteúdo privado de anotações.
+6. **Provedores de identidade:** descrevem protocolo e emissor confiável; o vínculo guarda somente o hash do identificador externo.
 
 ## Limite de uma aplicação estática
 
@@ -15,3 +16,9 @@ Uma verificação executada apenas em JavaScript no navegador é uma conveniênc
 ## Sequência recomendada
 
 ClassPuente autentica o contexto Moodle ou LTI. O ClassClavis verifica instituição, usuário, aplicativo e recurso. Em seguida, emite uma concessão curta. ClassNotlibro, ClassSaga, ClassGradus ou outro aplicativo verifica a assinatura e solicita ao servidor apenas as operações permitidas.
+
+## Identidade externa na homologação
+
+O Moodle IFSC está cadastrado como provedor-piloto LTI 1.3. Isso apenas prepara o modelo de dados e a interface: a versão 0.7.0 não registra uma ferramenta no Moodle, não recebe lançamentos LTI reais e não altera salas ou usuários.
+
+Ao vincular uma identidade, o ClassClavis calcula `SHA-256(provedor + emissor + subject)`. O `subject` original não é persistido nem devolvido nas listagens. Uma resolução posterior repete o cálculo e encontra a pessoa ativa correspondente.

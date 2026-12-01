@@ -34,6 +34,17 @@ CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique
   ON users(primary_email_normalized)
   WHERE primary_email_normalized IS NOT NULL;
 
+CREATE TABLE IF NOT EXISTS identity_providers (
+  id TEXT PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  protocol TEXT NOT NULL CHECK (protocol IN ('lti13','oidc','saml','local')),
+  issuer TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pilot' CHECK (status IN ('pilot','active','suspended','retired')),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS external_identities (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id),

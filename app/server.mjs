@@ -29,7 +29,7 @@ export function createClassClavisServer({ dbPath, ownerToken } = {}) {
 }
 
 async function handleApi(request, response, url, repository, token) {
-  if (url.pathname === "/api/v1/health") return sendJson(response, 200, { status: "ok", version: "0.6.0", mode: "local-homologation" });
+  if (url.pathname === "/api/v1/health") return sendJson(response, 200, { status: "ok", version: "0.7.0", mode: "local-homologation" });
   if (request.method === "POST" && url.pathname === "/api/v1/invitations/accept") {
     try { return sendJson(response, 200, repository.acceptInvitation(await readJson(request))); }
     catch (error) { return sendJson(response, 400, { error: error.message }); }
@@ -41,6 +41,8 @@ async function handleApi(request, response, url, repository, token) {
   if (request.method === "GET" && url.pathname === "/api/v1/dashboard") return sendJson(response, 200, repository.dashboard());
   if (request.method === "GET" && url.pathname === "/api/v1/institutions") return sendJson(response, 200, repository.institutions());
   if (request.method === "GET" && url.pathname === "/api/v1/users") return sendJson(response, 200, repository.users());
+  if (request.method === "GET" && url.pathname === "/api/v1/identity-providers") return sendJson(response, 200, repository.identityProviders());
+  if (request.method === "GET" && url.pathname === "/api/v1/external-identities") return sendJson(response, 200, repository.externalIdentities());
   if (request.method === "GET" && url.pathname === "/api/v1/applications") return sendJson(response, 200, repository.applications());
   if (request.method === "GET" && url.pathname === "/api/v1/licenses") return sendJson(response, 200, repository.licenses());
   if (request.method === "GET" && url.pathname === "/api/v1/invitations") return sendJson(response, 200, repository.invitations());
@@ -59,6 +61,14 @@ async function handleApi(request, response, url, repository, token) {
   if (request.method === "POST" && url.pathname === "/api/v1/invitations") {
     try { return sendJson(response, 201, repository.createInvitation(await readJson(request))); }
     catch (error) { return sendJson(response, 400, { error: error.message }); }
+  }
+  if (request.method === "POST" && url.pathname === "/api/v1/external-identities") {
+    try { return sendJson(response, 201, repository.linkExternalIdentity(await readJson(request))); }
+    catch (error) { return sendJson(response, 400, { error: error.message }); }
+  }
+  if (request.method === "POST" && url.pathname === "/api/v1/external-identities/resolve") {
+    try { return sendJson(response, 200, repository.resolveExternalIdentity(await readJson(request))); }
+    catch (error) { return sendJson(response, 404, { error: error.message }); }
   }
   const revokeMatch = request.method === "POST" && url.pathname.match(/^\/api\/v1\/invitations\/([^/]+)\/revoke$/);
   if (revokeMatch) {
@@ -124,7 +134,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const host = process.env.HOST || "127.0.0.1";
   const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
   server.listen(port, host, () => {
-    console.log(`ClassClavis v0.6.0 em http://${host}:${port}/#token=${token}`);
+    console.log(`ClassClavis v0.7.0 em http://${host}:${port}/#token=${token}`);
     console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
   });
 }

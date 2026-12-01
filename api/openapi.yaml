@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.6.0
+  version: 0.7.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -37,6 +37,41 @@ paths:
       summary: Lista pessoas e vínculos dentro do escopo do proprietário.
       responses:
         '200': { description: Lista de pessoas e vínculos. }
+  /identity-providers:
+    get:
+      summary: Lista provedores de identidade configurados para homologação.
+      responses:
+        '200': { description: Provedores, protocolos, emissores e estados. }
+  /external-identities:
+    get:
+      summary: Lista vínculos externos sem expor os identificadores originais.
+      responses:
+        '200': { description: Vínculos com impressão digital abreviada. }
+    post:
+      summary: Vincula uma pessoa ativa a uma identidade externa.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExternalIdentityRequest' }
+      responses:
+        '201': { description: Identidade pseudonimizada e vinculada. }
+  /external-identities/resolve:
+    post:
+      summary: Resolve uma identidade previamente vinculada; uso administrativo na homologação.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [providerSlug, subject]
+              properties:
+                providerSlug: { type: string }
+                subject: { type: string }
+      responses:
+        '200': { description: Pessoa ativa correspondente. }
+        '404': { description: Identidade ausente ou pessoa inativa. }
   /applications:
     get:
       summary: Lista as ferramentas e a quantidade de recursos catalogados.
@@ -110,6 +145,13 @@ components:
       scheme: bearer
       bearerFormat: CLASS-CLAVIS
   schemas:
+    ExternalIdentityRequest:
+      type: object
+      required: [userId, providerSlug, subject]
+      properties:
+        userId: { type: string }
+        providerSlug: { type: string }
+        subject: { type: string, minLength: 3, maxLength: 500, writeOnly: true }
     LicenseRequest:
       type: object
       required: [subjectType, appSlugs, expiresAt]
