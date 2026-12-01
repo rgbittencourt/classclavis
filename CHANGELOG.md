@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.12.0] - 2026-12-01
+
+### Alterado
+
+- interface passa a seguir o padrão integral do ClassAuthor;
+- cabeçalho branco recebe assinatura compacta e positiva do ClassClavis;
+- canvas, superfícies, tipografia, campos, botões e densidade adotam o padrão compartilhado;
+- acesso direto ao Manual Completo do Ecossistema Class;
+- versão do painel, API local, Worker e especificação sincronizada.
+
 ## [0.11.1] - 2026-12-01
 
 ### Corrigido

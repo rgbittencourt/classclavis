@@ -42,7 +42,7 @@ function fakeD1() {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.11.1");
+  assert.equal(health.version, "0.12.0");
   assert.equal(health.mode, "cloudflare-homologation");
   const jwks = await (await route(new Request("https://classclavis.example/api/v1/jwks"), env)).json();
   assert.equal(jwks.keys[0].kid, health.signingKeyId);
