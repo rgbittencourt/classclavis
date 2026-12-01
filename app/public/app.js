@@ -2,6 +2,16 @@ const state = { token: "", dashboard: null, institutions: [], applications: [], 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
+function obtainInviteCode() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const supplied = hash.get("invite");
+  if (supplied) {
+    sessionStorage.setItem("classclavis_invite_code", supplied);
+    history.replaceState(null, "", `${location.pathname}${location.search}`);
+  }
+  return supplied || sessionStorage.getItem("classclavis_invite_code") || "";
+}
+
 function obtainToken() {
   const hash = new URLSearchParams(location.hash.slice(1));
   const supplied = hash.get("token");
@@ -24,6 +34,13 @@ async function api(path, options = {}) {
 }
 
 async function initialize() {
+  const invitationCode = obtainInviteCode();
+  if (invitationCode) {
+    $("#logout").classList.add("hidden");
+    $("#accept-panel").classList.remove("hidden");
+    $("#accept-invitation-form").dataset.code = invitationCode;
+    return;
+  }
   state.token = obtainToken();
   if (!state.token) return showAccessPanel();
   try {
@@ -122,10 +139,33 @@ async function createInvitation(event) {
     [state.dashboard, state.invitations, state.audit] = await Promise.all([api("/dashboard"), api("/invitations"), api("/audit-events?limit=100")]);
     $("#invitation-dialog").close();
     $("#invitation-form").reset();
-    $("#invite-code").textContent = created.inviteCode;
+    $("#invite-code").textContent = `${location.origin}/#invite=${created.inviteCode}`;
     renderAll(); selectView("invitations");
     $("#invite-code-dialog").showModal();
   } catch (error) { $("#invitation-error").textContent = `Não foi possível criar: ${error.message}.`; }
+}
+
+async function acceptInvitation(event) {
+  event.preventDefault();
+  $("#accept-error").textContent = "";
+  try {
+    const accepted = await api("/invitations/accept", {
+      method: "POST",
+      body: JSON.stringify({ code: event.currentTarget.dataset.code, displayName: $("#accept-display-name").value })
+    });
+    sessionStorage.removeItem("classclavis_invite_code");
+    $("#accept-form-area").classList.add("hidden");
+    $("#accept-success").classList.remove("hidden");
+    $("#accept-success-copy").textContent = `${accepted.displayName}, seu vínculo como ${roleLabel(accepted.role)} foi criado com sucesso.`;
+  } catch (error) {
+    const messages = {
+      invalid_invitation_code: "Este código não é válido.",
+      invitation_already_used: "Este convite já foi utilizado ou cancelado.",
+      invitation_expired: "Este convite expirou. Solicite um novo convite.",
+      existing_user_inactive: "Este usuário está inativo e precisa de revisão administrativa."
+    };
+    $("#accept-error").textContent = messages[error.message] || "Não foi possível aceitar o convite.";
+  }
 }
 
 function toggleLicenseSubject() {
@@ -148,5 +188,6 @@ $("#open-invitation-dialog").addEventListener("click", () => $("#invitation-dial
 $("#license-form").addEventListener("submit", issueLicense);
 $("#invitation-form").addEventListener("submit", createInvitation);
 $("#license-subject-type").addEventListener("change", toggleLicenseSubject);
+$("#accept-invitation-form").addEventListener("submit", acceptInvitation);
 $("#logout").addEventListener("click", () => { sessionStorage.removeItem("classclavis_owner_token"); location.reload(); });
 initialize();

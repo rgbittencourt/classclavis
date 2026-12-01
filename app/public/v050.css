@@ -10,3 +10,18 @@
   font-family: ui-monospace, Consolas, monospace;
   font-size: .92rem;
 }
+
+.accept-card form {
+  margin-top: 24px;
+  text-align: left;
+}
+
+.accept-card form .primary-button {
+  width: 100%;
+}
+
+.accept-card .privacy-note {
+  display: block;
+  margin-top: 22px;
+  line-height: 1.55;
+}

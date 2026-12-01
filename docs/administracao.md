@@ -31,9 +31,11 @@ O ClassAtrium consumirá `GET /me/apps`. Ele apresentará somente os aplicativos
 
 ## Convites na homologação local
 
-Na versão 0.5.0, o proprietário pode preparar convites para uma instituição e um papel. O código bruto é exibido uma única vez; o banco armazena somente seu hash SHA-256. Nenhum e-mail é enviado automaticamente nesta fase.
+Na versão 0.6.0, o proprietário pode preparar convites para uma instituição e um papel. O código bruto é exibido uma única vez; o banco armazena somente seu hash SHA-256. Nenhum e-mail é enviado automaticamente nesta fase.
 
-Aceitar o convite, comprovar a identidade externa e criar o vínculo ativo serão etapas posteriores. Essa separação impede que um simples endereço de e-mail seja tratado como identidade verificada.
+Ao abrir o link local, a pessoa informa seu nome e confirma o código. Se o convite estiver pendente e dentro do prazo, o ClassClavis cria a pessoa e o vínculo de forma transacional, marca o convite como aceito e registra a auditoria. O mesmo código não pode ser reutilizado.
+
+Essa aceitação comprova a posse do código, mas ainda não comprova uma conta institucional. A vinculação com identidade externa confiável — Moodle, Google institucional ou outro provedor — permanece como etapa posterior. Essa separação impede que um simples endereço de e-mail seja tratado como identidade institucional verificada.
 
 ## Licenças individuais
 

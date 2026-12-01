@@ -2,6 +2,23 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.6.0] - 2026-12-01
+
+### Adicionado
+
+- página pública local de aceitação de convite;
+- links de convite com código no fragmento, removido da barra após a abertura;
+- validação de código, prazo, estado e nome do convidado;
+- criação transacional da pessoa e do vínculo institucional;
+- auditoria de aceitações e recusas por expiração;
+- proteção contra reutilização do convite;
+- testes de uso único, expiração, persistência e aceitação sem token administrativo.
+
+### Segurança
+
+- o código bruto continua ausente do banco, que armazena somente seu hash SHA-256;
+- aceitar um convite não cria sessão administrativa nem concede acesso global.
+
 ## [0.5.0] - 2026-12-01
 
 ### Adicionado

@@ -175,6 +175,68 @@ export function createRepository(db) {
         reason: "owner_action", resourceType: "invitation", resourceId: id
       });
       return { id, status: "revoked" };
+    },
+    acceptInvitation(input) {
+      const rawToken = String(input.code || "").trim();
+      const displayName = String(input.displayName || "").trim();
+      if (rawToken.length < 20) throw new Error("invalid_invitation_code");
+      if (displayName.length < 2 || displayName.length > 120) throw new Error("invalid_display_name");
+      const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+      const invitation = db.prepare(`SELECT * FROM invitations WHERE token_hash = ?`).get(tokenHash);
+      if (!invitation) throw new Error("invalid_invitation_code");
+      if (invitation.status !== "pending") throw new Error("invitation_already_used");
+      const now = new Date();
+      if (new Date(invitation.expires_at) <= now) {
+        db.prepare("UPDATE invitations SET status = 'expired' WHERE id = ?").run(invitation.id);
+        audit(db, {
+          eventType: "invitation_accept_denied", decision: "denied", reason: "invitation_expired",
+          resourceType: "invitation", resourceId: invitation.id,
+          institutionId: invitation.institution_id, campusId: invitation.campus_id
+        });
+        throw new Error("invitation_expired");
+      }
+
+      db.exec("BEGIN");
+      try {
+        let user = db.prepare("SELECT id, status FROM users WHERE primary_email_normalized = ?").get(invitation.email_normalized);
+        if (user && !["active", "invited"].includes(user.status)) throw new Error("existing_user_inactive");
+        const userId = user?.id || randomUUID();
+        const timestamp = now.toISOString();
+        if (!user) {
+          db.prepare(`INSERT INTO users
+            (id, display_name, primary_email_normalized, status, is_owner, created_at, updated_at)
+            VALUES (?, ?, ?, 'active', 0, ?, ?)`)
+            .run(userId, displayName, invitation.email_normalized, timestamp, timestamp);
+        } else {
+          db.prepare("UPDATE users SET display_name = ?, status = 'active', updated_at = ? WHERE id = ?")
+            .run(displayName, timestamp, userId);
+        }
+        const membership = db.prepare(`SELECT id FROM memberships
+          WHERE user_id = ? AND institution_id = ? AND role = ? AND status = 'active'`)
+          .get(userId, invitation.institution_id, invitation.intended_role);
+        if (!membership) {
+          db.prepare(`INSERT INTO memberships
+            (id, user_id, institution_id, campus_id, role, status, starts_at, ends_at, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, 'active', ?, NULL, ?, ?)`)
+            .run(randomUUID(), userId, invitation.institution_id, invitation.campus_id, invitation.intended_role, timestamp, timestamp, timestamp);
+        }
+        db.prepare(`UPDATE invitations SET status = 'accepted', accepted_by_user_id = ?, accepted_at = ?
+          WHERE id = ? AND status = 'pending'`).run(userId, timestamp, invitation.id);
+        audit(db, {
+          actorUserId: userId, eventType: "invitation_accepted", decision: "allowed",
+          reason: "valid_single_use_code", resourceType: "invitation", resourceId: invitation.id,
+          institutionId: invitation.institution_id, campusId: invitation.campus_id,
+          metadata: { role: invitation.intended_role }
+        });
+        db.exec("COMMIT");
+        return {
+          userId, displayName, email: invitation.email_normalized,
+          role: invitation.intended_role, institutionId: invitation.institution_id, status: "active"
+        };
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+      }
     }
   };
 }
@@ -223,8 +285,9 @@ function audit(db, event) {
   db.prepare(`INSERT INTO audit_events
     (id, occurred_at, actor_user_id, actor_subject_hash, institution_id, campus_id,
      application_id, event_type, decision, reason, resource_type, resource_id, request_id, metadata_json)
-    VALUES (?, ?, ?, NULL, NULL, NULL, NULL, ?, ?, ?, ?, ?, ?, ?)`)
-    .run(randomUUID(), new Date().toISOString(), event.actorUserId || null, event.eventType,
+    VALUES (?, ?, ?, NULL, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(randomUUID(), new Date().toISOString(), event.actorUserId || null,
+      event.institutionId || null, event.campusId || null, event.eventType,
       event.decision || null, event.reason || null, event.resourceType || null,
       event.resourceId || null, event.requestId || null, JSON.stringify(event.metadata || {}));
 }

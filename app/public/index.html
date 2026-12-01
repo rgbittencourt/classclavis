@@ -31,6 +31,27 @@
       </div>
     </section>
 
+    <section id="accept-panel" class="access-panel hidden" aria-labelledby="accept-title">
+      <div class="access-card accept-card">
+        <img src="/assets/classclavis-simbolo.svg" alt="" width="58" height="58">
+        <p class="eyebrow">CONVITE CLASSCLAVIS</p>
+        <div id="accept-form-area">
+          <h1 id="accept-title">Ative seu vínculo com o Ecossistema Class.</h1>
+          <p>Informe seu nome completo. O código do convite será validado e inutilizado após a aceitação.</p>
+          <form id="accept-invitation-form">
+            <label>Nome completo<input id="accept-display-name" required minlength="2" maxlength="120" autocomplete="name"></label>
+            <p id="accept-error" class="form-error" role="alert"></p>
+            <button class="primary-button" type="submit">Aceitar convite</button>
+          </form>
+        </div>
+        <div id="accept-success" class="hidden">
+          <h1>Vínculo ativado.</h1>
+          <p id="accept-success-copy"></p>
+          <p class="privacy-note">Esta homologação confirma o código de uso único. A autenticação institucional será integrada em uma etapa posterior.</p>
+        </div>
+      </div>
+    </section>
+
     <div id="workspace" class="workspace hidden">
       <section class="intro">
         <div>
@@ -58,7 +79,7 @@
       <section id="view-overview" class="view active" aria-labelledby="overview-title">
         <div class="section-heading">
           <div><p class="eyebrow">PANORAMA</p><h2 id="overview-title">Governança preparada para homologação</h2></div>
-          <span class="version-pill">ClassClavis v0.5.0</span>
+          <span class="version-pill">ClassClavis v0.6.0</span>
         </div>
         <div id="metrics" class="metrics" aria-live="polite"></div>
         <div class="two-columns">
@@ -134,14 +155,14 @@
   <dialog id="invite-code-dialog">
     <form method="dialog">
       <div class="dialog-heading"><div><p class="eyebrow">CÓDIGO ÚNICO</p><h2>Convite criado</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit">×</button></div>
-      <p>Guarde este código em local seguro. O ClassClavis armazena somente o hash e não poderá exibi-lo novamente.</p>
+      <p>Guarde este link em local seguro. O ClassClavis armazena somente o hash do código e não poderá exibi-lo novamente.</p>
       <output id="invite-code" class="code-output"></output>
       <div class="dialog-actions"><button class="primary-button" value="cancel" type="submit">Concluído</button></div>
     </form>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <footer><div class="footer__inner"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis-Continente</span><span>DESENVOLVIDO PELO <strong>Prof. Rogério Bittencourt</strong> · INOVALAB</span><span>ClassClavis v0.5.0 · Ecossistema Digital de Aprendizagem <em>Class</em></span></div></footer>
+  <footer><div class="footer__inner"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis-Continente</span><span>DESENVOLVIDO PELO <strong>Prof. Rogério Bittencourt</strong> · INOVALAB</span><span>ClassClavis v0.6.0 · Ecossistema Digital de Aprendizagem <em>Class</em></span></div></footer>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

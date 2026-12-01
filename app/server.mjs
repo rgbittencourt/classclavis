@@ -29,7 +29,11 @@ export function createClassClavisServer({ dbPath, ownerToken } = {}) {
 }
 
 async function handleApi(request, response, url, repository, token) {
-  if (url.pathname === "/api/v1/health") return sendJson(response, 200, { status: "ok", version: "0.5.0", mode: "local-homologation" });
+  if (url.pathname === "/api/v1/health") return sendJson(response, 200, { status: "ok", version: "0.6.0", mode: "local-homologation" });
+  if (request.method === "POST" && url.pathname === "/api/v1/invitations/accept") {
+    try { return sendJson(response, 200, repository.acceptInvitation(await readJson(request))); }
+    catch (error) { return sendJson(response, 400, { error: error.message }); }
+  }
   if (!authorized(request, token)) return sendJson(response, 401, { error: "unauthorized" });
   if (request.method === "GET" && url.pathname === "/api/v1/me") {
     return sendJson(response, 200, { id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt", roles: ["owner"] });
@@ -120,7 +124,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const host = process.env.HOST || "127.0.0.1";
   const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
   server.listen(port, host, () => {
-    console.log(`ClassClavis v0.5.0 em http://${host}:${port}/#token=${token}`);
+    console.log(`ClassClavis v0.6.0 em http://${host}:${port}/#token=${token}`);
     console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
   });
 }
