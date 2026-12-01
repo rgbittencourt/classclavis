@@ -17,11 +17,16 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.13.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId }, 200, cors);
+    return json({ status: "ok", version: "0.13.1", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
     return json({ keys: [keys.publicJwk] }, 200, cors);
+  }
+  if (url.pathname === "/api/v1/sessions/owner" && request.method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    if (!constantTimeEqual(String(body.accessCode || ""), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    return json({ accessToken: env.CLASSCLAVIS_OWNER_TOKEN, owner: { id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt" } }, 201, cors);
   }
   if (url.pathname === "/api/v1/sessions/portal" && request.method === "POST") {
     if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
@@ -49,7 +54,31 @@ export async function route(request, env) {
     if (!session) return json({ error: "invalid_portal_session" }, 401, cors);
     return json(await portalForUser(env.DB, session.userId), 200, cors);
   }
+  if (url.pathname.startsWith("/api/v1/") && request.method === "GET") {
+    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (url.pathname === "/api/v1/me") return json({ id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt", role: "owner" }, 200, cors);
+    if (url.pathname === "/api/v1/dashboard") return json(await ownerDashboard(env.DB), 200, cors);
+    if (url.pathname === "/api/v1/institutions") return json((await env.DB.prepare(`SELECT i.id,i.name,i.slug,i.status,(SELECT COUNT(*) FROM campuses c WHERE c.institution_id=i.id) campuses,(SELECT COUNT(*) FROM memberships m WHERE m.institution_id=i.id AND m.status='active') members FROM institutions i ORDER BY i.name`).all()).results || [], 200, cors);
+    if (url.pathname === "/api/v1/applications") return json((await env.DB.prepare(`SELECT a.id,a.slug,a.name,a.status,a.launch_url launchUrl,(SELECT COUNT(*) FROM entitlements e WHERE e.application_id=a.id AND e.status='active') features FROM applications a ORDER BY a.name`).all()).results || [], 200, cors);
+    if (url.pathname === "/api/v1/users") return json((await env.DB.prepare(`SELECT u.id,u.display_name displayName,u.primary_email_normalized email,u.status,u.is_owner isOwner,m.role,i.name institutionName FROM users u LEFT JOIN memberships m ON m.user_id=u.id AND m.status='active' LEFT JOIN institutions i ON i.id=m.institution_id ORDER BY u.display_name`).all()).results || [], 200, cors);
+    if (url.pathname === "/api/v1/licenses") return json((await env.DB.prepare(`SELECT l.id,l.public_license_id publicLicenseId,l.subject_type subjectType,l.subject_id subjectId,l.status,l.expires_at expiresAt,COUNT(e.id) entitlements FROM licenses l LEFT JOIN entitlements e ON e.license_id=l.id GROUP BY l.id ORDER BY l.created_at DESC`).all()).results || [], 200, cors);
+    if (url.pathname === "/api/v1/audit-events") return json((await env.DB.prepare(`SELECT id,occurred_at occurredAt,event_type eventType,decision,reason,resource_type resourceType,resource_id resourceId FROM audit_events ORDER BY occurred_at DESC LIMIT 100`).all()).results || [], 200, cors);
+    if (["/api/v1/invitations", "/api/v1/identity-providers", "/api/v1/external-identities"].includes(url.pathname)) return json([], 200, cors);
+  }
   return json({ error: "not_found" }, 404, cors);
+}
+
+async function ownerDashboard(db) {
+  const one = async (sql) => Number((await db.prepare(sql).first())?.value || 0);
+  return {
+    institutions: await one("SELECT COUNT(*) value FROM institutions WHERE status='active'"),
+    campuses: await one("SELECT COUNT(*) value FROM campuses WHERE status='active'"),
+    users: await one("SELECT COUNT(*) value FROM users WHERE status='active'"),
+    applications: await one("SELECT COUNT(*) value FROM applications WHERE status IN ('active','pilot')"),
+    activeLicenses: await one("SELECT COUNT(*) value FROM licenses WHERE status='active' AND expires_at > datetime('now')"),
+    pendingInvitations: 0,
+    recentEvents: (await db.prepare(`SELECT occurred_at occurredAt,event_type eventType FROM audit_events ORDER BY occurred_at DESC LIMIT 6`).all()).results || []
+  };
 }
 
 async function portalForUser(db, userId) {

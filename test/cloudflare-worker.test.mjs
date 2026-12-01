@@ -42,11 +42,24 @@ function fakeD1() {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.13.0");
+  assert.equal(health.version, "0.13.1");
   assert.equal(health.mode, "cloudflare-homologation");
   const jwks = await (await route(new Request("https://classclavis.example/api/v1/jwks"), env)).json();
   assert.equal(jwks.keys[0].kid, health.signingKeyId);
   assert.equal(jwks.keys[0].d, undefined);
+});
+
+test("Worker autentica a sessão administrativa sem expor a chave no endereço", async () => {
+  const env = environment();
+  const response = await route(new Request("https://classclavis.example/api/v1/sessions/owner", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ accessCode: "owner-test-token" })
+  }), env);
+  assert.equal(response.status, 201);
+  const session = await response.json();
+  assert.equal(session.owner.id, "user_owner_rogerio");
+  assert.equal(session.accessToken, "owner-test-token");
 });
 
 test("Worker emite concessão curta e retorna somente catálogo licenciado", async () => {

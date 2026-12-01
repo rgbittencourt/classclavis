@@ -2,6 +2,14 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.13.1] - 2026-12-01
+
+### Corrigido
+
+- acesso publicado recebe formulário seguro para a sessão do proprietário;
+- consultas administrativas essenciais passam a funcionar no Worker Cloudflare;
+- tipografia, densidade e rodapé passam a seguir integralmente o padrão ClassAuthor.
+
 ## [0.13.0] - 2026-12-01
 
 ### Adicionado

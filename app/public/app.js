@@ -64,6 +64,21 @@ function showAccessPanel(invalid = false) {
   if (invalid) $("#access-panel .access-card p:last-child").textContent = "A sessão administrativa expirou ou não é válida. Abra novamente o ClassClavis pelo acesso autorizado.";
 }
 
+async function ownerAccess(event) {
+  event.preventDefault();
+  const error = $("#owner-access-error");
+  error.textContent = "";
+  try {
+    const response = await fetch("/api/v1/sessions/owner", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accessCode: $("#owner-access-code").value }) });
+    if (!response.ok) throw new Error("unauthorized");
+    const session = await response.json();
+    sessionStorage.setItem("classclavis_owner_token", session.accessToken);
+    location.reload();
+  } catch {
+    error.textContent = "Chave não reconhecida. Verifique o acesso do proprietário e tente novamente.";
+  }
+}
+
 function renderAll() {
   const metricLabels = [
     ["institutions", "instituição ativa"], ["campuses", "câmpus ativo"], ["users", "usuário cadastrado"],
@@ -242,5 +257,6 @@ $("#license-subject-type").addEventListener("change", toggleLicenseSubject);
 $("#accept-invitation-form").addEventListener("submit", acceptInvitation);
 $("#identity-form").addEventListener("submit", linkIdentity);
 $("#open-atrium").addEventListener("click", openClassAtrium);
+$("#owner-access-form").addEventListener("submit", ownerAccess);
 $("#logout").addEventListener("click", () => { sessionStorage.removeItem("classclavis_owner_token"); location.reload(); });
 initialize();
