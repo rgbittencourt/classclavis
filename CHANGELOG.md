@@ -2,6 +2,15 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.11.1] - 2026-12-01
+
+### Corrigido
+
+- identificador real do banco D1 gratuito de homologação;
+- endereço público canônico do Worker;
+- configuração explícita de `workers.dev` e desativação de URLs de prévia;
+- diagnóstico de versão da API após a primeira publicação remota.
+
 ## [0.11.0] - 2026-12-01
 
 ### Adicionado

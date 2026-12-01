@@ -2,7 +2,7 @@
 
 ## O que esta etapa entrega
 
-A versão 0.11.0 acrescenta um alvo separado para Cloudflare Workers com:
+A versão 0.11.1 mantém um alvo separado para Cloudflare Workers com:
 
 - health check;
 - JWKS público;
@@ -18,6 +18,18 @@ já cadastradas. Ela serve somente à homologação, expira em 31 de dezembro de
 
 O painel administrativo completo permanece no servidor local. O Worker ainda
 não deve substituir o ClassClavis local nem ser chamado de produção.
+
+## Homologação publicada
+
+- API: <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev>
+- saúde: `/api/v1/health`;
+- chaves públicas: `/api/v1/jwks`;
+- plano confirmado: Workers Free, sem forma de pagamento cadastrada;
+- banco: D1 exclusivo `classclavis-homologacao`, região ENAM;
+- conteúdo inicial: um proprietário, oito aplicações e oito permissões.
+
+O Moodle, o ClassAtrium público e as demais ferramentas ainda não consomem esta
+API. A publicação permanece isolada para validação técnica.
 
 ## Preparação local
 
@@ -42,9 +54,11 @@ O Wrangler mantém o D1 local dentro de `.wrangler/`, também ignorado pelo Git.
 
 1. confirmar que a conta Cloudflare continuará no plano sem custo;
 2. criar um banco D1 exclusivo de homologação;
-3. substituir `SUBSTITUIR_APOS_CRIAR_D1` pelo identificador retornado;
+3. registrar no `wrangler.jsonc` o identificador retornado, sem incluir segredos;
 4. cadastrar os segredos com `wrangler secret put`, nunca em `wrangler.jsonc`;
 5. aplicar as migrações com `pnpm run cf:d1:remote`;
 6. publicar primeiro em endereço de homologação, sem ligar Moodle ou alunos.
 
-Nenhum desses passos remotos é executado automaticamente por este repositório.
+Esses passos foram executados pela primeira vez em 1º de dezembro de 2026. As
+próximas publicações devem manter o mesmo banco e aplicar somente migrações
+versionadas ainda pendentes.
