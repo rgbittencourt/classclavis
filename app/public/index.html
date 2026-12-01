@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14233f">
+  <title>ClassClavis — Administração de acessos</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <img class="brand" src="/assets/classclavis-logo-horizontal-negativo.svg" alt="ClassClavis — Licenças e acessos">
+      <div class="topbar__actions">
+        <span class="environment"><span></span>Homologação local</span>
+        <button id="logout" class="ghost-button" type="button">Encerrar sessão</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="access-panel" class="access-panel hidden" aria-labelledby="access-title">
+      <div class="access-card">
+        <img src="/assets/classclavis-simbolo.svg" alt="" width="58" height="58">
+        <p class="eyebrow">ACESSO DO PROPRIETÁRIO</p>
+        <h1 id="access-title">Abra o painel pelo endereço seguro gerado no terminal.</h1>
+        <p>O token temporário permanece apenas nesta sessão do navegador. Reinicie o ClassClavis para gerar outro acesso.</p>
+      </div>
+    </section>
+
+    <div id="workspace" class="workspace hidden">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">CENTRAL DE GOVERNANÇA</p>
+          <h1>Licenças, acessos e auditoria do Ecossistema <em>Class</em>.</h1>
+          <p class="intro__copy">Ambiente local para preparar a governança com segurança, antes de integrar qualquer ferramenta em produção.</p>
+        </div>
+        <div class="owner-card">
+          <span class="owner-card__label">Proprietário autenticado</span>
+          <strong id="owner-name">Prof. Rogério Bittencourt</strong>
+          <span>Acesso integral · somente nesta máquina</span>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Áreas administrativas">
+        <button class="tab active" data-view="overview" type="button">Visão geral</button>
+        <button class="tab" data-view="institutions" type="button">Instituições</button>
+        <button class="tab" data-view="applications" type="button">Ferramentas</button>
+        <button class="tab" data-view="licenses" type="button">Licenças</button>
+        <button class="tab" data-view="audit" type="button">Auditoria</button>
+      </nav>
+
+      <section id="view-overview" class="view active" aria-labelledby="overview-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">PANORAMA</p><h2 id="overview-title">Governança preparada para homologação</h2></div>
+          <span class="version-pill">ClassClavis v0.4.0</span>
+        </div>
+        <div id="metrics" class="metrics" aria-live="polite"></div>
+        <div class="two-columns">
+          <article class="panel">
+            <div class="panel__heading"><div><p class="eyebrow">ECOSSISTEMA</p><h3>Ferramentas cadastradas</h3></div><button class="text-button" data-go="applications" type="button">Ver catálogo →</button></div>
+            <div id="app-summary" class="mini-list"></div>
+          </article>
+          <article class="panel">
+            <div class="panel__heading"><div><p class="eyebrow">RASTREABILIDADE</p><h3>Eventos recentes</h3></div><button class="text-button" data-go="audit" type="button">Ver auditoria →</button></div>
+            <div id="event-summary" class="mini-list empty-state">Nenhuma ação administrativa registrada.</div>
+          </article>
+        </div>
+      </section>
+
+      <section id="view-institutions" class="view" aria-labelledby="institutions-title">
+        <div class="section-heading"><div><p class="eyebrow">ESTRUTURA</p><h2 id="institutions-title">Instituições e câmpus</h2></div></div>
+        <div class="panel table-wrap"><table><thead><tr><th>Instituição</th><th>Identificador</th><th>Câmpus</th><th>Membros</th><th>Situação</th></tr></thead><tbody id="institutions-body"></tbody></table></div>
+      </section>
+
+      <section id="view-applications" class="view" aria-labelledby="applications-title">
+        <div class="section-heading"><div><p class="eyebrow">CATÁLOGO</p><h2 id="applications-title">Ferramentas do Ecossistema Class</h2></div></div>
+        <div id="applications-grid" class="applications-grid"></div>
+      </section>
+
+      <section id="view-licenses" class="view" aria-labelledby="licenses-title">
+        <div class="section-heading"><div><p class="eyebrow">CONCESSÕES</p><h2 id="licenses-title">Licenças emitidas</h2></div><button id="open-license-dialog" class="primary-button" type="button">+ Emitir licença</button></div>
+        <div class="panel table-wrap"><table><thead><tr><th>Licença</th><th>Escopo</th><th>Ferramentas</th><th>Validade</th><th>Situação</th></tr></thead><tbody id="licenses-body"></tbody></table><p id="licenses-empty" class="empty-state">Nenhuma licença emitida.</p></div>
+      </section>
+
+      <section id="view-audit" class="view" aria-labelledby="audit-title">
+        <div class="section-heading"><div><p class="eyebrow">AUDITORIA</p><h2 id="audit-title">Histórico administrativo</h2></div><span class="privacy-note">Sem conteúdo pedagógico ou anotações</span></div>
+        <div class="panel table-wrap"><table><thead><tr><th>Data e hora</th><th>Evento</th><th>Decisão</th><th>Motivo</th><th>Recurso</th></tr></thead><tbody id="audit-body"></tbody></table><p id="audit-empty" class="empty-state">Nenhum evento administrativo registrado.</p></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="license-dialog">
+    <form id="license-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">NOVA CONCESSÃO</p><h2>Emitir licença institucional</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit">×</button></div>
+      <label>Instituição<select id="license-institution" required></select></label>
+      <fieldset><legend>Ferramentas autorizadas</legend><div id="license-apps" class="check-grid"></div></fieldset>
+      <label>Válida até<input id="license-expiration" type="date" required></label>
+      <p id="license-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit">Cancelar</button><button id="issue-license" class="primary-button" value="default" type="submit">Emitir licença</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer><div class="footer__inner"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis-Continente</span><span>DESENVOLVIDO PELO <strong>Prof. Rogério Bittencourt</strong> · INOVALAB</span><span>ClassClavis v0.4.0 · Ecossistema Digital de Aprendizagem <em>Class</em></span></div></footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

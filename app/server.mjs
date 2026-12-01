@@ -1,0 +1,112 @@
+import { createServer as createHttpServer } from "node:http";
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import { readFileSync, statSync } from "node:fs";
+import { dirname, extname, normalize, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { openDatabase, createRepository } from "./db.mjs";
+
+const APP_DIR = dirname(fileURLToPath(import.meta.url));
+const PUBLIC_DIR = resolve(APP_DIR, "public");
+
+export function createClassClavisServer({ dbPath, ownerToken } = {}) {
+  const db = openDatabase(dbPath);
+  const repository = createRepository(db);
+  const token = ownerToken || randomBytes(24).toString("base64url");
+  const server = createHttpServer(async (request, response) => {
+    try {
+      const url = new URL(request.url, "http://localhost");
+      if (url.pathname.startsWith("/api/v1/")) {
+        await handleApi(request, response, url, repository, token);
+      } else {
+        serveStatic(response, url.pathname);
+      }
+    } catch (error) {
+      sendJson(response, 500, { error: "internal_error", message: error.message });
+    }
+  });
+  server.on("close", () => db.close());
+  return { server, token, repository };
+}
+
+async function handleApi(request, response, url, repository, token) {
+  if (url.pathname === "/api/v1/health") return sendJson(response, 200, { status: "ok", version: "0.4.0", mode: "local-homologation" });
+  if (!authorized(request, token)) return sendJson(response, 401, { error: "unauthorized" });
+  if (request.method === "GET" && url.pathname === "/api/v1/me") {
+    return sendJson(response, 200, { id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt", roles: ["owner"] });
+  }
+  if (request.method === "GET" && url.pathname === "/api/v1/dashboard") return sendJson(response, 200, repository.dashboard());
+  if (request.method === "GET" && url.pathname === "/api/v1/institutions") return sendJson(response, 200, repository.institutions());
+  if (request.method === "GET" && url.pathname === "/api/v1/applications") return sendJson(response, 200, repository.applications());
+  if (request.method === "GET" && url.pathname === "/api/v1/licenses") return sendJson(response, 200, repository.licenses());
+  if (request.method === "GET" && url.pathname === "/api/v1/audit-events") return sendJson(response, 200, repository.auditEvents(url.searchParams.get("limit")));
+  if (request.method === "POST" && url.pathname === "/api/v1/licenses") {
+    const body = await readJson(request);
+    try {
+      return sendJson(response, 201, repository.issueInstitutionLicense(body));
+    } catch (error) {
+      return sendJson(response, 400, { error: error.message });
+    }
+  }
+  sendJson(response, 404, { error: "not_found" });
+}
+
+function authorized(request, expected) {
+  const value = request.headers.authorization?.replace(/^Bearer\s+/i, "") || "";
+  const a = Buffer.from(value);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function serveStatic(response, pathname) {
+  const requested = pathname === "/" ? "index.html" : pathname.slice(1);
+  const safe = normalize(requested).replace(/^(\.\.[/\\])+/, "");
+  const file = resolve(PUBLIC_DIR, safe);
+  if (!file.startsWith(`${PUBLIC_DIR}${sep}`) || !statSafe(file)) return sendText(response, 404, "Não encontrado.");
+  response.writeHead(200, {
+    "Content-Type": mime(extname(file)),
+    "Cache-Control": extname(file) === ".html" ? "no-store" : "public, max-age=3600",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'"
+  });
+  response.end(readFileSync(file));
+}
+
+function statSafe(file) {
+  try { return statSync(file).isFile(); } catch { return false; }
+}
+
+function mime(ext) {
+  return ({ ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json" })[ext] || "application/octet-stream";
+}
+
+async function readJson(request) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size > 64 * 1024) throw new Error("payload_too_large");
+    chunks.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+}
+
+function sendJson(response, status, value) {
+  response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+  response.end(JSON.stringify(value));
+}
+
+function sendText(response, status, value) {
+  response.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" });
+  response.end(value);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const port = Number(process.env.PORT || 4174);
+  const host = process.env.HOST || "127.0.0.1";
+  const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
+  server.listen(port, host, () => {
+    console.log(`ClassClavis v0.4.0 em http://${host}:${port}/#token=${token}`);
+    console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
+  });
+}

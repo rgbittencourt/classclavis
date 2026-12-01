@@ -6,8 +6,8 @@
 
 O ClassClavis centraliza a emissão, a verificação e a auditoria das licenças técnicas do Ecossistema Digital de Aprendizagem Class.
 
-**Versão:** 0.3.0
-**Estado:** protótipo técnico inicial  
+**Versão:** 0.4.0
+**Estado:** aplicação executável em homologação local
 **Licença:** código-fonte disponível para consulta e uso autorizado, não comercial, sem modificações e sem redistribuição.
 
 ## O que já existe
@@ -17,11 +17,12 @@ O ClassClavis centraliza a emissão, a verificação e a auditoria das licenças
 - validade, período de tolerância, suspensão e revogação;
 - tokens curtos assinados com Ed25519;
 - testes automatizados contra adulteração;
-- documentação jurídica e técnica inicial.
+- documentação jurídica e técnica inicial;
 - modelo administrativo para instituições, campi, grupos, usuários e licenças;
 - autorização hierárquica por papel, escopo, aplicativo e funcionalidade;
 - contrato inicial da API administrativa e de concessões;
 - auditoria sem armazenamento do conteúdo privado das anotações.
+- painel local do proprietário para consultar o ecossistema e emitir licenças institucionais de teste.
 
 ## Princípio de segurança
 
@@ -31,7 +32,12 @@ Aplicações estáticas podem verificar assinaturas, mas qualquer pessoa com con
 
 ```sh
 npm test
+npm start
 ```
+
+O servidor de homologação escuta somente em `127.0.0.1`. A cada inicialização sem `CLASSCLAVIS_OWNER_TOKEN`, ele gera um token administrativo temporário e imprime uma URL local com o token no fragmento. O navegador guarda esse token apenas em `sessionStorage`.
+
+Consulte o [guia de homologação local](docs/homologacao-local.md) para iniciar, encerrar e preservar o ambiente de testes.
 
 As chaves privadas nunca devem ser armazenadas no repositório, no navegador nem no pacote distribuído.
 
@@ -43,6 +49,7 @@ As chaves privadas nunca devem ser armazenadas no repositório, no navegador nem
 - [Privacidade e auditoria](docs/privacidade.md)
 - [Administração e papéis](docs/administracao.md)
 - [Implantação gradual](docs/implantacao-gradual.md)
+- [Homologação local](docs/homologacao-local.md)
 - [Contrato OpenAPI](api/openapi.yaml)
 - [Licença jurídica](LICENSE.md)
 - [Manual oficial da marca](brand/README.md)

@@ -2,6 +2,19 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.4.0] - 2026-12-01
+
+### Adicionado
+
+- aplicação web executável de homologação, restrita a localhost;
+- painel do proprietário com visão geral, instituições, aplicativos, licenças e auditoria;
+- API HTTP local protegida por token administrativo temporário;
+- banco SQLite inicializado pelo esquema oficial;
+- dados iniciais do IFSC, Câmpus Florianópolis-Continente e catálogo do Ecossistema Class;
+- emissão local de licença institucional com registro de auditoria;
+- interface responsiva com a identidade oficial do ClassClavis;
+- testes do repositório administrativo e da API local.
+
 ## [0.3.0] - 2026-12-01
 
 ### Adicionado
