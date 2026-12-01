@@ -1,0 +1,10 @@
+{
+  "name": "@ecossistema-class/classclavis",
+  "version": "0.1.0",
+  "description": "Contrato técnico e verificação de licenças do Ecossistema Class.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "LicenseRef-Class-Source-Available-NoDerivatives-NoSale-1.0"
+}

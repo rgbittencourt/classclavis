@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { generateKeyPairSync } from "node:crypto";
+import { validateLicense } from "../src/license-contract.mjs";
+import { authorize } from "../src/policy.mjs";
+import { signGrant, verifyGrant } from "../src/token.mjs";
+
+const base = {
+  schemaVersion: "1.0",
+  licenseVersion: "1.0",
+  licenseId: "lic_test_001",
+  subjectId: "institution:example",
+  issuedAt: "2026-12-01T00:00:00Z",
+  notBefore: "2026-12-01T00:00:00Z",
+  expiresAt: "2027-12-01T00:00:00Z",
+  status: "active",
+  apps: ["classnotlibro"],
+  features: ["annotations"],
+  issuer: "classclavis"
+};
+
+test("valida e autoriza uma licença ativa", () => {
+  assert.equal(validateLicense(base).valid, true);
+  assert.equal(authorize({ license: base, app: "classnotlibro", feature: "annotations", now: "2026-12-02T00:00:00Z" }).allowed, true);
+});
+
+test("nega aplicativo não autorizado e licença expirada", () => {
+  assert.equal(authorize({ license: base, app: "classsaga", now: "2026-12-02T00:00:00Z" }).reason, "app_not_allowed");
+  assert.equal(authorize({ license: base, app: "classnotlibro", now: "2028-01-01T00:00:00Z" }).reason, "expired");
+});
+
+test("assina, verifica e detecta adulteração", () => {
+  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+  const privatePem = privateKey.export({ type: "pkcs8", format: "pem" });
+  const publicPem = publicKey.export({ type: "spki", format: "pem" });
+  const token = signGrant({ sub: "user:1", exp: "2027-01-01T00:00:00Z" }, privatePem);
+  assert.equal(verifyGrant(token, publicPem, { now: "2026-12-02T00:00:00Z" }).valid, true);
+  assert.equal(verifyGrant(`${token.slice(0, -1)}A`, publicPem, { now: "2026-12-02T00:00:00Z" }).valid, false);
+});

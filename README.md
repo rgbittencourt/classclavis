@@ -1,0 +1,40 @@
+# ClassClavis
+
+O ClassClavis centraliza a emissão, a verificação e a auditoria das licenças técnicas do Ecossistema Digital de Aprendizagem Class.
+
+**Versão:** 0.1.0  
+**Estado:** protótipo técnico inicial  
+**Licença:** código-fonte disponível para consulta e uso autorizado, não comercial, sem modificações e sem redistribuição.
+
+## O que já existe
+
+- esquema de licença institucional ou individual;
+- autorização por aplicativo e recurso;
+- validade, período de tolerância, suspensão e revogação;
+- tokens curtos assinados com Ed25519;
+- testes automatizados contra adulteração;
+- documentação jurídica e técnica inicial.
+
+## Princípio de segurança
+
+Aplicações estáticas podem verificar assinaturas, mas qualquer pessoa com controle de uma cópia local do JavaScript consegue remover verificações do cliente. Por isso, recursos sensíveis devem depender de serviços hospedados que validem a licença no servidor. A licença jurídica proíbe a remoção; a arquitetura técnica limita o valor de uma cópia adulterada.
+
+## Desenvolvimento
+
+```sh
+npm test
+```
+
+As chaves privadas nunca devem ser armazenadas no repositório, no navegador nem no pacote distribuído.
+
+## Documentação
+
+- [Arquitetura](docs/arquitetura.md)
+- [Contrato técnico](docs/contrato-tecnico.md)
+- [Integração](docs/integracao.md)
+- [Privacidade e auditoria](docs/privacidade.md)
+- [Licença jurídica](LICENSE.md)
+
+## Aviso jurídico
+
+Os textos jurídicos deste repositório são minutas técnicas e institucionais. Antes de sua adoção definitiva, precisam ser revisados pela área jurídica competente do IFSC.
