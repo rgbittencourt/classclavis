@@ -1,22 +1,33 @@
 import { createServer as createHttpServer } from "node:http";
-import { randomBytes, timingSafeEqual } from "node:crypto";
+import { generateKeyPairSync, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { dirname, extname, normalize, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { openDatabase, createRepository } from "./db.mjs";
+import { signGrant, verifyGrant } from "../src/token.mjs";
 
 const APP_DIR = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = resolve(APP_DIR, "public");
 
-export function createClassClavisServer({ dbPath, ownerToken, allowedOrigins = defaultAllowedOrigins() } = {}) {
+export function createClassClavisServer({
+  dbPath,
+  ownerToken,
+  allowedOrigins = defaultAllowedOrigins(),
+  classAtriumUrl = process.env.CLASSATRIUM_URL || "http://127.0.0.1:4180/"
+} = {}) {
   const db = openDatabase(dbPath);
   const repository = createRepository(db);
   const token = ownerToken || randomBytes(24).toString("base64url");
+  const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+  const privateKeyPem = privateKey.export({ type: "pkcs8", format: "pem" });
+  const publicKeyPem = publicKey.export({ type: "spki", format: "pem" });
   const server = createHttpServer(async (request, response) => {
     try {
       const url = new URL(request.url, "http://localhost");
       if (url.pathname.startsWith("/api/v1/")) {
-        await handleApi(request, response, url, repository, token, allowedOrigins);
+        await handleApi(request, response, url, repository, token, allowedOrigins, {
+          privateKeyPem, publicKeyPem, classAtriumUrl
+        });
       } else {
         serveStatic(response, url.pathname);
       }
@@ -28,20 +39,40 @@ export function createClassClavisServer({ dbPath, ownerToken, allowedOrigins = d
   return { server, token, repository };
 }
 
-async function handleApi(request, response, url, repository, token, allowedOrigins) {
+async function handleApi(request, response, url, repository, token, allowedOrigins, portalConfig) {
   const cors = corsHeaders(request, allowedOrigins);
   if (request.method === "OPTIONS") return sendEmpty(response, cors ? 204 : 403, cors || {});
-  if (url.pathname === "/api/v1/health") return sendJson(response, 200, { status: "ok", version: "0.8.0", mode: "local-homologation" }, cors);
+  if (url.pathname === "/api/v1/health") return sendJson(response, 200, { status: "ok", version: "0.9.0", mode: "local-homologation" }, cors);
   if (request.method === "POST" && url.pathname === "/api/v1/invitations/accept") {
     try { return sendJson(response, 200, repository.acceptInvitation(await readJson(request))); }
     catch (error) { return sendJson(response, 400, { error: error.message }); }
   }
+  if (request.method === "POST" && url.pathname === "/api/v1/sessions/portal") {
+    if (!authorized(request, token)) return sendJson(response, 401, { error: "unauthorized" }, cors);
+    const issuedAt = new Date();
+    const expiresAt = new Date(issuedAt.getTime() + 10 * 60 * 1000);
+    const grantId = randomUUID();
+    const accessToken = signGrant({
+      sub: "user_owner_rogerio", aud: "classatrium", scope: ["portal:read"],
+      jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString()
+    }, portalConfig.privateKeyPem);
+    repository.recordPortalSession({ userId: "user_owner_rogerio", grantId, expiresAt: expiresAt.toISOString() });
+    return sendJson(response, 201, {
+      accessToken,
+      tokenType: "Bearer",
+      expiresAt: expiresAt.toISOString(),
+      apiBase: publicApiBase(request),
+      launchUrl: portalConfig.classAtriumUrl
+    }, cors);
+  }
+  if (request.method === "GET" && url.pathname === "/api/v1/me/apps") {
+    const session = portalSession(request, portalConfig.publicKeyPem);
+    if (!session) return sendJson(response, 401, { error: "invalid_portal_session" }, cors);
+    return sendJson(response, 200, repository.portalForUser(session.userId), cors);
+  }
   if (!authorized(request, token)) return sendJson(response, 401, { error: "unauthorized" }, cors);
   if (request.method === "GET" && url.pathname === "/api/v1/me") {
     return sendJson(response, 200, { id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt", roles: ["owner"] }, cors);
-  }
-  if (request.method === "GET" && url.pathname === "/api/v1/me/apps") {
-    return sendJson(response, 200, repository.portalForUser("user_owner_rogerio"), cors);
   }
   if (request.method === "GET" && url.pathname === "/api/v1/dashboard") return sendJson(response, 200, repository.dashboard());
   if (request.method === "GET" && url.pathname === "/api/v1/institutions") return sendJson(response, 200, repository.institutions());
@@ -88,6 +119,21 @@ function authorized(request, expected) {
   const a = Buffer.from(value);
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function portalSession(request, publicKeyPem) {
+  const token = request.headers.authorization?.replace(/^Bearer\s+/i, "") || "";
+  const result = verifyGrant(token, publicKeyPem);
+  if (!result.valid) return null;
+  const payload = result.payload;
+  if (payload.aud !== "classatrium" || !payload.scope?.includes("portal:read") || !payload.sub) return null;
+  return { userId: payload.sub, grantId: payload.jti };
+}
+
+function publicApiBase(request) {
+  const configured = process.env.CLASSCLAVIS_PUBLIC_URL;
+  if (configured) return `${configured.replace(/\/$/, "")}/api/v1`;
+  return `http://${request.headers.host}/api/v1`;
 }
 
 function serveStatic(response, pathname) {
@@ -161,7 +207,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const host = process.env.HOST || "127.0.0.1";
   const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
   server.listen(port, host, () => {
-    console.log(`ClassClavis v0.8.0 em http://${host}:${port}/#token=${token}`);
+    console.log(`ClassClavis v0.9.0 em http://${host}:${port}/#token=${token}`);
     console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
   });
 }

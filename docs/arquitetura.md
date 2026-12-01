@@ -9,6 +9,13 @@
 5. **Auditoria:** registra emissão, uso, negação, suspensão e revogação sem armazenar conteúdo privado de anotações.
 6. **Provedores de identidade:** descrevem protocolo e emissor confiável; o vínculo guarda somente o hash do identificador externo.
 
+## Sessão do ClassAtrium
+
+O token administrativo nunca é entregue ao ClassAtrium. O proprietário solicita
+uma concessão Ed25519 com público `classatrium`, escopo `portal:read` e validade
+de dez minutos. O serviço valida novamente assinatura, público, escopo e prazo
+antes de retornar o catálogo licenciado.
+
 ## Limite de uma aplicação estática
 
 Uma verificação executada apenas em JavaScript no navegador é uma conveniência, não uma barreira definitiva. A proteção forte depende de manter chaves privadas e operações valiosas fora do cliente.
@@ -19,6 +26,6 @@ ClassPuente autentica o contexto Moodle ou LTI. O ClassClavis verifica institui�
 
 ## Identidade externa na homologação
 
-O Moodle IFSC está cadastrado como provedor-piloto LTI 1.3. Isso apenas prepara o modelo de dados e a interface: a versão 0.8.0 não registra uma ferramenta no Moodle, não recebe lançamentos LTI reais e não altera salas ou usuários.
+O Moodle IFSC está cadastrado como provedor-piloto LTI 1.3. Isso apenas prepara o modelo de dados e a interface: a versão 0.9.0 não registra uma ferramenta no Moodle, não recebe lançamentos LTI reais e não altera salas ou usuários.
 
 Ao vincular uma identidade, o ClassClavis calcula `SHA-256(provedor + emissor + subject)`. O `subject` original não é persistido nem devolvido nas listagens. Uma resolução posterior repete o cálculo e encontra a pessoa ativa correspondente.

@@ -168,10 +168,20 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     assert.equal(issued.status, 201);
     const licenses = await (await fetch(`${base}/api/v1/licenses`, { headers })).json();
     assert.equal(licenses.length, 1);
-    const portal = await (await fetch(`${base}/api/v1/me/apps`, { headers })).json();
+    const portalSessionResponse = await fetch(`${base}/api/v1/sessions/portal`, {
+      method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: "{}"
+    });
+    assert.equal(portalSessionResponse.status, 201);
+    const portalSession = await portalSessionResponse.json();
+    assert.equal(portalSession.tokenType, "Bearer");
+    assert.equal(portalSession.accessToken.split(".").length, 3);
+    assert.equal((await fetch(`${base}/api/v1/me/apps`, { headers })).status, 401);
+    const portalHeaders = { Authorization: `Bearer ${portalSession.accessToken}` };
+    const portal = await (await fetch(`${base}/api/v1/me/apps`, { headers: portalHeaders })).json();
     assert.deepEqual(portal.applications.map((app) => app.slug), ["classnotlibro"]);
     const events = await (await fetch(`${base}/api/v1/audit-events`, { headers })).json();
-    assert.equal(events[0].eventType, "license_issued");
+    assert.equal(events[0].eventType, "portal_session_issued");
+    assert.equal(events.some((event) => event.eventType === "license_issued"), true);
     const invitation = await fetch(`${base}/api/v1/invitations`, {
       method: "POST",
       headers: { ...headers, "Content-Type": "application/json" },

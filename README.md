@@ -6,7 +6,7 @@
 
 O ClassClavis centraliza a emissão, a verificação e a auditoria das licenças técnicas do Ecossistema Digital de Aprendizagem Class.
 
-**Versão:** 0.8.0
+**Versão:** 0.9.0
 **Estado:** aplicação executável em homologação local
 **Licença:** código-fonte disponível para consulta e uso autorizado, não comercial, sem modificações e sem redistribuição.
 
@@ -27,6 +27,7 @@ O ClassClavis centraliza a emissão, a verificação e a auditoria das licenças
 - aceitação de convite com prazo, uso único e criação auditada do vínculo institucional.
 - vínculo pseudonimizado de identidades externas, com Moodle IFSC cadastrado como provedor-piloto.
 - projeção licenciada de ferramentas para o ClassAtrium, sem duplicar regras no portal.
+- botão que abre o ClassAtrium com concessão assinada, específica e válida por dez minutos.
 
 ## Princípio de segurança
 

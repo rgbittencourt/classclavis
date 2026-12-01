@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.8.0
+  version: 0.9.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -9,6 +9,14 @@ servers:
 security:
   - bearerAuth: []
 paths:
+  /sessions/portal:
+    post:
+      summary: Emite uma concessão curta e específica para abrir o ClassAtrium.
+      responses:
+        '201':
+          description: Concessão assinada, endereço da API e destino do portal.
+        '401':
+          description: Sessão administrativa ausente ou inválida.
   /health:
     get:
       security: []

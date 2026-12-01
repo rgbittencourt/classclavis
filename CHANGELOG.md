@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.9.0] - 2026-12-01
+
+### Adicionado
+
+- sessões do ClassAtrium assinadas com Ed25519 e válidas por dez minutos;
+- endpoint protegido `POST /api/v1/sessions/portal`;
+- botão administrativo para abrir o portal sem compartilhar o token do proprietário;
+- auditoria de emissão das concessões temporárias;
+- validação de público e escopo no acesso a `GET /api/v1/me/apps`.
+
 ## [0.8.0] - 2026-12-01
 
 ### Adicionado

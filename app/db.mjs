@@ -232,6 +232,17 @@ export function createRepository(db) {
         reason, resource_type AS resourceType, resource_id AS resourceId, request_id AS requestId
         FROM audit_events ORDER BY occurred_at DESC LIMIT ?`).all(Math.min(Number(limit) || 50, 200));
     },
+    recordPortalSession({ userId, grantId, expiresAt }) {
+      audit(db, {
+        actorUserId: userId,
+        eventType: "portal_session_issued",
+        decision: "allowed",
+        reason: "short_lived_grant",
+        resourceType: "portal_session",
+        resourceId: grantId,
+        metadata: { audience: "classatrium", expiresAt }
+      });
+    },
     issueInstitutionLicense(input) {
       const institution = db.prepare("SELECT id FROM institutions WHERE id = ? AND status = 'active'").get(input.institutionId);
       if (!institution) throw new Error("institution_not_found");

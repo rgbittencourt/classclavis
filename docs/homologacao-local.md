@@ -2,7 +2,7 @@
 
 ## Finalidade
 
-O painel da versão 0.8.0 permite validar a administração de instituições, pessoas, convites, identidades externas, ferramentas, licenças, projeção do ClassAtrium e auditoria sem conectar o ClassClavis ao Moodle, ao ClassNotlibro ou a qualquer serviço em produção.
+O painel da versão 0.9.0 permite validar a administração de instituições, pessoas, convites, identidades externas, ferramentas, licenças, projeção do ClassAtrium e auditoria sem conectar o ClassClavis ao Moodle, ao ClassNotlibro ou a qualquer serviço em produção.
 
 Ele escuta exclusivamente em `127.0.0.1`: outras máquinas da rede não conseguem acessar o painel.
 
@@ -63,4 +63,6 @@ Pressione `Ctrl+C` no terminal que executa o servidor. Ao iniciar novamente sem 
 - não está publicada como serviço de produção;
 - não substitui a futura integração com o ClassAtrium.
 
-Esses limites são intencionais: a versão 0.8.0 serve para homologar a experiência administrativa, o modelo de dados e o catálogo autorizado do ClassAtrium com risco mínimo.
+Depois de emitir uma licença individual para o proprietário, use o botão **Abrir ClassAtrium** no cabeçalho. O ClassClavis abrirá o portal com uma concessão exclusiva e válida por dez minutos; o token administrativo não sai do painel.
+
+Esses limites são intencionais: a versão 0.9.0 serve para homologar a experiência administrativa, o modelo de dados, as sessões curtas e o catálogo autorizado do ClassAtrium com risco mínimo.

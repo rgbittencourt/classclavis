@@ -50,6 +50,7 @@ async function initialize() {
     Object.assign(state, { dashboard, institutions, applications, users, invitations, identityProviders, identities, licenses, audit });
     $("#owner-name").textContent = me.name;
     $("#workspace").classList.remove("hidden");
+    $("#open-atrium").classList.remove("hidden");
     renderAll();
   } catch (error) {
     sessionStorage.removeItem("classclavis_owner_token");
@@ -201,6 +202,22 @@ async function linkIdentity(event) {
   }
 }
 
+async function openClassAtrium() {
+  const popup = window.open("", "_blank");
+  try {
+    const session = await api("/sessions/portal", { method: "POST", body: "{}" });
+    const fragment = new URLSearchParams({ clavis: session.apiBase, grant: session.accessToken });
+    const destination = `${session.launchUrl.replace(/#.*$/, "")}#${fragment}`;
+    if (popup) popup.location = destination;
+    else window.open(destination, "_blank", "noopener");
+    [state.dashboard, state.audit] = await Promise.all([api("/dashboard"), api("/audit-events?limit=100")]);
+    renderAudit();
+  } catch (error) {
+    if (popup) popup.close();
+    toast("Não foi possível criar a sessão segura do ClassAtrium.");
+  }
+}
+
 function toggleLicenseSubject() {
   const individual = $("#license-subject-type").value === "user";
   $("#license-user-label").classList.toggle("hidden", !individual);
@@ -209,8 +226,8 @@ function toggleLicenseSubject() {
 
 function statusLabel(value) { return ({ active: "Ativo", pilot: "Piloto", pending: "Pendente", allowed: "Permitido", revoked: "Revogado" })[value] || value || "—"; }
 function roleLabel(value) { return ({ owner: "Proprietário", institution_admin: "Administrador institucional", campus_manager: "Gestor de câmpus", teacher: "Professor", student: "Estudante", auditor: "Auditor" })[value] || value || "—"; }
-function eventLabel(value) { return ({ license_issued: "Licença emitida", invitation_created: "Convite criado", invitation_revoked: "Convite revogado", invitation_accepted: "Convite aceito", external_identity_linked: "Identidade vinculada", external_identity_resolved: "Identidade reconhecida" })[value] || value?.replaceAll("_", " ") || "—"; }
-function reasonLabel(value) { return ({ owner_action: "Ação do proprietário" })[value] || value || "—"; }
+function eventLabel(value) { return ({ license_issued: "Licença emitida", invitation_created: "Convite criado", invitation_revoked: "Convite revogado", invitation_accepted: "Convite aceito", external_identity_linked: "Identidade vinculada", external_identity_resolved: "Identidade reconhecida", portal_session_issued: "Sessão do ClassAtrium emitida" })[value] || value?.replaceAll("_", " ") || "—"; }
+function reasonLabel(value) { return ({ owner_action: "Ação do proprietário", short_lived_grant: "Concessão temporária" })[value] || value || "—"; }
 function formatDate(value, time = true) { if (!value) return "—"; return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", ...(time ? { timeStyle: "short" } : {}) }).format(new Date(value)); }
 function toast(message) { const node = $("#toast"); node.textContent = message; node.classList.add("show"); setTimeout(() => node.classList.remove("show"), 3200); }
 
@@ -224,5 +241,6 @@ $("#invitation-form").addEventListener("submit", createInvitation);
 $("#license-subject-type").addEventListener("change", toggleLicenseSubject);
 $("#accept-invitation-form").addEventListener("submit", acceptInvitation);
 $("#identity-form").addEventListener("submit", linkIdentity);
+$("#open-atrium").addEventListener("click", openClassAtrium);
 $("#logout").addEventListener("click", () => { sessionStorage.removeItem("classclavis_owner_token"); location.reload(); });
 initialize();
