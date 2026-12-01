@@ -35,5 +35,8 @@ test("assina, verifica e detecta adulteração", () => {
   const publicPem = publicKey.export({ type: "spki", format: "pem" });
   const token = signGrant({ sub: "user:1", exp: "2027-01-01T00:00:00Z" }, privatePem);
   assert.equal(verifyGrant(token, publicPem, { now: "2026-12-02T00:00:00Z" }).valid, true);
-  assert.equal(verifyGrant(`${token.slice(0, -1)}A`, publicPem, { now: "2026-12-02T00:00:00Z" }).valid, false);
+  const parts = token.split(".");
+  const first = parts[2][0] === "A" ? "B" : "A";
+  const tampered = `${parts[0]}.${parts[1]}.${first}${parts[2].slice(1)}`;
+  assert.equal(verifyGrant(tampered, publicPem, { now: "2026-12-02T00:00:00Z" }).valid, false);
 });

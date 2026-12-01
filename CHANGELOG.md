@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.1.1] - 2026-12-01
+
+### Corrigido
+
+- teste de adulteração agora modifica inequivocamente um byte significativo da assinatura Base64URL, evitando resultado ambíguo nos bits de preenchimento.
+
 ## [0.1.0] - 2026-12-01
 
 ### Adicionado
