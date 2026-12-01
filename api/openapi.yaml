@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.7.0
+  version: 0.8.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -22,6 +22,14 @@ paths:
       responses:
         '200':
           description: Identidade e papéis.
+  /me/apps:
+    get:
+      summary: Retorna a identidade e somente os aplicativos com licença vigente.
+      responses:
+        '200':
+          description: Projeção licenciada para o ClassAtrium.
+        '401':
+          description: Sessão ausente ou inválida.
   /dashboard:
     get:
       summary: Retorna os indicadores do painel administrativo.

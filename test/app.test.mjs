@@ -94,6 +94,26 @@ test("licença individual fica vinculada apenas ao usuário ativo", () => {
   assert.equal(license.subjectType, "user");
   assert.equal(license.subjectId, "user_owner_rogerio");
   assert.equal(repo.licenses()[0].subjectName, "Prof. Rogério Bittencourt");
+  assert.deepEqual(repo.portalForUser("user_owner_rogerio").applications.map((app) => app.slug), ["classatrium"]);
+  db.close();
+});
+
+test("licença institucional projeta ferramentas somente para membro ativo", () => {
+  const db = openDatabase(":memory:");
+  const repo = createRepository(db);
+  const invitation = repo.createInvitation({
+    email: "docente@ifsc.edu.br", institutionId: "inst_ifsc", role: "teacher",
+    expiresAt: new Date(Date.now() + 7 * 86400000).toISOString()
+  });
+  const member = repo.acceptInvitation({ code: invitation.inviteCode, displayName: "Docente IFSC" });
+  repo.issueInstitutionLicense({
+    institutionId: "inst_ifsc", appSlugs: ["classatelier", "classacervo"],
+    expiresAt: new Date(Date.now() + 365 * 86400000).toISOString()
+  });
+  const portal = repo.portalForUser(member.userId);
+  assert.deepEqual(portal.applications.map((app) => app.slug), ["classacervo", "classatelier"]);
+  assert.equal(portal.user.institutionName, "Instituto Federal de Santa Catarina");
+  assert.equal(repo.portalForUser("user_owner_rogerio").applications.length, 0);
   db.close();
 });
 
@@ -123,6 +143,17 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
   const { port } = server.address();
   const base = `http://127.0.0.1:${port}`;
   try {
+    const preflight = await fetch(`${base}/api/v1/me/apps`, {
+      method: "OPTIONS",
+      headers: { Origin: "http://127.0.0.1:4180", "Access-Control-Request-Method": "GET" }
+    });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get("access-control-allow-origin"), "http://127.0.0.1:4180");
+    const deniedPreflight = await fetch(`${base}/api/v1/me/apps`, {
+      method: "OPTIONS",
+      headers: { Origin: "https://site-nao-autorizado.example", "Access-Control-Request-Method": "GET" }
+    });
+    assert.equal(deniedPreflight.status, 403);
     assert.equal((await fetch(`${base}/api/v1/health`)).status, 200);
     assert.equal((await fetch(`${base}/api/v1/dashboard`)).status, 401);
     const headers = { Authorization: "Bearer test-owner-token" };
@@ -132,11 +163,13 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     const issued = await fetch(`${base}/api/v1/licenses`, {
       method: "POST",
       headers: { ...headers, "Content-Type": "application/json" },
-      body: JSON.stringify({ institutionId: "inst_ifsc", appSlugs: ["classnotlibro"], expiresAt: expires })
+      body: JSON.stringify({ subjectType: "user", userId: "user_owner_rogerio", appSlugs: ["classnotlibro"], expiresAt: expires })
     });
     assert.equal(issued.status, 201);
     const licenses = await (await fetch(`${base}/api/v1/licenses`, { headers })).json();
     assert.equal(licenses.length, 1);
+    const portal = await (await fetch(`${base}/api/v1/me/apps`, { headers })).json();
+    assert.deepEqual(portal.applications.map((app) => app.slug), ["classnotlibro"]);
     const events = await (await fetch(`${base}/api/v1/audit-events`, { headers })).json();
     assert.equal(events[0].eventType, "license_issued");
     const invitation = await fetch(`${base}/api/v1/invitations`, {

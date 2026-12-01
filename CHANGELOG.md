@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.8.0] - 2026-12-01
+
+### Adicionado
+
+- projeção licenciada `GET /api/v1/me/apps` para o ClassAtrium;
+- combinação de licenças individuais e institucionais válidas;
+- CORS restrito e configurável para homologação local do portal;
+- endereços oficiais das ferramentas já publicadas;
+- testes da filtragem de aplicativos por concessão.
+
 ## [0.7.0] - 2026-12-01
 
 ### Adicionado

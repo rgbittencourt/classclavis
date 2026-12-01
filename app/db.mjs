@@ -33,21 +33,25 @@ function seed(db) {
     .run("idp_moodle_ifsc", "moodle_ifsc", "Moodle IFSC", "https://moodle.ifsc.edu.br", now, now);
 
   const apps = [
-    ["app_classauthor", "classauthor", "ClassAuthor", "active"],
-    ["app_classatelier", "classatelier", "ClassAtelier", "active"],
-    ["app_classacervo", "classacervo", "ClassAcervo", "active"],
-    ["app_classpuente", "classpuente", "ClassPuente", "active"],
-    ["app_classnotlibro", "classnotlibro", "ClassNotlibro", "pilot"],
-    ["app_classsaga", "classsaga", "ClassSaga", "active"],
-    ["app_classgradus", "classgradus", "ClassGradus", "pilot"],
-    ["app_classelenchos", "classelenchos", "ClassElenchos", "pilot"],
-    ["app_classatrium", "classatrium", "ClassAtrium", "pilot"],
-    ["app_classclavis", "classclavis", "ClassClavis", "active"]
+    ["app_classauthor", "classauthor", "ClassAuthor", "https://rgbittencourt.github.io/classauthor/", "active"],
+    ["app_classatelier", "classatelier", "ClassAtelier", "https://rgbittencourt.github.io/classatelier/", "active"],
+    ["app_classacervo", "classacervo", "ClassAcervo", "https://rgbittencourt.github.io/classacervo/", "active"],
+    ["app_classpuente", "classpuente", "ClassPuente", "https://rgbittencourt.github.io/classpuente/", "active"],
+    ["app_classnotlibro", "classnotlibro", "ClassNotlibro", "https://caderno-aula-lti-homologacao.vercel.app/", "pilot"],
+    ["app_classsaga", "classsaga", "ClassSaga", "https://rgbittencourt.github.io/classsaga/", "active"],
+    ["app_classgradus", "classgradus", "ClassGradus", null, "pilot"],
+    ["app_classelenchos", "classelenchos", "ClassElenchos", null, "pilot"],
+    ["app_classatrium", "classatrium", "ClassAtrium", "https://rgbittencourt.github.io/classatrium/", "pilot"],
+    ["app_classclavis", "classclavis", "ClassClavis", null, "active"]
   ];
   const insertApp = db.prepare(`INSERT OR IGNORE INTO applications
     (id, slug, name, launch_url, status, created_at, updated_at)
-    VALUES (?, ?, ?, NULL, ?, ?, ?)`);
-  for (const app of apps) insertApp.run(...app, now, now);
+    VALUES (?, ?, ?, ?, ?, ?, ?)`);
+  const updateLaunchUrl = db.prepare("UPDATE applications SET launch_url = ?, updated_at = ? WHERE id = ?");
+  for (const app of apps) {
+    insertApp.run(...app, now, now);
+    updateLaunchUrl.run(app[3], now, app[0]);
+  }
 
   const features = [
     ["feat_notlibro_annotations", "app_classnotlibro", "annotations", "Anotações pessoais", "standard"],
@@ -171,6 +175,45 @@ export function createRepository(db) {
       return db.prepare(`SELECT a.id, a.slug, a.name, a.status, a.launch_url AS launchUrl,
         (SELECT COUNT(*) FROM application_features f WHERE f.application_id = a.id) AS features
         FROM applications a ORDER BY a.name`).all();
+    },
+    portalForUser(userId) {
+      const user = db.prepare(`SELECT id, display_name AS displayName, status, is_owner AS isOwner
+        FROM users WHERE id = ?`).get(userId);
+      if (!user || user.status !== "active") throw new Error("user_not_found_or_inactive");
+      const roles = db.prepare(`SELECT m.role, m.institution_id AS institutionId,
+        i.name AS institutionName, c.name AS campusName
+        FROM memberships m
+        JOIN institutions i ON i.id = m.institution_id
+        LEFT JOIN campuses c ON c.id = m.campus_id
+        WHERE m.user_id = ? AND m.status = 'active'
+        ORDER BY m.created_at`).all(userId);
+      const now = new Date().toISOString();
+      const applications = db.prepare(`SELECT DISTINCT a.slug, a.name, a.status,
+        a.launch_url AS launchUrl
+        FROM applications a
+        JOIN entitlements e ON e.application_id = a.id AND e.status = 'active'
+        JOIN licenses l ON l.id = e.license_id AND l.status = 'active'
+        WHERE a.status IN ('active','pilot')
+          AND l.not_before <= ? AND l.expires_at > ?
+          AND (
+            (l.subject_type = 'user' AND l.subject_id = ?)
+            OR (l.subject_type = 'institution' AND l.subject_id IN (
+              SELECT institution_id FROM memberships
+              WHERE user_id = ? AND status = 'active'
+            ))
+          )
+        ORDER BY a.name`).all(now, now, userId, userId);
+      return {
+        mode: "licensed-homologation",
+        user: {
+          id: user.id,
+          displayName: user.displayName,
+          role: user.isOwner ? "Proprietário" : (roles[0]?.role || "Usuário"),
+          institutionName: roles[0]?.institutionName || null,
+          campusName: roles[0]?.campusName || null
+        },
+        applications
+      };
     },
     licenses() {
       return db.prepare(`SELECT l.id, l.public_license_id AS publicLicenseId, l.subject_type AS subjectType,

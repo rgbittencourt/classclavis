@@ -8,7 +8,7 @@ import { openDatabase, createRepository } from "./db.mjs";
 const APP_DIR = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = resolve(APP_DIR, "public");
 
-export function createClassClavisServer({ dbPath, ownerToken } = {}) {
+export function createClassClavisServer({ dbPath, ownerToken, allowedOrigins = defaultAllowedOrigins() } = {}) {
   const db = openDatabase(dbPath);
   const repository = createRepository(db);
   const token = ownerToken || randomBytes(24).toString("base64url");
@@ -16,7 +16,7 @@ export function createClassClavisServer({ dbPath, ownerToken } = {}) {
     try {
       const url = new URL(request.url, "http://localhost");
       if (url.pathname.startsWith("/api/v1/")) {
-        await handleApi(request, response, url, repository, token);
+        await handleApi(request, response, url, repository, token, allowedOrigins);
       } else {
         serveStatic(response, url.pathname);
       }
@@ -28,15 +28,20 @@ export function createClassClavisServer({ dbPath, ownerToken } = {}) {
   return { server, token, repository };
 }
 
-async function handleApi(request, response, url, repository, token) {
-  if (url.pathname === "/api/v1/health") return sendJson(response, 200, { status: "ok", version: "0.7.0", mode: "local-homologation" });
+async function handleApi(request, response, url, repository, token, allowedOrigins) {
+  const cors = corsHeaders(request, allowedOrigins);
+  if (request.method === "OPTIONS") return sendEmpty(response, cors ? 204 : 403, cors || {});
+  if (url.pathname === "/api/v1/health") return sendJson(response, 200, { status: "ok", version: "0.8.0", mode: "local-homologation" }, cors);
   if (request.method === "POST" && url.pathname === "/api/v1/invitations/accept") {
     try { return sendJson(response, 200, repository.acceptInvitation(await readJson(request))); }
     catch (error) { return sendJson(response, 400, { error: error.message }); }
   }
-  if (!authorized(request, token)) return sendJson(response, 401, { error: "unauthorized" });
+  if (!authorized(request, token)) return sendJson(response, 401, { error: "unauthorized" }, cors);
   if (request.method === "GET" && url.pathname === "/api/v1/me") {
-    return sendJson(response, 200, { id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt", roles: ["owner"] });
+    return sendJson(response, 200, { id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt", roles: ["owner"] }, cors);
+  }
+  if (request.method === "GET" && url.pathname === "/api/v1/me/apps") {
+    return sendJson(response, 200, repository.portalForUser("user_owner_rogerio"), cors);
   }
   if (request.method === "GET" && url.pathname === "/api/v1/dashboard") return sendJson(response, 200, repository.dashboard());
   if (request.method === "GET" && url.pathname === "/api/v1/institutions") return sendJson(response, 200, repository.institutions());
@@ -119,9 +124,31 @@ async function readJson(request) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
 }
 
-function sendJson(response, status, value) {
-  response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+function sendJson(response, status, value, extraHeaders = {}) {
+  response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extraHeaders });
   response.end(JSON.stringify(value));
+}
+
+function sendEmpty(response, status, extraHeaders = {}) {
+  response.writeHead(status, { "Cache-Control": "no-store", ...extraHeaders });
+  response.end();
+}
+
+function defaultAllowedOrigins() {
+  const configured = process.env.CLASSCLAVIS_ALLOWED_ORIGINS;
+  return new Set((configured || "http://127.0.0.1:4180,http://localhost:4180").split(",").map((value) => value.trim()).filter(Boolean));
+}
+
+function corsHeaders(request, allowedOrigins) {
+  const origin = request.headers.origin;
+  if (!origin) return {};
+  if (!allowedOrigins.has(origin)) return null;
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Vary": "Origin"
+  };
 }
 
 function sendText(response, status, value) {
@@ -134,7 +161,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const host = process.env.HOST || "127.0.0.1";
   const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
   server.listen(port, host, () => {
-    console.log(`ClassClavis v0.7.0 em http://${host}:${port}/#token=${token}`);
+    console.log(`ClassClavis v0.8.0 em http://${host}:${port}/#token=${token}`);
     console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
   });
 }
