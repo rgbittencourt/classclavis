@@ -1,0 +1,116 @@
+openapi: 3.1.0
+info:
+  title: ClassClavis API
+  version: 0.3.0
+  description: API inicial de licenças, concessões e administração do Ecossistema Class.
+servers:
+  - url: https://classclavis.example/api/v1
+    description: Endereço de referência; não representa uma implantação em produção.
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      security: []
+      summary: Verifica a disponibilidade do serviço.
+      responses:
+        '200':
+          description: Serviço disponível.
+  /grants/evaluate:
+    post:
+      summary: Avalia um acesso e emite decisão auditável.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccessRequest'
+      responses:
+        '200':
+          description: Decisão calculada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessDecision'
+        '401':
+          description: Identidade ausente ou inválida.
+  /me/apps:
+    get:
+      summary: Lista aplicativos visíveis ao usuário; será consumido pelo ClassAtrium.
+      responses:
+        '200':
+          description: Aplicativos e recursos autorizados.
+  /admin/institutions:
+    get:
+      summary: Lista instituições dentro do escopo administrativo.
+      responses:
+        '200':
+          description: Lista de instituições.
+    post:
+      summary: Cria uma instituição; operação exclusiva do proprietário.
+      responses:
+        '201':
+          description: Instituição criada.
+        '403':
+          description: Papel insuficiente.
+  /admin/licenses:
+    get:
+      summary: Lista licenças dentro do escopo autorizado.
+      responses:
+        '200':
+          description: Lista de licenças.
+    post:
+      summary: Emite uma licença; operação exclusiva do proprietário na versão inicial.
+      responses:
+        '201':
+          description: Licença emitida.
+  /admin/licenses/{licenseId}/status:
+    patch:
+      summary: Suspende, reativa ou revoga uma licença.
+      parameters:
+        - name: licenseId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Estado atualizado e auditado.
+  /admin/invitations:
+    post:
+      summary: Cria convite dentro do escopo do administrador.
+      responses:
+        '201':
+          description: Convite criado; o token bruto não é persistido.
+  /admin/audit-events:
+    get:
+      summary: Consulta eventos sem conteúdo privado de anotações.
+      responses:
+        '200':
+          description: Eventos filtrados pelo escopo do solicitante.
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: CLASS-CLAVIS
+  schemas:
+    AccessRequest:
+      type: object
+      required: [app, capability]
+      properties:
+        app: { type: string }
+        feature: { type: string }
+        capability: { type: string }
+        institutionId: { type: string }
+        campusId: { type: string }
+        courseId: { type: string }
+        requestId: { type: string }
+    AccessDecision:
+      type: object
+      required: [allowed, wouldAllow, reason, mode]
+      properties:
+        allowed: { type: boolean }
+        wouldAllow: { type: boolean }
+        reason: { type: string }
+        mode: { type: string, enum: [observe, enforce] }
+        grantToken: { type: string, description: Concessão curta assinada quando aplicável. }

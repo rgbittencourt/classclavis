@@ -2,6 +2,20 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.3.0] - 2026-12-01
+
+### Adicionado
+
+- modelo de dados administrativo para instituições, campi, grupos, usuários e vínculos;
+- catálogo de aplicativos e funcionalidades do Ecossistema Class;
+- licenças e concessões com escopo institucional, de campus, grupo ou pessoa;
+- papéis de proprietário, administrador institucional, gestor de campus, professor, estudante e auditor;
+- convites com token armazenado somente como hash;
+- auditoria de decisões de acesso sem conteúdo privado de anotações;
+- contrato OpenAPI inicial;
+- estratégia de implantação em modo observação, piloto e aplicação efetiva;
+- testes da matriz de autorização, inclusive acesso global exclusivo do proprietário.
+
 ## [0.2.0] - 2026-12-01
 
 ### Adicionado

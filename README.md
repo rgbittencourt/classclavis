@@ -6,7 +6,7 @@
 
 O ClassClavis centraliza a emissão, a verificação e a auditoria das licenças técnicas do Ecossistema Digital de Aprendizagem Class.
 
-**Versão:** 0.2.0  
+**Versão:** 0.3.0
 **Estado:** protótipo técnico inicial  
 **Licença:** código-fonte disponível para consulta e uso autorizado, não comercial, sem modificações e sem redistribuição.
 
@@ -18,6 +18,10 @@ O ClassClavis centraliza a emissão, a verificação e a auditoria das licenças
 - tokens curtos assinados com Ed25519;
 - testes automatizados contra adulteração;
 - documentação jurídica e técnica inicial.
+- modelo administrativo para instituições, campi, grupos, usuários e licenças;
+- autorização hierárquica por papel, escopo, aplicativo e funcionalidade;
+- contrato inicial da API administrativa e de concessões;
+- auditoria sem armazenamento do conteúdo privado das anotações.
 
 ## Princípio de segurança
 
@@ -37,6 +41,9 @@ As chaves privadas nunca devem ser armazenadas no repositório, no navegador nem
 - [Contrato técnico](docs/contrato-tecnico.md)
 - [Integração](docs/integracao.md)
 - [Privacidade e auditoria](docs/privacidade.md)
+- [Administração e papéis](docs/administracao.md)
+- [Implantação gradual](docs/implantacao-gradual.md)
+- [Contrato OpenAPI](api/openapi.yaml)
 - [Licença jurídica](LICENSE.md)
 - [Manual oficial da marca](brand/README.md)
 
