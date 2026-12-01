@@ -1,0 +1,25 @@
+/* ClassClavis · tokens da família Class */
+:root {
+  /* cores da marca */
+  --class-marinho: #14213D;      /* o arco; texto principal; "Class" */
+  --class-coral: #E76F51;        /* a única área acesa (painel, núcleo) */
+  --class-coral-texto: #BF4C34;  /* "Clavis" e links sobre fundo claro */
+  --class-amarelo: #F4B942;      /* objetos: a chave */
+  --class-creme: #FFF8ED;        /* quadrado do ícone, traços no arco */
+  --class-papel: #FBF6EC;        /* fundo de página */
+  --class-borda: #E5DCCB;        /* bordas e divisórias */
+  --class-texto-2: #4A5263;      /* texto secundário */
+
+  /* tipografia */
+  --class-fonte-sans: "DM Sans", Inter, system-ui, sans-serif;
+  --class-fonte-serif: Newsreader, Georgia, serif;
+  --class-fonte-mono: "DM Mono", ui-monospace, monospace;
+}
+
+/* Logotipo em texto (quando não usar a imagem):
+   <span class="cc-wordmark"><b>Class</b><i>Clavis</i></span> */
+.cc-wordmark { font-size: 2rem; line-height: 1; white-space: nowrap; }
+.cc-wordmark b { font-family: var(--class-fonte-sans); font-weight: 800; letter-spacing: -0.04em; color: var(--class-marinho); }
+.cc-wordmark i { font-family: var(--class-fonte-serif); font-style: italic; font-weight: 400; color: var(--class-coral-texto); }
+.cc-wordmark.negativo b { color: var(--class-creme); }
+.cc-wordmark.negativo i { color: var(--class-coral); }

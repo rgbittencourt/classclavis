@@ -12,7 +12,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
     BaseDocTemplate, PageTemplate, Frame, Paragraph as RLParagraph, Spacer,
-    Table, TableStyle, PageBreak, KeepTogether
+    Table, TableStyle, PageBreak, KeepTogether, Image
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -113,6 +113,11 @@ first_title_seen = False
 for block in iter_blocks(source):
     if isinstance(block, Paragraph):
         text = clean(block.text).strip()
+        if block._p.xpath(".//w:drawing"):
+            logo = Image(str(ROOT / "brand" / "png" / "classclavis-logo-horizontal.png"), width=10.5 * cm, height=2.93 * cm)
+            logo.hAlign = "CENTER"
+            story.extend([Spacer(1, 20), logo, Spacer(1, 10)])
+            continue
         if block._p.xpath(".//w:br[@w:type='page']"):
             story.append(PageBreak())
             continue
@@ -133,9 +138,6 @@ for block in iter_blocks(source):
             story.append(RLParagraph("• " + markup, bullet))
         elif style_name.startswith("List Number"):
             story.append(RLParagraph(markup, bullet))
-        elif text == "CLASSCLAVIS":
-            story.append(Spacer(1, 32))
-            story.append(RLParagraph(markup, ParagraphStyle("ClassClavis", parent=h2, alignment=TA_CENTER, fontSize=13)))
         elif first_title_seen and ("Ecossistema Digital" in text or "Titular e responsável" in text):
             story.append(RLParagraph(markup, center))
         else:

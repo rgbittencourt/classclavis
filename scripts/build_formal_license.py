@@ -182,12 +182,8 @@ page_field(ft.cell(0, 1).paragraphs[0])
 # Cover
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-p.paragraph_format.space_before = Pt(36)
-r = p.add_run("CLASSCLAVIS")
-r.font.name = "Georgia"
-r.font.size = Pt(13)
-r.font.bold = True
-r.font.color.rgb = RGBColor.from_string(CORAL)
+p.paragraph_format.space_before = Pt(24)
+p.add_run().add_picture(str(ROOT / "brand" / "png" / "classclavis-logo-horizontal.png"), width=Cm(10.5))
 
 t = doc.add_paragraph(style="Title")
 t.alignment = WD_ALIGN_PARAGRAPH.CENTER

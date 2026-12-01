@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="ClassClavis">
+<rect width="128" height="128" fill="#FFF8ED"></rect><g transform="translate(17.07 17.07) scale(1.0667)"><path d="M16 88V44A32 32 0 0 1 80 44V88Z" fill="#14213D"></path><path d="M48 12V88M16 52H80" stroke="#FFF8ED" stroke-width="3"></path><path d="M48 52H80V88H48Z" fill="#E76F51"></path>
+<g transform="translate(51 52) rotate(-28) scale(0.74)">
+<path d="M12.12 -33A14 14 0 1 0 0 -12V31" fill="none" stroke="#FFF8ED" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M4 12H17V18H4ZM4 21H13V27H4ZM4 30H17V36H4Z" fill="#FFF8ED" stroke="#FFF8ED" stroke-width="11" stroke-linejoin="round"></path>
+<path d="M12.12 -33A14 14 0 1 0 0 -12V31" fill="none" stroke="#14213D" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M4 12H17V18H4ZM4 21H13V27H4ZM4 30H17V36H4Z" fill="#14213D" stroke="#14213D" stroke-width="4" stroke-linejoin="round"></path>
+<path d="M12.12 -33A14 14 0 1 0 0 -12V31" fill="none" stroke="#F4B942" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M4 12H17V18H4ZM4 21H13V27H4ZM4 30H17V36H4Z" fill="#F4B942" stroke="#F4B942" stroke-width="0" stroke-linejoin="round"></path>
+<circle cx="0" cy="-26" r="5" fill="#E76F51"></circle></g></g>
+</svg>

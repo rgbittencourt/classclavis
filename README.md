@@ -1,8 +1,12 @@
+<p align="center">
+  <img src="brand/png/classclavis-logo-horizontal.png" alt="ClassClavis" width="620">
+</p>
+
 # ClassClavis
 
 O ClassClavis centraliza a emissão, a verificação e a auditoria das licenças técnicas do Ecossistema Digital de Aprendizagem Class.
 
-**Versão:** 0.1.1  
+**Versão:** 0.2.0  
 **Estado:** protótipo técnico inicial  
 **Licença:** código-fonte disponível para consulta e uso autorizado, não comercial, sem modificações e sem redistribuição.
 
@@ -34,6 +38,11 @@ As chaves privadas nunca devem ser armazenadas no repositório, no navegador nem
 - [Integração](docs/integracao.md)
 - [Privacidade e auditoria](docs/privacidade.md)
 - [Licença jurídica](LICENSE.md)
+- [Manual oficial da marca](brand/README.md)
+
+## Marca oficial
+
+A identidade visual oficial está preservada na pasta [`brand/`](brand/). Os arquivos não devem ser redesenhados, recoloridos, girados, deformados ou acrescidos de sombras, gradientes e efeitos. Para implementação web, use o conteúdo de [`brand/web/`](brand/web/); para cabeçalhos e interfaces, prefira os SVGs indicados no manual da marca.
 
 ## Aviso jurídico
 

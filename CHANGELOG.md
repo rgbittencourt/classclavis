@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.2.0] - 2026-12-01
+
+### Adicionado
+
+- identidade visual oficial do ClassClavis em SVG e PNG;
+- favicons, ícones PWA, Apple Touch Icon e imagem Open Graph;
+- tokens oficiais de cores e tipografia;
+- manual de aplicação e preservação da marca;
+- marca oficial na documentação institucional e no README.
+
 ## [0.1.1] - 2026-12-01
 
 ### Corrigido
