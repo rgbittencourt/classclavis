@@ -5,3 +5,6 @@ node_modules/
 *.pem
 *.key
 data/
+.wrangler/
+.dev.vars*
+!.dev.vars.example

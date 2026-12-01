@@ -1,6 +1,6 @@
 # Preparação para hospedagem
 
-## Estado da versão 0.10.0
+## Estado da versão 0.11.0
 
 O ClassClavis já consegue manter a mesma identidade criptográfica entre
 reinicializações, desde que a chave privada seja fornecida pelo cofre de

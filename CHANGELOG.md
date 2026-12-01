@@ -2,6 +2,17 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.11.0] - 2026-12-01
+
+### Adicionado
+
+- alvo isolado de homologação para Cloudflare Workers;
+- migração inicial para D1;
+- licença inicial de homologação restrita ao proprietário;
+- assinatura e verificação Ed25519 pelo Web Crypto;
+- sessões e catálogo licenciado compatíveis com o ClassAtrium;
+- configuração Wrangler e testes do Worker sem recursos remotos.
+
 ## [0.10.0] - 2026-12-01
 
 ### Adicionado

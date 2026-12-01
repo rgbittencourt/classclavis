@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "classclavis-homologacao",
+  "main": "./cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "classclavis-homologacao",
+      "database_id": "SUBSTITUIR_APOS_CRIAR_D1",
+      "migrations_dir": "cloudflare/migrations"
+    }
+  ],
+  "vars": {
+    "CLASSATRIUM_URL": "https://rgbittencourt.github.io/classatrium/",
+    "ALLOWED_ORIGINS": "https://rgbittencourt.github.io"
+  }
+}

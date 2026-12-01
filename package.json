@@ -1,13 +1,20 @@
 {
   "name": "@ecossistema-class/classclavis",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Contrato técnico e verificação de licenças do Ecossistema Class.",
   "type": "module",
   "scripts": {
     "test": "node --test",
     "start": "node app/server.mjs",
     "dev": "node --watch app/server.mjs",
-    "key:generate": "node scripts/generate-signing-key.mjs"
+    "key:generate": "node scripts/generate-signing-key.mjs",
+    "cf:dev": "wrangler dev",
+    "cf:deploy": "wrangler deploy",
+    "cf:d1:local": "wrangler d1 migrations apply classclavis-homologacao --local",
+    "cf:d1:remote": "wrangler d1 migrations apply classclavis-homologacao --remote"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
   },
   "license": "LicenseRef-Class-Source-Available-NoDerivatives-NoSale-1.0"
 }

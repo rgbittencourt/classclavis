@@ -1,0 +1,3 @@
+CLASSCLAVIS_OWNER_TOKEN=gere-um-token-local-exclusivo
+CLASSCLAVIS_SIGNING_KEY_B64=gere-com-npm-run-key-generate
+CLASSCLAVIS_PUBLIC_URL=http://127.0.0.1:8787
