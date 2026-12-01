@@ -1,4 +1,4 @@
-const state = { token: "", dashboard: null, institutions: [], applications: [], licenses: [], audit: [] };
+const state = { token: "", dashboard: null, institutions: [], applications: [], users: [], invitations: [], licenses: [], audit: [] };
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
@@ -27,10 +27,10 @@ async function initialize() {
   state.token = obtainToken();
   if (!state.token) return showAccessPanel();
   try {
-    const [me, dashboard, institutions, applications, licenses, audit] = await Promise.all([
-      api("/me"), api("/dashboard"), api("/institutions"), api("/applications"), api("/licenses"), api("/audit-events?limit=100")
+    const [me, dashboard, institutions, applications, users, invitations, licenses, audit] = await Promise.all([
+      api("/me"), api("/dashboard"), api("/institutions"), api("/applications"), api("/users"), api("/invitations"), api("/licenses"), api("/audit-events?limit=100")
     ]);
-    Object.assign(state, { dashboard, institutions, applications, licenses, audit });
+    Object.assign(state, { dashboard, institutions, applications, users, invitations, licenses, audit });
     $("#owner-name").textContent = me.name;
     $("#workspace").classList.remove("hidden");
     renderAll();
@@ -58,17 +58,28 @@ function renderAll() {
   $("#event-summary").innerHTML = recent.length ? recent.map((event) => `<div class="mini-row"><strong>${eventLabel(event.eventType)}</strong><span>${formatDate(event.occurredAt)}</span></div>`).join("") : "Nenhuma ação administrativa registrada.";
   $("#institutions-body").innerHTML = state.institutions.map((item) => `<tr><td><strong>${item.name}</strong></td><td>${item.slug}</td><td>${item.campuses}</td><td>${item.members}</td><td><span class="status">${statusLabel(item.status)}</span></td></tr>`).join("");
   $("#applications-grid").innerHTML = state.applications.map((app) => `<article class="app-card"><div><p class="eyebrow">ECOSSISTEMA CLASS</p><h3>${app.name}</h3><p>${app.features} recurso(s) de acesso catalogado(s).</p></div><div class="app-card__meta"><span class="status ${app.status}">${statusLabel(app.status)}</span><span>${app.slug}</span></div></article>`).join("");
+  $("#users-body").innerHTML = state.users.map((user) => `<tr><td><strong>${user.displayName || "Sem nome"}</strong>${user.isOwner ? " · Proprietário" : ""}</td><td>${user.email || "—"}</td><td>${roleLabel(user.isOwner ? "owner" : user.role)}</td><td>${user.institutionName || "Acesso global"}</td><td><span class="status">${statusLabel(user.status)}</span></td></tr>`).join("");
+  renderInvitations();
   renderLicenses();
   renderAudit();
   $("#license-institution").innerHTML = state.institutions.map((item) => `<option value="${item.id}">${item.name}</option>`).join("");
+  $("#license-user").innerHTML = state.users.filter((item) => item.status === "active").map((item) => `<option value="${item.id}">${item.displayName || item.email}</option>`).join("");
+  $("#invitation-institution").innerHTML = state.institutions.map((item) => `<option value="${item.id}">${item.name}</option>`).join("");
   $("#license-apps").innerHTML = state.applications.map((app) => `<label><input type="checkbox" name="application" value="${app.slug}">${app.name}</label>`).join("");
   const expiry = new Date(); expiry.setFullYear(expiry.getFullYear() + 1);
   $("#license-expiration").value = expiry.toISOString().slice(0, 10);
+  const invitationExpiry = new Date(); invitationExpiry.setDate(invitationExpiry.getDate() + 7);
+  $("#invitation-expiration").value = invitationExpiry.toISOString().slice(0, 10);
+}
+
+function renderInvitations() {
+  $("#invitations-empty").classList.toggle("hidden", state.invitations.length > 0);
+  $("#invitations-body").innerHTML = state.invitations.map((item) => `<tr><td><strong>${item.email}</strong></td><td>${item.institutionName || "—"}</td><td>${roleLabel(item.intendedRole)}</td><td>${formatDate(item.expiresAt, false)}</td><td><span class="status ${item.status}">${statusLabel(item.status)}</span></td></tr>`).join("");
 }
 
 function renderLicenses() {
   $("#licenses-empty").classList.toggle("hidden", state.licenses.length > 0);
-  $("#licenses-body").innerHTML = state.licenses.map((item) => `<tr><td><strong>${item.publicLicenseId}</strong></td><td>Instituição</td><td>${item.entitlements}</td><td>${formatDate(item.expiresAt, false)}</td><td><span class="status">${statusLabel(item.status)}</span></td></tr>`).join("");
+  $("#licenses-body").innerHTML = state.licenses.map((item) => `<tr><td><strong>${item.publicLicenseId}</strong></td><td>${item.subjectType === "user" ? "Pessoa" : "Instituição"}: ${item.subjectName || item.subjectId}</td><td>${item.entitlements}</td><td>${formatDate(item.expiresAt, false)}</td><td><span class="status">${statusLabel(item.status)}</span></td></tr>`).join("");
 }
 
 function renderAudit() {
@@ -89,15 +100,43 @@ async function issueLicense(event) {
   if (!appSlugs.length) return $("#license-error").textContent = "Selecione pelo menos uma ferramenta.";
   $("#license-error").textContent = "";
   try {
-    await api("/licenses", { method: "POST", body: JSON.stringify({ institutionId: $("#license-institution").value, appSlugs, expiresAt: new Date(`${$("#license-expiration").value}T23:59:59`).toISOString() }) });
+    const subjectType = $("#license-subject-type").value;
+    await api("/licenses", { method: "POST", body: JSON.stringify({ subjectType, institutionId: $("#license-institution").value, userId: $("#license-user").value, appSlugs, expiresAt: new Date(`${$("#license-expiration").value}T23:59:59`).toISOString() }) });
     [state.dashboard, state.licenses, state.audit] = await Promise.all([api("/dashboard"), api("/licenses"), api("/audit-events?limit=100")]);
     $("#license-dialog").close();
     renderAll(); selectView("licenses"); toast("Licença emitida e registrada na auditoria.");
   } catch (error) { $("#license-error").textContent = `Não foi possível emitir: ${error.message}.`; }
 }
 
-function statusLabel(value) { return ({ active: "Ativo", pilot: "Piloto", pending: "Pendente", allowed: "Permitido" })[value] || value || "—"; }
-function eventLabel(value) { return ({ license_issued: "Licença emitida" })[value] || value?.replaceAll("_", " ") || "—"; }
+async function createInvitation(event) {
+  event.preventDefault();
+  if (event.submitter?.value === "cancel") return $("#invitation-dialog").close();
+  $("#invitation-error").textContent = "";
+  try {
+    const created = await api("/invitations", { method: "POST", body: JSON.stringify({
+      email: $("#invitation-email").value,
+      institutionId: $("#invitation-institution").value,
+      role: $("#invitation-role").value,
+      expiresAt: new Date(`${$("#invitation-expiration").value}T23:59:59`).toISOString()
+    }) });
+    [state.dashboard, state.invitations, state.audit] = await Promise.all([api("/dashboard"), api("/invitations"), api("/audit-events?limit=100")]);
+    $("#invitation-dialog").close();
+    $("#invitation-form").reset();
+    $("#invite-code").textContent = created.inviteCode;
+    renderAll(); selectView("invitations");
+    $("#invite-code-dialog").showModal();
+  } catch (error) { $("#invitation-error").textContent = `Não foi possível criar: ${error.message}.`; }
+}
+
+function toggleLicenseSubject() {
+  const individual = $("#license-subject-type").value === "user";
+  $("#license-user-label").classList.toggle("hidden", !individual);
+  $("#license-institution-label").classList.toggle("hidden", individual);
+}
+
+function statusLabel(value) { return ({ active: "Ativo", pilot: "Piloto", pending: "Pendente", allowed: "Permitido", revoked: "Revogado" })[value] || value || "—"; }
+function roleLabel(value) { return ({ owner: "Proprietário", institution_admin: "Administrador institucional", campus_manager: "Gestor de câmpus", teacher: "Professor", student: "Estudante", auditor: "Auditor" })[value] || value || "—"; }
+function eventLabel(value) { return ({ license_issued: "Licença emitida", invitation_created: "Convite criado", invitation_revoked: "Convite revogado" })[value] || value?.replaceAll("_", " ") || "—"; }
 function reasonLabel(value) { return ({ owner_action: "Ação do proprietário" })[value] || value || "—"; }
 function formatDate(value, time = true) { if (!value) return "—"; return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", ...(time ? { timeStyle: "short" } : {}) }).format(new Date(value)); }
 function toast(message) { const node = $("#toast"); node.textContent = message; node.classList.add("show"); setTimeout(() => node.classList.remove("show"), 3200); }
@@ -105,6 +144,9 @@ function toast(message) { const node = $("#toast"); node.textContent = message; 
 $$('.tab').forEach((tab) => tab.addEventListener("click", () => selectView(tab.dataset.view)));
 $$('[data-go]').forEach((button) => button.addEventListener("click", () => selectView(button.dataset.go)));
 $("#open-license-dialog").addEventListener("click", () => $("#license-dialog").showModal());
+$("#open-invitation-dialog").addEventListener("click", () => $("#invitation-dialog").showModal());
 $("#license-form").addEventListener("submit", issueLicense);
+$("#invitation-form").addEventListener("submit", createInvitation);
+$("#license-subject-type").addEventListener("change", toggleLicenseSubject);
 $("#logout").addEventListener("click", () => { sessionStorage.removeItem("classclavis_owner_token"); location.reload(); });
 initialize();

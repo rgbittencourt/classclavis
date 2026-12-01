@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -78,6 +78,26 @@ export function createRepository(db) {
         (SELECT COUNT(*) FROM memberships m WHERE m.institution_id = i.id AND m.status = 'active') AS members
         FROM institutions i ORDER BY i.name`).all();
     },
+    users() {
+      return db.prepare(`SELECT u.id, u.display_name AS displayName,
+        u.primary_email_normalized AS email, u.status, u.is_owner AS isOwner,
+        m.role, m.institution_id AS institutionId, i.name AS institutionName,
+        c.name AS campusName
+        FROM users u
+        LEFT JOIN memberships m ON m.user_id = u.id AND m.status = 'active'
+        LEFT JOIN institutions i ON i.id = m.institution_id
+        LEFT JOIN campuses c ON c.id = m.campus_id
+        ORDER BY u.is_owner DESC, u.display_name, u.primary_email_normalized`).all();
+    },
+    invitations() {
+      return db.prepare(`SELECT inv.id, inv.email_normalized AS email,
+        inv.intended_role AS intendedRole, inv.status, inv.expires_at AS expiresAt,
+        inv.created_at AS createdAt, i.name AS institutionName, c.name AS campusName
+        FROM invitations inv
+        LEFT JOIN institutions i ON i.id = inv.institution_id
+        LEFT JOIN campuses c ON c.id = inv.campus_id
+        ORDER BY inv.created_at DESC`).all();
+    },
     applications() {
       return db.prepare(`SELECT a.id, a.slug, a.name, a.status, a.launch_url AS launchUrl,
         (SELECT COUNT(*) FROM application_features f WHERE f.application_id = a.id) AS features
@@ -86,8 +106,13 @@ export function createRepository(db) {
     licenses() {
       return db.prepare(`SELECT l.id, l.public_license_id AS publicLicenseId, l.subject_type AS subjectType,
         l.subject_id AS subjectId, l.status, l.not_before AS notBefore, l.expires_at AS expiresAt,
-        COUNT(e.id) AS entitlements
+        COUNT(e.id) AS entitlements,
+        CASE WHEN l.subject_type = 'institution' THEN i.name
+             WHEN l.subject_type = 'user' THEN COALESCE(u.display_name, u.primary_email_normalized)
+             ELSE l.subject_id END AS subjectName
         FROM licenses l LEFT JOIN entitlements e ON e.license_id = l.id
+        LEFT JOIN institutions i ON l.subject_type = 'institution' AND i.id = l.subject_id
+        LEFT JOIN users u ON l.subject_type = 'user' AND u.id = l.subject_id
         GROUP BY l.id ORDER BY l.created_at DESC`).all();
     },
     auditEvents(limit = 50) {
@@ -98,6 +123,63 @@ export function createRepository(db) {
     issueInstitutionLicense(input) {
       const institution = db.prepare("SELECT id FROM institutions WHERE id = ? AND status = 'active'").get(input.institutionId);
       if (!institution) throw new Error("institution_not_found");
+      return issueLicense(db, {
+        subjectType: "institution", subjectId: input.institutionId,
+        scopeType: "institution", scopeId: input.institutionId,
+        appSlugs: input.appSlugs, expiresAt: input.expiresAt
+      });
+    },
+    issueUserLicense(input) {
+      const user = db.prepare("SELECT id FROM users WHERE id = ? AND status = 'active'").get(input.userId);
+      if (!user) throw new Error("user_not_found_or_inactive");
+      return issueLicense(db, {
+        subjectType: "user", subjectId: input.userId,
+        scopeType: "user", scopeId: input.userId,
+        appSlugs: input.appSlugs, expiresAt: input.expiresAt
+      });
+    },
+    createInvitation(input) {
+      const email = String(input.email || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("invalid_email");
+      const roles = new Set(["institution_admin", "campus_manager", "teacher", "student", "auditor"]);
+      if (!roles.has(input.role)) throw new Error("invalid_role");
+      const institution = db.prepare("SELECT id FROM institutions WHERE id = ? AND status = 'active'").get(input.institutionId);
+      if (!institution) throw new Error("institution_not_found");
+      if (input.campusId) {
+        const campus = db.prepare("SELECT id FROM campuses WHERE id = ? AND institution_id = ? AND status = 'active'").get(input.campusId, input.institutionId);
+        if (!campus) throw new Error("campus_not_found");
+      }
+      const expiresAt = new Date(input.expiresAt);
+      if (Number.isNaN(expiresAt.getTime()) || expiresAt <= new Date()) throw new Error("invalid_expiration");
+      const rawToken = randomBytes(24).toString("base64url");
+      const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+      const id = randomUUID();
+      const now = new Date().toISOString();
+      db.prepare(`INSERT INTO invitations
+        (id, email_normalized, institution_id, campus_id, intended_role, token_hash,
+         status, expires_at, invited_by_user_id, accepted_by_user_id, created_at, accepted_at)
+        VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, 'user_owner_rogerio', NULL, ?, NULL)`)
+        .run(id, email, input.institutionId, input.campusId || null, input.role, tokenHash, expiresAt.toISOString(), now);
+      audit(db, {
+        actorUserId: "user_owner_rogerio", eventType: "invitation_created", decision: "allowed",
+        reason: "owner_action", resourceType: "invitation", resourceId: id,
+        metadata: { role: input.role, institutionId: input.institutionId }
+      });
+      return { id, email, role: input.role, status: "pending", expiresAt: expiresAt.toISOString(), inviteCode: rawToken };
+    },
+    revokeInvitation(id) {
+      const result = db.prepare("UPDATE invitations SET status = 'revoked' WHERE id = ? AND status = 'pending'").run(id);
+      if (!result.changes) throw new Error("pending_invitation_not_found");
+      audit(db, {
+        actorUserId: "user_owner_rogerio", eventType: "invitation_revoked", decision: "allowed",
+        reason: "owner_action", resourceType: "invitation", resourceId: id
+      });
+      return { id, status: "revoked" };
+    }
+  };
+}
+
+function issueLicense(db, input) {
       const apps = [...new Set(input.appSlugs || [])];
       if (!apps.length) throw new Error("applications_required");
       const rows = apps.map((slug) => db.prepare("SELECT id, slug FROM applications WHERE slug = ?").get(slug));
@@ -112,27 +194,25 @@ export function createRepository(db) {
         db.prepare(`INSERT INTO licenses
           (id, public_license_id, subject_type, subject_id, status, not_before, expires_at,
            grace_until, schema_version, license_version, issued_by_user_id, created_at, updated_at)
-          VALUES (?, ?, 'institution', ?, 'active', ?, ?, NULL, '1.0', '1.0', ?, ?, ?)`)
-          .run(id, publicId, input.institutionId, now, expiresAt.toISOString(), "user_owner_rogerio", now, now);
+          VALUES (?, ?, ?, ?, 'active', ?, ?, NULL, '1.0', '1.0', ?, ?, ?)`)
+          .run(id, publicId, input.subjectType, input.subjectId, now, expiresAt.toISOString(), "user_owner_rogerio", now, now);
         for (const app of rows) {
           db.prepare(`INSERT INTO entitlements
             (id, license_id, application_id, scope_type, scope_id, status, created_at, updated_at)
-            VALUES (?, ?, ?, 'institution', ?, 'active', ?, ?)`)
-            .run(randomUUID(), id, app.id, input.institutionId, now, now);
+            VALUES (?, ?, ?, ?, ?, 'active', ?, ?)`)
+            .run(randomUUID(), id, app.id, input.scopeType, input.scopeId, now, now);
         }
         audit(db, {
           actorUserId: "user_owner_rogerio", eventType: "license_issued", decision: "allowed",
           reason: "owner_action", resourceType: "license", resourceId: id,
-          metadata: { publicLicenseId: publicId, applications: apps }
+          metadata: { publicLicenseId: publicId, applications: apps, subjectType: input.subjectType }
         });
         db.exec("COMMIT");
       } catch (error) {
         db.exec("ROLLBACK");
         throw error;
       }
-      return { id, publicLicenseId: publicId, status: "active", expiresAt: expiresAt.toISOString() };
-    }
-  };
+      return { id, publicLicenseId: publicId, subjectType: input.subjectType, subjectId: input.subjectId, status: "active", expiresAt: expiresAt.toISOString() };
 }
 
 function count(db, table, where) {

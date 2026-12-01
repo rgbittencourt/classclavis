@@ -29,23 +29,37 @@ export function createClassClavisServer({ dbPath, ownerToken } = {}) {
 }
 
 async function handleApi(request, response, url, repository, token) {
-  if (url.pathname === "/api/v1/health") return sendJson(response, 200, { status: "ok", version: "0.4.0", mode: "local-homologation" });
+  if (url.pathname === "/api/v1/health") return sendJson(response, 200, { status: "ok", version: "0.5.0", mode: "local-homologation" });
   if (!authorized(request, token)) return sendJson(response, 401, { error: "unauthorized" });
   if (request.method === "GET" && url.pathname === "/api/v1/me") {
     return sendJson(response, 200, { id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt", roles: ["owner"] });
   }
   if (request.method === "GET" && url.pathname === "/api/v1/dashboard") return sendJson(response, 200, repository.dashboard());
   if (request.method === "GET" && url.pathname === "/api/v1/institutions") return sendJson(response, 200, repository.institutions());
+  if (request.method === "GET" && url.pathname === "/api/v1/users") return sendJson(response, 200, repository.users());
   if (request.method === "GET" && url.pathname === "/api/v1/applications") return sendJson(response, 200, repository.applications());
   if (request.method === "GET" && url.pathname === "/api/v1/licenses") return sendJson(response, 200, repository.licenses());
+  if (request.method === "GET" && url.pathname === "/api/v1/invitations") return sendJson(response, 200, repository.invitations());
   if (request.method === "GET" && url.pathname === "/api/v1/audit-events") return sendJson(response, 200, repository.auditEvents(url.searchParams.get("limit")));
   if (request.method === "POST" && url.pathname === "/api/v1/licenses") {
     const body = await readJson(request);
     try {
-      return sendJson(response, 201, repository.issueInstitutionLicense(body));
+      const issued = body.subjectType === "user"
+        ? repository.issueUserLicense(body)
+        : repository.issueInstitutionLicense(body);
+      return sendJson(response, 201, issued);
     } catch (error) {
       return sendJson(response, 400, { error: error.message });
     }
+  }
+  if (request.method === "POST" && url.pathname === "/api/v1/invitations") {
+    try { return sendJson(response, 201, repository.createInvitation(await readJson(request))); }
+    catch (error) { return sendJson(response, 400, { error: error.message }); }
+  }
+  const revokeMatch = request.method === "POST" && url.pathname.match(/^\/api\/v1\/invitations\/([^/]+)\/revoke$/);
+  if (revokeMatch) {
+    try { return sendJson(response, 200, repository.revokeInvitation(decodeURIComponent(revokeMatch[1]))); }
+    catch (error) { return sendJson(response, 400, { error: error.message }); }
   }
   sendJson(response, 404, { error: "not_found" });
 }
@@ -106,7 +120,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const host = process.env.HOST || "127.0.0.1";
   const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
   server.listen(port, host, () => {
-    console.log(`ClassClavis v0.4.0 em http://${host}:${port}/#token=${token}`);
+    console.log(`ClassClavis v0.5.0 em http://${host}:${port}/#token=${token}`);
     console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
   });
 }

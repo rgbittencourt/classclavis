@@ -8,6 +8,7 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/v050.css">
 </head>
 <body>
   <header class="topbar">
@@ -48,6 +49,8 @@
         <button class="tab active" data-view="overview" type="button">Visão geral</button>
         <button class="tab" data-view="institutions" type="button">Instituições</button>
         <button class="tab" data-view="applications" type="button">Ferramentas</button>
+        <button class="tab" data-view="users" type="button">Pessoas</button>
+        <button class="tab" data-view="invitations" type="button">Convites</button>
         <button class="tab" data-view="licenses" type="button">Licenças</button>
         <button class="tab" data-view="audit" type="button">Auditoria</button>
       </nav>
@@ -55,7 +58,7 @@
       <section id="view-overview" class="view active" aria-labelledby="overview-title">
         <div class="section-heading">
           <div><p class="eyebrow">PANORAMA</p><h2 id="overview-title">Governança preparada para homologação</h2></div>
-          <span class="version-pill">ClassClavis v0.4.0</span>
+          <span class="version-pill">ClassClavis v0.5.0</span>
         </div>
         <div id="metrics" class="metrics" aria-live="polite"></div>
         <div class="two-columns">
@@ -80,6 +83,16 @@
         <div id="applications-grid" class="applications-grid"></div>
       </section>
 
+      <section id="view-users" class="view" aria-labelledby="users-title">
+        <div class="section-heading"><div><p class="eyebrow">IDENTIDADES</p><h2 id="users-title">Pessoas e vínculos</h2></div><button class="primary-button" data-go="invitations" type="button">+ Convidar pessoa</button></div>
+        <div class="panel table-wrap"><table><thead><tr><th>Pessoa</th><th>E-mail</th><th>Papel</th><th>Instituição</th><th>Situação</th></tr></thead><tbody id="users-body"></tbody></table></div>
+      </section>
+
+      <section id="view-invitations" class="view" aria-labelledby="invitations-title">
+        <div class="section-heading"><div><p class="eyebrow">ENTRADA CONTROLADA</p><h2 id="invitations-title">Convites de acesso</h2></div><button id="open-invitation-dialog" class="primary-button" type="button">+ Criar convite</button></div>
+        <div class="panel table-wrap"><table><thead><tr><th>Destinatário</th><th>Instituição</th><th>Papel</th><th>Validade</th><th>Situação</th></tr></thead><tbody id="invitations-body"></tbody></table><p id="invitations-empty" class="empty-state">Nenhum convite criado.</p></div>
+      </section>
+
       <section id="view-licenses" class="view" aria-labelledby="licenses-title">
         <div class="section-heading"><div><p class="eyebrow">CONCESSÕES</p><h2 id="licenses-title">Licenças emitidas</h2></div><button id="open-license-dialog" class="primary-button" type="button">+ Emitir licença</button></div>
         <div class="panel table-wrap"><table><thead><tr><th>Licença</th><th>Escopo</th><th>Ferramentas</th><th>Validade</th><th>Situação</th></tr></thead><tbody id="licenses-body"></tbody></table><p id="licenses-empty" class="empty-state">Nenhuma licença emitida.</p></div>
@@ -94,17 +107,41 @@
 
   <dialog id="license-dialog">
     <form id="license-form" method="dialog">
-      <div class="dialog-heading"><div><p class="eyebrow">NOVA CONCESSÃO</p><h2>Emitir licença institucional</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit">×</button></div>
-      <label>Instituição<select id="license-institution" required></select></label>
+      <div class="dialog-heading"><div><p class="eyebrow">NOVA CONCESSÃO</p><h2>Emitir licença</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit" formnovalidate>×</button></div>
+      <label>Escopo da licença<select id="license-subject-type"><option value="institution">Instituição inteira</option><option value="user">Pessoa específica</option></select></label>
+      <label id="license-institution-label">Instituição<select id="license-institution"></select></label>
+      <label id="license-user-label" class="hidden">Pessoa<select id="license-user"></select></label>
       <fieldset><legend>Ferramentas autorizadas</legend><div id="license-apps" class="check-grid"></div></fieldset>
       <label>Válida até<input id="license-expiration" type="date" required></label>
       <p id="license-error" class="form-error" role="alert"></p>
-      <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit">Cancelar</button><button id="issue-license" class="primary-button" value="default" type="submit">Emitir licença</button></div>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit" formnovalidate>Cancelar</button><button id="issue-license" class="primary-button" value="default" type="submit">Emitir licença</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="invitation-dialog">
+    <form id="invitation-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">NOVO ACESSO</p><h2>Criar convite</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit" formnovalidate>×</button></div>
+      <label>E-mail institucional<input id="invitation-email" type="email" autocomplete="off" required placeholder="nome@instituicao.edu.br"></label>
+      <label>Instituição<select id="invitation-institution" required></select></label>
+      <label>Papel<select id="invitation-role" required><option value="teacher">Professor(a)</option><option value="student">Estudante</option><option value="institution_admin">Administrador(a) institucional</option><option value="campus_manager">Gestor(a) de câmpus</option><option value="auditor">Auditor(a)</option></select></label>
+      <label>Convite válido até<input id="invitation-expiration" type="date" required></label>
+      <p class="privacy-note">Esta homologação não envia e-mails. O código será mostrado uma única vez para conferência.</p>
+      <p id="invitation-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit" formnovalidate>Cancelar</button><button class="primary-button" value="default" type="submit">Criar convite</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="invite-code-dialog">
+    <form method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">CÓDIGO ÚNICO</p><h2>Convite criado</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit">×</button></div>
+      <p>Guarde este código em local seguro. O ClassClavis armazena somente o hash e não poderá exibi-lo novamente.</p>
+      <output id="invite-code" class="code-output"></output>
+      <div class="dialog-actions"><button class="primary-button" value="cancel" type="submit">Concluído</button></div>
     </form>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <footer><div class="footer__inner"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis-Continente</span><span>DESENVOLVIDO PELO <strong>Prof. Rogério Bittencourt</strong> · INOVALAB</span><span>ClassClavis v0.4.0 · Ecossistema Digital de Aprendizagem <em>Class</em></span></div></footer>
+  <footer><div class="footer__inner"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis-Continente</span><span>DESENVOLVIDO PELO <strong>Prof. Rogério Bittencourt</strong> · INOVALAB</span><span>ClassClavis v0.5.0 · Ecossistema Digital de Aprendizagem <em>Class</em></span></div></footer>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

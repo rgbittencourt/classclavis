@@ -2,6 +2,22 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.5.0] - 2026-12-01
+
+### Adicionado
+
+- área de pessoas e vínculos institucionais;
+- criação de convites com código exibido uma única vez e armazenamento exclusivo do hash SHA-256;
+- papéis de administrador institucional, gestor de câmpus, professor, estudante e auditor;
+- emissão de licenças para uma pessoa específica;
+- identificação do titular na listagem de licenças;
+- eventos de convite e licenciamento individual na auditoria;
+- testes de segurança do token de convite e do escopo individual.
+
+### Corrigido
+
+- reinicialização sobre bancos SQLite de versões anteriores sem apagar dados existentes.
+
 ## [0.4.0] - 2026-12-01
 
 ### Adicionado

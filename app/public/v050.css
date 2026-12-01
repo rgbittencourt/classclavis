@@ -1,0 +1,12 @@
+.code-output {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 18px 0 24px;
+  padding: 16px;
+  border: 1px dashed #a89f8d;
+  border-radius: 10px;
+  background: #f4f1e9;
+  color: #14233f;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: .92rem;
+}

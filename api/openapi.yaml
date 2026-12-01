@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.4.0
+  version: 0.5.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -16,77 +16,76 @@ paths:
       responses:
         '200':
           description: Serviço disponível.
-  /grants/evaluate:
+  /me:
+    get:
+      summary: Identifica o proprietário autenticado na homologação local.
+      responses:
+        '200':
+          description: Identidade e papéis.
+  /dashboard:
+    get:
+      summary: Retorna os indicadores do painel administrativo.
+      responses:
+        '200': { description: Indicadores consolidados. }
+  /institutions:
+    get:
+      summary: Lista instituições cadastradas.
+      responses:
+        '200': { description: Lista de instituições. }
+  /users:
+    get:
+      summary: Lista pessoas e vínculos dentro do escopo do proprietário.
+      responses:
+        '200': { description: Lista de pessoas e vínculos. }
+  /applications:
+    get:
+      summary: Lista as ferramentas e a quantidade de recursos catalogados.
+      responses:
+        '200': { description: Catálogo de ferramentas. }
+  /licenses:
+    get:
+      summary: Lista licenças institucionais e individuais.
+      responses:
+        '200': { description: Lista de licenças. }
     post:
-      summary: Avalia um acesso e emite decisão auditável.
+      summary: Emite uma licença institucional ou individual.
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: '#/components/schemas/AccessRequest'
+            schema: { $ref: '#/components/schemas/LicenseRequest' }
       responses:
-        '200':
-          description: Decisão calculada.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AccessDecision'
-        '401':
-          description: Identidade ausente ou inválida.
-  /me/apps:
+        '201': { description: Licença emitida e auditada. }
+        '400': { description: Solicitação inválida. }
+  /invitations:
     get:
-      summary: Lista aplicativos visíveis ao usuário; será consumido pelo ClassAtrium.
+      summary: Lista convites e estados sem expor os códigos brutos.
       responses:
-        '200':
-          description: Aplicativos e recursos autorizados.
-  /admin/institutions:
-    get:
-      summary: Lista instituições dentro do escopo administrativo.
-      responses:
-        '200':
-          description: Lista de instituições.
+        '200': { description: Lista de convites. }
     post:
-      summary: Cria uma instituição; operação exclusiva do proprietário.
+      summary: Cria convite; o código bruto é retornado uma única vez.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InvitationRequest' }
       responses:
-        '201':
-          description: Instituição criada.
-        '403':
-          description: Papel insuficiente.
-  /admin/licenses:
-    get:
-      summary: Lista licenças dentro do escopo autorizado.
-      responses:
-        '200':
-          description: Lista de licenças.
+        '201': { description: Convite criado e código único retornado. }
+  /invitations/{invitationId}/revoke:
     post:
-      summary: Emite uma licença; operação exclusiva do proprietário na versão inicial.
-      responses:
-        '201':
-          description: Licença emitida.
-  /admin/licenses/{licenseId}/status:
-    patch:
-      summary: Suspende, reativa ou revoga uma licença.
+      summary: Revoga um convite ainda pendente.
       parameters:
-        - name: licenseId
+        - name: invitationId
           in: path
           required: true
           schema: { type: string }
       responses:
-        '200':
-          description: Estado atualizado e auditado.
-  /admin/invitations:
-    post:
-      summary: Cria convite dentro do escopo do administrador.
-      responses:
-        '201':
-          description: Convite criado; o token bruto não é persistido.
-  /admin/audit-events:
+        '200': { description: Convite revogado e ação auditada. }
+  /audit-events:
     get:
       summary: Consulta eventos sem conteúdo privado de anotações.
       responses:
-        '200':
-          description: Eventos filtrados pelo escopo do solicitante.
+        '200': { description: Eventos administrativos recentes. }
 components:
   securitySchemes:
     bearerAuth:
@@ -94,6 +93,24 @@ components:
       scheme: bearer
       bearerFormat: CLASS-CLAVIS
   schemas:
+    LicenseRequest:
+      type: object
+      required: [subjectType, appSlugs, expiresAt]
+      properties:
+        subjectType: { type: string, enum: [institution, user] }
+        institutionId: { type: string }
+        userId: { type: string }
+        appSlugs: { type: array, items: { type: string }, minItems: 1 }
+        expiresAt: { type: string, format: date-time }
+    InvitationRequest:
+      type: object
+      required: [email, institutionId, role, expiresAt]
+      properties:
+        email: { type: string, format: email }
+        institutionId: { type: string }
+        campusId: { type: string }
+        role: { type: string, enum: [institution_admin, campus_manager, teacher, student, auditor] }
+        expiresAt: { type: string, format: date-time }
     AccessRequest:
       type: object
       required: [app, capability]

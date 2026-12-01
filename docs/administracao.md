@@ -28,3 +28,13 @@ Uma autorização pode valer para todo o ecossistema, uma instituição, um camp
 ## Futuro ClassAtrium
 
 O ClassAtrium consumirá `GET /me/apps`. Ele apresentará somente os aplicativos resultantes da matriz de autorização, sem duplicar regras de acesso no portal.
+
+## Convites na homologação local
+
+Na versão 0.5.0, o proprietário pode preparar convites para uma instituição e um papel. O código bruto é exibido uma única vez; o banco armazena somente seu hash SHA-256. Nenhum e-mail é enviado automaticamente nesta fase.
+
+Aceitar o convite, comprovar a identidade externa e criar o vínculo ativo serão etapas posteriores. Essa separação impede que um simples endereço de e-mail seja tratado como identidade verificada.
+
+## Licenças individuais
+
+Além do escopo institucional, o proprietário pode emitir uma licença para uma pessoa ativa. As concessões resultantes usam escopo `user` e não se propagam a outros membros da instituição.

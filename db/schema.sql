@@ -1,6 +1,6 @@
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE institutions (
+CREATE TABLE IF NOT EXISTS institutions (
   id TEXT PRIMARY KEY,
   slug TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE institutions (
   updated_at TEXT NOT NULL
 );
 
-CREATE TABLE campuses (
+CREATE TABLE IF NOT EXISTS campuses (
   id TEXT PRIMARY KEY,
   institution_id TEXT NOT NULL REFERENCES institutions(id),
   slug TEXT NOT NULL,
@@ -20,7 +20,7 @@ CREATE TABLE campuses (
   UNIQUE (institution_id, slug)
 );
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   display_name TEXT,
   primary_email_normalized TEXT,
@@ -30,11 +30,11 @@ CREATE TABLE users (
   updated_at TEXT NOT NULL
 );
 
-CREATE UNIQUE INDEX users_email_unique
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique
   ON users(primary_email_normalized)
   WHERE primary_email_normalized IS NOT NULL;
 
-CREATE TABLE external_identities (
+CREATE TABLE IF NOT EXISTS external_identities (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id),
   provider TEXT NOT NULL,
@@ -45,7 +45,7 @@ CREATE TABLE external_identities (
   UNIQUE (provider, issuer, subject_hash)
 );
 
-CREATE TABLE memberships (
+CREATE TABLE IF NOT EXISTS memberships (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id),
   institution_id TEXT NOT NULL REFERENCES institutions(id),
@@ -58,7 +58,7 @@ CREATE TABLE memberships (
   updated_at TEXT NOT NULL
 );
 
-CREATE TABLE groups (
+CREATE TABLE IF NOT EXISTS groups (
   id TEXT PRIMARY KEY,
   institution_id TEXT NOT NULL REFERENCES institutions(id),
   campus_id TEXT REFERENCES campuses(id),
@@ -70,7 +70,7 @@ CREATE TABLE groups (
   UNIQUE (institution_id, slug)
 );
 
-CREATE TABLE group_members (
+CREATE TABLE IF NOT EXISTS group_members (
   group_id TEXT NOT NULL REFERENCES groups(id),
   user_id TEXT NOT NULL REFERENCES users(id),
   role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('manager','member')),
@@ -78,7 +78,7 @@ CREATE TABLE group_members (
   PRIMARY KEY (group_id, user_id)
 );
 
-CREATE TABLE applications (
+CREATE TABLE IF NOT EXISTS applications (
   id TEXT PRIMARY KEY,
   slug TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
@@ -88,7 +88,7 @@ CREATE TABLE applications (
   updated_at TEXT NOT NULL
 );
 
-CREATE TABLE application_features (
+CREATE TABLE IF NOT EXISTS application_features (
   id TEXT PRIMARY KEY,
   application_id TEXT NOT NULL REFERENCES applications(id),
   feature_key TEXT NOT NULL,
@@ -98,7 +98,7 @@ CREATE TABLE application_features (
   UNIQUE (application_id, feature_key)
 );
 
-CREATE TABLE licenses (
+CREATE TABLE IF NOT EXISTS licenses (
   id TEXT PRIMARY KEY,
   public_license_id TEXT NOT NULL UNIQUE,
   subject_type TEXT NOT NULL CHECK (subject_type IN ('institution','campus','group','user')),
@@ -114,7 +114,7 @@ CREATE TABLE licenses (
   updated_at TEXT NOT NULL
 );
 
-CREATE TABLE entitlements (
+CREATE TABLE IF NOT EXISTS entitlements (
   id TEXT PRIMARY KEY,
   license_id TEXT NOT NULL REFERENCES licenses(id),
   application_id TEXT NOT NULL REFERENCES applications(id),
@@ -125,13 +125,13 @@ CREATE TABLE entitlements (
   updated_at TEXT NOT NULL
 );
 
-CREATE TABLE entitlement_features (
+CREATE TABLE IF NOT EXISTS entitlement_features (
   entitlement_id TEXT NOT NULL REFERENCES entitlements(id),
   feature_id TEXT NOT NULL REFERENCES application_features(id),
   PRIMARY KEY (entitlement_id, feature_id)
 );
 
-CREATE TABLE invitations (
+CREATE TABLE IF NOT EXISTS invitations (
   id TEXT PRIMARY KEY,
   email_normalized TEXT NOT NULL,
   institution_id TEXT REFERENCES institutions(id),
@@ -146,7 +146,7 @@ CREATE TABLE invitations (
   accepted_at TEXT
 );
 
-CREATE TABLE audit_events (
+CREATE TABLE IF NOT EXISTS audit_events (
   id TEXT PRIMARY KEY,
   occurred_at TEXT NOT NULL,
   actor_user_id TEXT REFERENCES users(id),
@@ -163,9 +163,9 @@ CREATE TABLE audit_events (
   metadata_json TEXT NOT NULL DEFAULT '{}'
 );
 
-CREATE INDEX audit_occurred_at_idx ON audit_events(occurred_at);
-CREATE INDEX audit_actor_idx ON audit_events(actor_user_id, occurred_at);
-CREATE INDEX audit_application_idx ON audit_events(application_id, occurred_at);
+CREATE INDEX IF NOT EXISTS audit_occurred_at_idx ON audit_events(occurred_at);
+CREATE INDEX IF NOT EXISTS audit_actor_idx ON audit_events(actor_user_id, occurred_at);
+CREATE INDEX IF NOT EXISTS audit_application_idx ON audit_events(application_id, occurred_at);
 
 -- Não existem campos para textos de post-its, comentários ou escrita manuscrita.
 -- O ClassClavis registra autorização e auditoria, não o conteúdo privado do ClassNotlibro.
