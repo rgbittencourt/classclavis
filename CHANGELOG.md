@@ -2,6 +2,15 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.13.2] - 2026-12-01
+
+### Corrigido
+
+- rodapé substituído pelo componente visual oficial do ClassAuthor e do ClassSaga;
+- ajustados altura, margens, divisores, pesos tipográficos, cores, créditos, versão e comportamento responsivo;
+- favicon substituído pelo ícone oficial em quadrado claro com cantos arredondados;
+- acrescentadas descrições acessíveis para INOVALAB, GitHub e versionamento semântico.
+
 ## [0.13.1] - 2026-12-01
 
 ### Corrigido

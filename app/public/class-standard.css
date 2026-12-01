@@ -21,3 +21,32 @@ body{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;line-heigh
 .access-card{max-width:620px;padding:38px}.owner-access-form{max-width:360px;margin:24px auto 0;text-align:left}.owner-access-form .primary-button{width:100%}
 .site-footer{border-top:2px solid #d3b56e}
 
+/* Rodapé oficial reproduzido do ClassAuthor/ClassSaga · v0.13.2 */
+body{padding-bottom:56px}
+body .site-footer{position:fixed;z-index:1000;inset:auto 0 0;display:block;width:100%;max-width:none;min-height:44px;margin:0;padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid #c6ad76;background:#15233e;color:#c4cedc;box-shadow:none}
+.studio-footer-inner{width:100%;margin:0 auto}
+.studio-footer-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:12px;row-gap:4px;min-height:31px;white-space:normal}
+.studio-footer-institution{display:flex;align-items:center;gap:8px;min-width:0}
+.studio-footer-institution>img{flex-shrink:0;width:18px;height:22px;object-fit:contain}
+.site-footer .studio-footer-institution>span{font-family:Inter,"Segoe UI",system-ui,sans-serif;text-align:left;font-size:10px;line-height:1.4}
+.studio-footer-institution strong{color:#f2f4f7;font-size:inherit;font-weight:600}
+.studio-footer-institution small{color:#c4cedc;font-size:inherit}
+.studio-footer-credit{min-width:0;padding-left:12px;border-left:1px solid #827c6d;line-height:1.4;white-space:nowrap;text-align:left}
+.site-footer .studio-footer-kicker{font-family:Inter,"Segoe UI",system-ui,sans-serif;text-align:left;font-size:9px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#d2bc8b}
+.studio-footer-credit>strong{color:#f2f4f7;font:600 11px/1.4 Inter,"Segoe UI",system-ui,sans-serif}
+.studio-footer-signature{position:relative;display:flex;align-items:center;gap:4px;margin:0;padding-left:0;border-left:0}
+.studio-footer-signature>img{flex-shrink:0;width:24px;height:24px;object-fit:contain}
+.site-footer .studio-footer-signature>span{font-family:Inter,"Segoe UI",system-ui,sans-serif;text-align:left;color:#e5ddca;font-size:9px;font-weight:600;letter-spacing:.03em}
+.studio-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.studio-footer-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 9px;margin:0;padding-left:12px;border-left:1px solid #827c6d;font-size:10px;line-height:1.4}
+.site-footer .studio-footer-meta>span{font-family:Inter,"Segoe UI",system-ui,sans-serif;text-align:left}
+.studio-footer-app,.studio-footer-ecosystem-name{color:var(--coral);font-family:Georgia,"Times New Roman",serif;font-style:italic}
+.studio-footer-meta a{margin-left:0;color:#dbc18b;font-weight:600;text-decoration:none;text-underline-offset:3px;white-space:nowrap}
+.studio-footer-meta a:hover{text-decoration:underline}
+.studio-footer-meta a:focus-visible{outline:2px solid #dbc18b;outline-offset:3px;border-radius:2px}
+.studio-footer-meta .semver{color:inherit;font:inherit;font-style:normal}
+@media(max-width:1100px) and (min-width:901px){.studio-footer-line{column-gap:9px}}
+@media(max-width:900px){body{padding-bottom:82px}body .site-footer{padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))}.studio-footer-line{column-gap:9px;justify-content:center;overflow:visible}.studio-footer-institution small{display:inline}}
+@media(max-width:620px){.studio-footer-line{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:3px}.studio-footer-institution{grid-column:1/-1;justify-content:center;gap:5px}.site-footer .studio-footer-institution>span{font-size:9px;text-align:center}.studio-footer-institution>img{width:15px;height:18px}.studio-footer-credit{padding-left:0;border-left:0;text-align:center;white-space:normal}.site-footer .studio-footer-kicker{font-size:8px}.studio-footer-credit>strong{font-size:10px}.studio-footer-signature{padding-left:8px;border-left:1px solid #827c6d}.studio-footer-signature>img{width:20px;height:20px}.site-footer .studio-footer-signature>span{font-size:8px}.studio-footer-meta{grid-column:1/-1;padding-left:0;border-left:0;font-size:9px;gap:2px 6px}.site-footer .studio-footer-meta>span{text-align:center}}
+@media print{body .site-footer{display:none!important}}
+
