@@ -23,6 +23,8 @@ function seed(db) {
     (id, institution_id, slug, name, status, created_at, updated_at)
     VALUES (?, ?, ?, ?, 'active', ?, ?)`)
     .run("campus_ifsc_fln_continente", "inst_ifsc", "florianopolis-continente", "Câmpus Florianópolis-Continente", now, now);
+  db.prepare("INSERT OR IGNORE INTO institution_domains (id,institution_id,domain,status,created_at) VALUES (?,?,?,'active',?)")
+    .run("domain_ifsc","inst_ifsc","ifsc.edu.br",now);
   db.prepare(`INSERT OR IGNORE INTO users
     (id, display_name, primary_email_normalized, status, is_owner, created_at, updated_at)
     VALUES (?, ?, NULL, 'active', 1, ?, ?)`)
@@ -54,6 +56,10 @@ function seed(db) {
     insertApp.run(...app, now, now);
     updateLaunchUrl.run(app[3], now, app[0]);
   }
+  const catalog = {
+    classauthor:["1.22.1","Planejamento e autoria pedagógica assistida."],classatelier:["1.38.2","Edição visual, composição e acabamento de aulas interativas."],classacervo:["1.7.3","Organização, publicação e preservação de cursos e materiais."],classpuente:["0.9.3","Integração assistida entre o Ecossistema Class e ambientes Moodle."],classnotlibro:["0.4.2","Anotações pessoais, destaques, post-its e escrita sobre a aula."],classsaga:["0.6.3","Relatórios pedagógicos e trajetórias de aprendizagem."],classatrium:["0.13.0","Portal de entrada para ferramentas autorizadas."],classclavis:["0.17.0","Administração de pessoas, escopos, licenças e auditoria de acesso."]
+  };
+  for(const [slug,[version,description]] of Object.entries(catalog)) db.prepare("UPDATE applications SET version=?,description=?,icon_url=?,updated_at=? WHERE slug=?").run(version,description,`https://rgbittencourt.github.io/classatrium/assets/apps/${slug}-icone.svg`,now,slug);
 
   const features = [
     ["feat_notlibro_annotations", "app_classnotlibro", "annotations", "Anotações pessoais", "standard"],
@@ -86,9 +92,11 @@ export function createRepository(db) {
     institutions() {
       return db.prepare(`SELECT i.id, i.slug, i.name, i.status,
         (SELECT COUNT(*) FROM campuses c WHERE c.institution_id = i.id AND c.status = 'active') AS campuses,
-        (SELECT COUNT(*) FROM memberships m WHERE m.institution_id = i.id AND m.status = 'active') AS members
+        (SELECT COUNT(*) FROM memberships m WHERE m.institution_id = i.id AND m.status = 'active') AS members,
+        (SELECT GROUP_CONCAT(domain, ', ') FROM institution_domains d WHERE d.institution_id=i.id AND d.status='active') AS domains
         FROM institutions i ORDER BY i.name`).all();
     },
+    campuses(){return db.prepare(`SELECT c.id,c.institution_id AS institutionId,c.slug,c.name,c.status,i.name AS institutionName,(SELECT COUNT(*) FROM memberships m WHERE m.campus_id=c.id AND m.status='active') AS members FROM campuses c JOIN institutions i ON i.id=c.institution_id ORDER BY i.name,c.name`).all();},
     createInstitution(input) {
       const name = String(input.name || "").trim();
       const slug = slugify(input.slug || name);
@@ -97,11 +105,15 @@ export function createRepository(db) {
       const id = randomUUID(); const now = new Date().toISOString();
       db.prepare("INSERT INTO institutions (id,slug,name,status,created_at,updated_at) VALUES (?,?,?,'active',?,?)").run(id,slug,name,now,now);
       const campusName = String(input.campusName || "").trim();
+      const domains=[...new Set(String(input.domains||"").split(/[,;\s]+/).map(normalizeDomain).filter(Boolean))];
       let campus = null;
       if (campusName) { campus={id:randomUUID(),name:campusName,slug:slugify(campusName)}; db.prepare("INSERT INTO campuses (id,institution_id,slug,name,status,created_at,updated_at) VALUES (?,?,?,?,'active',?,?)").run(campus.id,id,campus.slug,campus.name,now,now); }
+      for(const domain of domains) db.prepare("INSERT INTO institution_domains (id,institution_id,domain,status,created_at) VALUES (?,?,?,'active',?)").run(randomUUID(),id,domain,now);
       audit(db,{actorUserId:"user_owner_rogerio",eventType:"institution_created",decision:"allowed",reason:"owner_action",resourceType:"institution",resourceId:id});
-      return {id,slug,name,status:"active",campus};
+      return {id,slug,name,status:"active",campus,domains};
     },
+    createCampus(input){const institution=db.prepare("SELECT id FROM institutions WHERE id=? AND status='active'").get(input.institutionId);const name=String(input.name||"").trim();const slug=slugify(input.slug||name);if(!institution)throw new Error("institution_not_found");if(name.length<3||!slug)throw new Error("invalid_campus");const id=randomUUID(),now=new Date().toISOString();db.prepare("INSERT INTO campuses (id,institution_id,slug,name,status,created_at,updated_at) VALUES (?,?,?,?,'active',?,?)").run(id,input.institutionId,slug,name,now,now);audit(db,{actorUserId:"user_owner_rogerio",eventType:"campus_created",decision:"allowed",reason:"owner_action",resourceType:"campus",resourceId:id});return{id,institutionId:input.institutionId,slug,name,status:"active"};},
+    importCampusMembers(campusId,input){const campus=db.prepare("SELECT id,institution_id AS institutionId FROM campuses WHERE id=? AND status='active'").get(campusId);if(!campus)throw new Error("campus_not_found");const members=Array.isArray(input.members)?input.members:[];if(!members.length)throw new Error("invalid_members_list");let created=0,updated=0,rejected=0;const now=new Date().toISOString();for(const entry of members){const email=String(entry.email||"").trim().toLowerCase(),name=String(entry.name||email.split("@")[0]||"").trim(),role=String(entry.role||"teacher");if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||name.length<2){rejected++;continue;}let user=db.prepare("SELECT id FROM users WHERE primary_email_normalized=?").get(email);const userId=user?.id||randomUUID();if(!user){db.prepare("INSERT INTO users (id,display_name,primary_email_normalized,status,is_owner,created_at,updated_at) VALUES (?,?,?,'active',0,?,?)").run(userId,name,email,now,now);created++;}else{db.prepare("UPDATE users SET display_name=?,status='active',updated_at=? WHERE id=?").run(name,now,userId);updated++;}if(!db.prepare("SELECT id FROM memberships WHERE user_id=? AND campus_id=? AND role=? AND status='active'").get(userId,campusId,role))db.prepare("INSERT INTO memberships (id,user_id,institution_id,campus_id,role,status,starts_at,ends_at,created_at,updated_at) VALUES (?,?,?,?,?,'active',?,NULL,?,?)").run(randomUUID(),userId,campus.institutionId,campusId,role,now,now,now);}audit(db,{actorUserId:"user_owner_rogerio",eventType:"campus_members_imported",decision:"allowed",reason:"owner_action",resourceType:"campus",resourceId:campusId});return{campusId,total:members.length,created,updated,rejected};},
     users() {
       return db.prepare(`SELECT u.id, u.display_name AS displayName,
         u.primary_email_normalized AS email, u.status, u.is_owner AS isOwner,
@@ -188,8 +200,8 @@ export function createRepository(db) {
         ORDER BY inv.created_at DESC`).all();
     },
     applications() {
-      return db.prepare(`SELECT a.id, a.slug, a.name, a.status, a.launch_url AS launchUrl,
-        (SELECT COUNT(*) FROM application_features f WHERE f.application_id = a.id) AS features
+      return db.prepare(`SELECT a.id,a.slug,a.name,a.version,a.description,a.capabilities_json AS capabilitiesJson,a.icon_url AS iconUrl,a.manual_url AS manualUrl,a.status,a.launch_url AS launchUrl,
+        (SELECT COUNT(*) FROM entitlements e WHERE e.application_id=a.id AND e.status='active') AS grants
         FROM applications a ORDER BY a.name`).all();
     },
     portalForUser(userId) {
@@ -217,8 +229,12 @@ export function createRepository(db) {
               SELECT institution_id FROM memberships
               WHERE user_id = ? AND status = 'active'
             ))
+            OR (l.subject_type = 'campus' AND l.subject_id IN (
+              SELECT campus_id FROM memberships
+              WHERE user_id = ? AND status = 'active' AND campus_id IS NOT NULL
+            ))
           )
-        ORDER BY a.name`).all(now, now, userId, userId);
+        ORDER BY a.name`).all(now, now, userId, userId, userId);
       return {
         mode: "licensed-homologation",
         user: {
@@ -236,10 +252,12 @@ export function createRepository(db) {
         l.subject_id AS subjectId, l.status, l.not_before AS notBefore, l.expires_at AS expiresAt,
         COUNT(e.id) AS entitlements,
         CASE WHEN l.subject_type = 'institution' THEN i.name
+             WHEN l.subject_type = 'campus' THEN c.name
              WHEN l.subject_type = 'user' THEN COALESCE(u.display_name, u.primary_email_normalized)
              ELSE l.subject_id END AS subjectName
         FROM licenses l LEFT JOIN entitlements e ON e.license_id = l.id
         LEFT JOIN institutions i ON l.subject_type = 'institution' AND i.id = l.subject_id
+        LEFT JOIN campuses c ON l.subject_type = 'campus' AND c.id = l.subject_id
         LEFT JOIN users u ON l.subject_type = 'user' AND u.id = l.subject_id
         GROUP BY l.id ORDER BY l.created_at DESC`).all();
     },
@@ -327,6 +345,7 @@ export function createRepository(db) {
         appSlugs: input.appSlugs, expiresAt: input.expiresAt
       });
     },
+    issueCampusLicense(input){const campus=db.prepare("SELECT id FROM campuses WHERE id=? AND status='active'").get(input.campusId);if(!campus)throw new Error("campus_not_found");return issueLicense(db,{subjectType:"campus",subjectId:input.campusId,scopeType:"campus",scopeId:input.campusId,appSlugs:input.appSlugs,expiresAt:input.expiresAt});},
     revokeLicense(id) {
       const now=new Date().toISOString();
       const result=db.prepare("UPDATE licenses SET status='revoked',updated_at=? WHERE id=? AND status='active'").run(now,id);
@@ -485,6 +504,8 @@ function hashExternalSubject(provider, issuer, subject) {
 function slugify(value) {
   return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
 }
+
+function normalizeDomain(value){return String(value||"").trim().toLowerCase().replace(/^@/,"").replace(/^https?:\/\//,"").replace(/\/.*$/,"");}
 
 function audit(db, event) {
   db.prepare(`INSERT INTO audit_events

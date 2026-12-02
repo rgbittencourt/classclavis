@@ -119,6 +119,32 @@ test("licença institucional projeta ferramentas somente para membro ativo", () 
   db.close();
 });
 
+test("catálogo administrativo traz identidade e informações para decisão", () => {
+  const db = openDatabase(":memory:");
+  const app = createRepository(db).applications().find((item) => item.slug === "classnotlibro");
+  assert.equal(app.name, "ClassNotlibro");
+  assert.match(app.version, /^\d+\.\d+\.\d+$/);
+  assert.match(app.description, /anota/i);
+  assert.match(app.iconUrl, /classnotlibro-icone\.svg$/);
+  db.close();
+});
+
+test("licença de câmpus alcança apenas membros importados naquela unidade", () => {
+  const db = openDatabase(":memory:");
+  const repo = createRepository(db);
+  const campus = repo.createCampus({ institutionId: "inst_ifsc", name: "Câmpus Teste", slug: "teste" });
+  const imported = repo.importCampusMembers(campus.id, { members: [
+    { name: "Docente do Câmpus", email: "docente.campus@ifsc.edu.br", role: "teacher" },
+    { name: "Registro Inválido", email: "email-invalido", role: "teacher" }
+  ] });
+  assert.deepEqual({ created: imported.created, rejected: imported.rejected }, { created: 1, rejected: 1 });
+  const person = repo.users().find((item) => item.email === "docente.campus@ifsc.edu.br");
+  repo.issueCampusLicense({ campusId: campus.id, appSlugs: ["classsaga"], expiresAt: new Date(Date.now() + 365 * 86400000).toISOString() });
+  assert.deepEqual(repo.portalForUser(person.id).applications.map((app) => app.slug), ["classsaga"]);
+  assert.deepEqual(repo.portalForUser("user_owner_rogerio").applications.length, 10);
+  db.close();
+});
+
 test("identidade Moodle guarda somente hash e resolve a pessoa ativa", () => {
   const db = openDatabase(":memory:");
   const repo = createRepository(db);
@@ -157,7 +183,7 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     });
     assert.equal(deniedPreflight.status, 403);
     const health = await (await fetch(`${base}/api/v1/health`)).json();
-    assert.equal(health.version, "0.16.0");
+    assert.equal(health.version, "0.17.0");
     assert.equal(health.signingKeyMode, "ephemeral");
     const jwks = await (await fetch(`${base}/api/v1/jwks`)).json();
     assert.equal(jwks.keys.length, 1);

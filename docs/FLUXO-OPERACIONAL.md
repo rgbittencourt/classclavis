@@ -24,6 +24,14 @@ Fluxo coletivo:
 3. emitir uma licença institucional escolhendo as ferramentas e a validade;
 4. todos os membros ativos passam a receber essas ferramentas no ClassAtrium.
 
+Domínios como `ifsc.edu.br` ou `ifsul.edu.br` ajudam a classificar e validar o vínculo institucional. O domínio, sozinho, não prova a identidade: a concessão ocorre depois de convite aceito, importação aprovada pelo proprietário ou futura verificação de e-mail.
+
+## Câmpus
+
+Cada câmpus pertence a uma instituição e pode ter sua própria lista de docentes, estudantes e gestores. Uma licença de câmpus não alcança outros câmpus da mesma instituição.
+
+A importação usa CSV UTF-8 com as colunas `nome,email,papel`. CSV foi escolhido por ser portátil, auditável, compatível com Excel/LibreOffice/Google Planilhas e por não carregar macros ou fórmulas. Arquivos XLSX devem ser salvos como **CSV UTF-8** antes da importação.
+
 ## Ferramentas
 
 É o catálogo de aplicações que o ClassClavis pode autorizar. Uma ferramenta precisa estar ativa ou em piloto e ter endereço de abertura. O catálogo não concede acesso por si só.
@@ -59,6 +67,7 @@ São vínculos opcionais para reconhecer uma pessoa já cadastrada por um proved
 
 - **Individual:** libera as ferramentas escolhidas para uma pessoa até a validade.
 - **Institucional:** libera as ferramentas para todos os membros ativos da instituição até a validade.
+- **Câmpus:** libera somente para membros ativos vinculados ao câmpus escolhido.
 
 Uma licença pode ser revogada. O proprietário global não precisa de licença.
 

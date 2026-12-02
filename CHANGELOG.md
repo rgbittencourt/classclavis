@@ -2,6 +2,22 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.17.0] - 2026-12-02
+
+### Adicionado
+
+- domínios institucionais reconhecidos;
+- cadastro e licenciamento por câmpus;
+- importação de membros por CSV UTF-8, com resumo de validação;
+- seleção opcional de câmpus nos convites;
+- catálogo visual com logos oficiais e fichas detalhadas em modal.
+
+### Segurança
+
+- domínio de e-mail classifica o vínculo, mas não concede acesso sem convite, importação aprovada ou verificação confiável;
+- listas importadas são limitadas e auditadas;
+- licença de câmpus não alcança membros de outros câmpus.
+
 ## [0.16.0] - 2026-12-02
 
 ### Adicionado

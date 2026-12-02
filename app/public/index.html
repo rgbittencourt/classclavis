@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14233f">
   <title>ClassClavis — Administração de acessos</title>
-  <link rel="icon" href="/assets/icon-192.png?v=0.16.0" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/icon-192.png?v=0.16.0">
+  <link rel="icon" href="/assets/icon-192.png?v=0.17.0" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png?v=0.17.0">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/v050.css">
-  <link rel="stylesheet" href="/class-standard.css?v=0.16.0">
+  <link rel="stylesheet" href="/class-standard.css?v=0.17.0">
 </head>
 <body>
   <header class="topbar">
@@ -89,6 +89,7 @@
       <nav class="tabs" aria-label="Áreas administrativas">
         <button class="tab active" data-view="overview" type="button">Visão geral</button>
         <button class="tab" data-view="institutions" type="button">Instituições</button>
+        <button class="tab" data-view="campuses" type="button">Câmpus</button>
         <button class="tab" data-view="applications" type="button">Ferramentas</button>
         <button class="tab" data-view="users" type="button">Pessoas</button>
         <button class="tab" data-view="accesses" type="button">Acessos ao Atrium</button>
@@ -101,7 +102,7 @@
       <section id="view-overview" class="view active" aria-labelledby="overview-title">
         <div class="section-heading">
           <div><p class="eyebrow">PANORAMA</p><h2 id="overview-title">Governança preparada para homologação</h2></div>
-          <span class="version-pill">ClassClavis v0.16.0</span>
+          <span class="version-pill">ClassClavis v0.17.0</span>
         </div>
         <div id="metrics" class="metrics" aria-live="polite"></div>
         <div class="two-columns">
@@ -119,7 +120,13 @@
       <section id="view-institutions" class="view" aria-labelledby="institutions-title">
         <div class="section-heading"><div><p class="eyebrow">ESCOPO COLETIVO</p><h2 id="institutions-title">Instituições e câmpus</h2></div><button id="open-institution-dialog" class="primary-button" type="button">+ Acrescentar instituição</button></div>
         <p class="section-copy">Cadastrar uma instituição apenas cria o grupo. Para liberar ferramentas a todos os membros ativos dela, emita depois uma licença institucional. Pessoas entram nesse grupo por convite.</p>
-        <div class="panel table-wrap"><table><thead><tr><th>Instituição</th><th>Identificador</th><th>Câmpus</th><th>Membros</th><th>Situação</th></tr></thead><tbody id="institutions-body"></tbody></table></div>
+        <div class="panel table-wrap"><table><thead><tr><th>Instituição</th><th>Domínios reconhecidos</th><th>Câmpus</th><th>Membros</th><th>Situação</th></tr></thead><tbody id="institutions-body"></tbody></table></div>
+      </section>
+
+      <section id="view-campuses" class="view" aria-labelledby="campuses-title">
+        <div class="section-heading"><div><p class="eyebrow">ESCOPO POR UNIDADE</p><h2 id="campuses-title">Câmpus e listas de membros</h2></div><button id="open-campus-dialog" class="primary-button" type="button">+ Cadastrar câmpus</button></div>
+        <p class="section-copy">Uma licença de câmpus vale somente para os membros vinculados àquela unidade. Importe uma lista CSV UTF-8 com as colunas <code>nome,email,papel</code>.</p>
+        <div class="panel table-wrap"><table><thead><tr><th>Câmpus</th><th>Instituição</th><th>Membros</th><th>Situação</th><th></th></tr></thead><tbody id="campuses-body"></tbody></table></div>
       </section>
 
       <section id="view-applications" class="view" aria-labelledby="applications-title">
@@ -168,8 +175,9 @@
   <dialog id="license-dialog">
     <form id="license-form" method="dialog">
       <div class="dialog-heading"><div><p class="eyebrow">NOVA CONCESSÃO</p><h2>Emitir licença</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit" formnovalidate>×</button></div>
-      <label>Escopo da licença<select id="license-subject-type"><option value="institution">Instituição inteira</option><option value="user">Pessoa específica</option></select></label>
+      <label>Escopo da licença<select id="license-subject-type"><option value="institution">Instituição inteira</option><option value="campus">Câmpus específico</option><option value="user">Pessoa específica</option></select></label>
       <label id="license-institution-label">Instituição<select id="license-institution"></select></label>
+      <label id="license-campus-label" class="hidden">Câmpus<select id="license-campus"></select></label>
       <label id="license-user-label" class="hidden">Pessoa<select id="license-user"></select></label>
       <fieldset><legend>Ferramentas autorizadas</legend><div id="license-apps" class="check-grid"></div></fieldset>
       <label>Válida até<input id="license-expiration" type="date" required></label>
@@ -183,10 +191,46 @@
       <div class="dialog-heading"><div><p class="eyebrow">NOVO ESCOPO COLETIVO</p><h2>Acrescentar instituição</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit" formnovalidate>×</button></div>
       <label>Nome da instituição<input id="institution-name" required minlength="3" maxlength="180" placeholder="Nome completo"></label>
       <label>Identificador curto<input id="institution-slug" maxlength="80" placeholder="Gerado automaticamente se ficar vazio"></label>
+      <label>Domínio(s) de e-mail<input id="institution-domains" maxlength="300" placeholder="Ex.: ifsc.edu.br, aluno.ifsc.edu.br"></label>
       <label>Primeiro câmpus ou unidade (opcional)<input id="institution-campus" maxlength="180" placeholder="Ex.: Câmpus Florianópolis"></label>
       <p class="privacy-note">O cadastro não libera ferramentas automaticamente. Depois, convide pessoas ou emita uma licença institucional.</p>
       <p id="institution-error" class="form-error" role="alert"></p>
       <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit" formnovalidate>Cancelar</button><button class="primary-button" value="default" type="submit">Cadastrar instituição</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="campus-dialog">
+    <form id="campus-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">NOVA UNIDADE</p><h2>Cadastrar câmpus</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit" formnovalidate>×</button></div>
+      <label>Instituição<select id="campus-institution" required></select></label>
+      <label>Nome do câmpus<input id="campus-name" required minlength="3" maxlength="180" placeholder="Câmpus ou unidade"></label>
+      <label>Identificador curto<input id="campus-slug" maxlength="80" placeholder="Gerado automaticamente se ficar vazio"></label>
+      <p id="campus-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit" formnovalidate>Cancelar</button><button class="primary-button" value="default" type="submit">Cadastrar câmpus</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="application-dialog">
+    <form method="dialog">
+      <div class="dialog-heading"><div class="application-dialog-brand"><img id="application-detail-icon" src="" alt=""><div><p class="eyebrow">FERRAMENTA DO ECOSSISTEMA</p><h2 id="application-detail-name"></h2></div></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit">×</button></div>
+      <p id="application-detail-description" class="section-copy"></p>
+      <dl class="application-detail-meta"><div><dt>Versão</dt><dd id="application-detail-version"></dd></div><div><dt>Situação</dt><dd id="application-detail-status"></dd></div></dl>
+      <h3>Principais funcionalidades</h3>
+      <ul id="application-detail-capabilities"></ul>
+      <div class="dialog-actions"><a id="application-detail-manual" class="secondary-button" target="_blank" rel="noopener noreferrer">Abrir manual ↗</a><button class="primary-button" value="cancel" type="submit">Fechar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="import-members-dialog">
+    <form id="import-members-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">LISTA DO CÂMPUS</p><h2>Importar membros</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit" formnovalidate>×</button></div>
+      <p id="import-campus-name" class="section-copy"></p>
+      <label>Arquivo CSV UTF-8<input id="members-csv" type="file" accept=".csv,text/csv"></label>
+      <a id="download-csv-template" class="text-button" download="modelo-docentes-campus.csv" href="data:text/csv;charset=utf-8,nome%2Cemail%2Cpapel%0AProf.%20Maria%2Cmaria%40instituicao.edu.br%2Cteacher">Baixar modelo CSV</a>
+      <label>Ou cole os dados<textarea id="members-csv-text" rows="8" placeholder="nome,email,papel&#10;Prof. Maria,maria@instituicao.edu.br,teacher"></textarea></label>
+      <p class="privacy-note">Papéis aceitos: teacher, student, campus_manager e auditor. A importação é uma aprovação expressa do proprietário.</p>
+      <p id="import-members-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit" formnovalidate>Cancelar</button><button class="primary-button" value="default" type="submit">Validar e importar</button></div>
     </form>
   </dialog>
 
@@ -217,6 +261,7 @@
       <div class="dialog-heading"><div><p class="eyebrow">NOVO ACESSO</p><h2>Criar convite</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit" formnovalidate>×</button></div>
       <label>E-mail institucional<input id="invitation-email" type="email" autocomplete="off" required placeholder="nome@instituicao.edu.br"></label>
       <label>Instituição<select id="invitation-institution" required></select></label>
+      <label>Câmpus (opcional)<select id="invitation-campus"><option value="">Sem câmpus específico</option></select></label>
       <label>Papel<select id="invitation-role" required><option value="teacher">Professor(a)</option><option value="student">Estudante</option><option value="institution_admin">Administrador(a) institucional</option><option value="campus_manager">Gestor(a) de câmpus</option><option value="auditor">Auditor(a)</option></select></label>
       <label>Convite válido até<input id="invitation-expiration" type="date" required></label>
       <p class="privacy-note">Esta homologação não envia e-mails. O código será mostrado uma única vez para conferência.</p>
@@ -247,7 +292,7 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <footer class="site-footer" aria-label="Créditos de desenvolvimento e identificação institucional"><div class="studio-footer-inner"><div class="studio-footer-line"><div class="studio-footer-institution"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/ifsc-institutional-mark.png" alt="Logotipo do IFSC" width="22" height="26"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis–Continente</span></div><span class="studio-footer-sep studio-footer-s1" aria-hidden="true"></span><div class="studio-footer-credit"><span class="studio-footer-kicker">Desenvolvido pelo</span> <strong>Prof. Rogério Bittencourt</strong></div><div class="studio-footer-signature"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/inovalab-signature.png" alt="Logotipo do INOVALAB" width="66" height="26"></div><span class="studio-footer-sep studio-footer-s2" aria-hidden="true"></span><p class="studio-footer-meta"><span class="studio-footer-ecosystem-copy">O <span class="studio-footer-wordmark">Class<em class="studio-footer-app">Clavis</em></span> integra o Ecossistema Digital de Aprendizagem <em class="studio-footer-ecosystem-name">Class</em> · </span><em class="semver" title="Versionamento Semântico: MAIOR.MENOR.CORREÇÃO">v0.16.0</em> <a href="https://github.com/rgbittencourt/classclavis" target="_blank" rel="noopener noreferrer" title="github.com/rgbittencourt/classclavis">GitHub ↗</a></p></div></div></footer>
+  <footer class="site-footer" aria-label="Créditos de desenvolvimento e identificação institucional"><div class="studio-footer-inner"><div class="studio-footer-line"><div class="studio-footer-institution"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/ifsc-institutional-mark.png" alt="Logotipo do IFSC" width="22" height="26"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis–Continente</span></div><span class="studio-footer-sep studio-footer-s1" aria-hidden="true"></span><div class="studio-footer-credit"><span class="studio-footer-kicker">Desenvolvido pelo</span> <strong>Prof. Rogério Bittencourt</strong></div><div class="studio-footer-signature"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/inovalab-signature.png" alt="Logotipo do INOVALAB" width="66" height="26"></div><span class="studio-footer-sep studio-footer-s2" aria-hidden="true"></span><p class="studio-footer-meta"><span class="studio-footer-ecosystem-copy">O <span class="studio-footer-wordmark">Class<em class="studio-footer-app">Clavis</em></span> integra o Ecossistema Digital de Aprendizagem <em class="studio-footer-ecosystem-name">Class</em> · </span><em class="semver" title="Versionamento Semântico: MAIOR.MENOR.CORREÇÃO">v0.17.0</em> <a href="https://github.com/rgbittencourt/classclavis" target="_blank" rel="noopener noreferrer" title="github.com/rgbittencourt/classclavis">GitHub ↗</a></p></div></div></footer>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

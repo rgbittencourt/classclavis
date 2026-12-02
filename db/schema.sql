@@ -20,6 +20,14 @@ CREATE TABLE IF NOT EXISTS campuses (
   UNIQUE (institution_id, slug)
 );
 
+CREATE TABLE IF NOT EXISTS institution_domains (
+  id TEXT PRIMARY KEY,
+  institution_id TEXT NOT NULL REFERENCES institutions(id),
+  domain TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
+  created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   display_name TEXT,
@@ -95,6 +103,11 @@ CREATE TABLE IF NOT EXISTS applications (
   name TEXT NOT NULL,
   launch_url TEXT,
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','pilot','suspended','retired')),
+  version TEXT,
+  description TEXT,
+  capabilities_json TEXT NOT NULL DEFAULT '[]',
+  icon_url TEXT,
+  manual_url TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

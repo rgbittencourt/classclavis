@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.16.0
+  version: 0.17.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -84,6 +84,25 @@ paths:
       summary: Cadastra uma instituição e, opcionalmente, seu primeiro câmpus.
       responses:
         '201': { description: Instituição cadastrada e ação auditada. }
+  /campuses:
+    get:
+      summary: Lista câmpus, instituição e quantidade de membros ativos.
+      responses:
+        '200': { description: Lista de câmpus. }
+    post:
+      summary: Cadastra um câmpus em uma instituição ativa.
+      responses:
+        '201': { description: Câmpus cadastrado. }
+  /campuses/{campusId}/members/import:
+    post:
+      summary: Importa uma lista validada de membros para um câmpus.
+      parameters:
+        - name: campusId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Resumo de criados, atualizados e rejeitados. }
   /users:
     get:
       summary: Lista pessoas e vínculos dentro do escopo do proprietário.
@@ -218,8 +237,9 @@ components:
       type: object
       required: [subjectType, appSlugs, expiresAt]
       properties:
-        subjectType: { type: string, enum: [institution, user] }
+        subjectType: { type: string, enum: [institution, campus, user] }
         institutionId: { type: string }
+        campusId: { type: string }
         userId: { type: string }
         appSlugs: { type: array, items: { type: string }, minItems: 1 }
         expiresAt: { type: string, format: date-time }

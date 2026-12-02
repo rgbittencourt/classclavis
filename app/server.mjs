@@ -43,7 +43,7 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   const cors = corsHeaders(request, allowedOrigins);
   if (request.method === "OPTIONS") return sendEmpty(response, cors ? 204 : 403, cors || {});
   if (url.pathname === "/api/v1/health") return sendJson(response, 200, {
-    status: "ok", version: "0.16.0", mode: "local-homologation",
+    status: "ok", version: "0.17.0", mode: "local-homologation",
     signingKeyMode: portalConfig.mode, signingKeyId: portalConfig.keyId
   }, cors);
   if (request.method === "GET" && url.pathname === "/api/v1/jwks") {
@@ -91,6 +91,7 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   }
   if (request.method === "GET" && url.pathname === "/api/v1/dashboard") return sendJson(response, 200, repository.dashboard());
   if (request.method === "GET" && url.pathname === "/api/v1/institutions") return sendJson(response, 200, repository.institutions());
+  if (request.method === "GET" && url.pathname === "/api/v1/campuses") return sendJson(response, 200, repository.campuses());
   if (request.method === "GET" && url.pathname === "/api/v1/access-authorizations") return sendJson(response, 200, repository.accessAuthorizations());
   if (request.method === "GET" && url.pathname === "/api/v1/users") return sendJson(response, 200, repository.users());
   if (request.method === "GET" && url.pathname === "/api/v1/identity-providers") return sendJson(response, 200, repository.identityProviders());
@@ -102,8 +103,8 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   if (request.method === "POST" && url.pathname === "/api/v1/licenses") {
     const body = await readJson(request);
     try {
-      const issued = body.subjectType === "user"
-        ? repository.issueUserLicense(body)
+      const issued = body.subjectType === "user" ? repository.issueUserLicense(body)
+        : body.subjectType === "campus" ? repository.issueCampusLicense(body)
         : repository.issueInstitutionLicense(body);
       return sendJson(response, 201, issued);
     } catch (error) {
@@ -114,6 +115,12 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
     try { return sendJson(response,201,repository.createInstitution(await readJson(request))); }
     catch(error) { return sendJson(response,400,{error:error.message}); }
   }
+  if (request.method === "POST" && url.pathname === "/api/v1/campuses") {
+    try { return sendJson(response,201,repository.createCampus(await readJson(request))); }
+    catch(error) { return sendJson(response,400,{error:error.message}); }
+  }
+  const importMembersMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/campuses\/([^/]+)\/members\/import$/);
+  if(importMembersMatch){try{return sendJson(response,200,repository.importCampusMembers(decodeURIComponent(importMembersMatch[1]),await readJson(request)));}catch(error){return sendJson(response,400,{error:error.message});}}
   if (request.method === "POST" && url.pathname === "/api/v1/access-authorizations") {
     try { return sendJson(response,201,repository.createAccessAuthorization(await readJson(request))); }
     catch(error) { return sendJson(response,400,{error:error.message}); }
@@ -236,7 +243,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const host = process.env.HOST || "127.0.0.1";
   const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
   server.listen(port, host, () => {
-    console.log(`ClassClavis v0.16.0 em http://${host}:${port}/#token=${token}`);
+    console.log(`ClassClavis v0.17.0 em http://${host}:${port}/#token=${token}`);
     console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
   });
 }
