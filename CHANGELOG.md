@@ -2,6 +2,23 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.16.0] - 2026-12-02
+
+### Adicionado
+
+- cadastro de instituições e primeiro câmpus;
+- convites institucionais de uso único, com aceite, vínculo e revogação;
+- licenças individuais e institucionais, com revogação;
+- identidades externas opcionais e pseudonimizadas;
+- documentação completa de fluxos, operações e restrições.
+
+### Alterado
+
+- proprietário global recebe acesso irrestrito sem depender de licença;
+- e-mail oficial do proprietário registrado;
+- todas as áreas do painel passam a explicar finalidade e efeito operacional;
+- auditoria concentra instituições, convites, acessos, licenças, identidades e sessões.
+
 ## [0.15.0] - 2026-12-02
 
 ### Adicionado

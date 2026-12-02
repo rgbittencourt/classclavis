@@ -157,6 +157,21 @@ CREATE TABLE IF NOT EXISTS invitations (
   accepted_at TEXT
 );
 
+CREATE TABLE IF NOT EXISTS access_authorizations (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id),
+  secret_hash TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','revoked','expired')),
+  expires_at TEXT NOT NULL,
+  last_used_at TEXT,
+  created_by_user_id TEXT NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  license_id TEXT REFERENCES licenses(id)
+);
+
+CREATE INDEX IF NOT EXISTS access_authorizations_user_idx ON access_authorizations(user_id, status);
+
 CREATE TABLE IF NOT EXISTS audit_events (
   id TEXT PRIMARY KEY,
   occurred_at TEXT NOT NULL,

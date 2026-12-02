@@ -49,6 +49,7 @@ async function initialize() {
     ]);
     Object.assign(state, { dashboard, institutions, applications, users, accessAuthorizations, invitations, identityProviders, identities, licenses, audit });
     $("#owner-name").textContent = me.name;
+    $("#owner-email").textContent = me.email || "rogerio.bittencourt@ifsc.edu.br";
     $("#workspace").classList.remove("hidden");
     $("#open-atrium").classList.remove("hidden");
     renderAll();
@@ -81,8 +82,8 @@ async function ownerAccess(event) {
 
 function renderAll() {
   const metricLabels = [
-    ["institutions", "instituição ativa"], ["campuses", "câmpus ativo"], ["users", "usuário cadastrado"],
-    ["applications", "ferramentas"], ["activeLicenses", "licenças ativas"], ["pendingInvitations", "convites pendentes"]
+    ["institutions", "instituições"], ["users", "pessoas ativas"], ["applications", "ferramentas"],
+    ["activeAccesses", "acessos ao Atrium"], ["activeLicenses", "licenças ativas"], ["pendingInvitations", "convites pendentes"]
   ];
   $("#metrics").innerHTML = metricLabels.map(([key, label]) => `<article class="metric"><strong>${state.dashboard[key]}</strong><span>${label}</span></article>`).join("");
   $("#app-summary").innerHTML = state.applications.slice(0, 5).map((app) => `<div class="mini-row"><strong>${app.name}</strong><span>${statusLabel(app.status)}</span></div>`).join("");
@@ -90,7 +91,7 @@ function renderAll() {
   $("#event-summary").classList.toggle("empty-state", !recent.length);
   $("#event-summary").innerHTML = recent.length ? recent.map((event) => `<div class="mini-row"><strong>${eventLabel(event.eventType)}</strong><span>${formatDate(event.occurredAt)}</span></div>`).join("") : "Nenhuma ação administrativa registrada.";
   $("#institutions-body").innerHTML = state.institutions.map((item) => `<tr><td><strong>${item.name}</strong></td><td>${item.slug}</td><td>${item.campuses}</td><td>${item.members}</td><td><span class="status">${statusLabel(item.status)}</span></td></tr>`).join("");
-  $("#applications-grid").innerHTML = state.applications.map((app) => `<article class="app-card"><div><p class="eyebrow">ECOSSISTEMA CLASS</p><h3>${app.name}</h3><p>${app.features} recurso(s) de acesso catalogado(s).</p></div><div class="app-card__meta"><span class="status ${app.status}">${statusLabel(app.status)}</span><span>${app.slug}</span></div></article>`).join("");
+  $("#applications-grid").innerHTML = state.applications.map((app) => `<article class="app-card"><div><p class="eyebrow">ECOSSISTEMA CLASS</p><h3>${app.name}</h3><p>Disponível para inclusão em acessos e licenças.</p></div><div class="app-card__meta"><span class="status ${app.status}">${statusLabel(app.status)}</span><span>${app.slug}</span></div></article>`).join("");
   $("#users-body").innerHTML = state.users.map((user) => `<tr><td><strong>${user.displayName || "Sem nome"}</strong>${user.isOwner ? " · Proprietário" : ""}</td><td>${user.email || "—"}</td><td>${roleLabel(user.isOwner ? "owner" : user.role)}</td><td>${user.institutionName || "Acesso global"}</td><td><span class="status">${statusLabel(user.status)}</span></td></tr>`).join("");
   renderInvitations();
   renderAccessAuthorizations();
@@ -119,7 +120,8 @@ function renderAccessAuthorizations() {
 
 function renderInvitations() {
   $("#invitations-empty").classList.toggle("hidden", state.invitations.length > 0);
-  $("#invitations-body").innerHTML = state.invitations.map((item) => `<tr><td><strong>${item.email}</strong></td><td>${item.institutionName || "—"}</td><td>${roleLabel(item.intendedRole)}</td><td>${formatDate(item.expiresAt, false)}</td><td><span class="status ${item.status}">${statusLabel(item.status)}</span></td></tr>`).join("");
+  $("#invitations-body").innerHTML = state.invitations.map((item) => `<tr><td><strong>${item.email}</strong></td><td>${item.institutionName || "—"}</td><td>${roleLabel(item.intendedRole)}</td><td>${formatDate(item.expiresAt, false)}</td><td><span class="status ${item.status}">${statusLabel(item.status)}</span>${item.status === "pending" ? `<br><button class="text-button revoke-invitation" data-id="${item.id}" type="button">Revogar</button>` : ""}</td></tr>`).join("");
+  $$(".revoke-invitation").forEach((button) => button.addEventListener("click", () => revokeInvitation(button.dataset.id)));
 }
 
 function renderIdentities() {
@@ -129,7 +131,31 @@ function renderIdentities() {
 
 function renderLicenses() {
   $("#licenses-empty").classList.toggle("hidden", state.licenses.length > 0);
-  $("#licenses-body").innerHTML = state.licenses.map((item) => `<tr><td><strong>${item.publicLicenseId}</strong></td><td>${item.subjectType === "user" ? "Pessoa" : "Instituição"}: ${item.subjectName || item.subjectId}</td><td>${item.entitlements}</td><td>${formatDate(item.expiresAt, false)}</td><td><span class="status">${statusLabel(item.status)}</span></td></tr>`).join("");
+  $("#licenses-body").innerHTML = state.licenses.map((item) => `<tr><td><strong>${item.publicLicenseId}</strong></td><td>${item.subjectType === "user" ? "Pessoa" : "Instituição"}: ${item.subjectName || item.subjectId}</td><td>${item.entitlements}</td><td>${formatDate(item.expiresAt, false)}</td><td><span class="status ${item.status}">${statusLabel(item.status)}</span>${item.status === "active" && item.id !== "lic_owner_homologation" ? `<br><button class="text-button revoke-license" data-id="${item.id}" type="button">Revogar</button>` : ""}</td></tr>`).join("");
+  $$(".revoke-license").forEach((button) => button.addEventListener("click", () => revokeLicense(button.dataset.id)));
+}
+
+async function createInstitution(event) {
+  event.preventDefault();
+  if (event.submitter?.value === "cancel") return $("#institution-dialog").close();
+  $("#institution-error").textContent = "";
+  try {
+    await api("/institutions", { method: "POST", body: JSON.stringify({ name: $("#institution-name").value, slug: $("#institution-slug").value, campusName: $("#institution-campus").value }) });
+    [state.dashboard, state.institutions, state.audit] = await Promise.all([api("/dashboard"), api("/institutions"), api("/audit-events?limit=100")]);
+    $("#institution-dialog").close(); $("#institution-form").reset(); renderAll(); selectView("institutions"); toast("Instituição cadastrada.");
+  } catch (error) { $("#institution-error").textContent = `Não foi possível cadastrar: ${error.message}.`; }
+}
+
+async function revokeInvitation(id) {
+  if (!confirm("Revogar este convite pendente?")) return;
+  await api(`/invitations/${encodeURIComponent(id)}/revoke`, { method: "POST", body: "{}" });
+  [state.invitations, state.audit] = await Promise.all([api("/invitations"), api("/audit-events?limit=100")]); renderInvitations(); renderAudit(); toast("Convite revogado.");
+}
+
+async function revokeLicense(id) {
+  if (!confirm("Revogar esta licença? Os acessos concedidos por ela deixarão de funcionar.")) return;
+  await api(`/licenses/${encodeURIComponent(id)}/revoke`, { method: "POST", body: "{}" });
+  [state.dashboard, state.licenses, state.audit] = await Promise.all([api("/dashboard"), api("/licenses"), api("/audit-events?limit=100")]); renderAll(); selectView("licenses"); toast("Licença revogada.");
 }
 
 function renderAudit() {
@@ -282,18 +308,20 @@ function toggleLicenseSubject() {
 
 function statusLabel(value) { return ({ active: "Ativo", pilot: "Piloto", pending: "Pendente", allowed: "Permitido", revoked: "Revogado" })[value] || value || "—"; }
 function roleLabel(value) { return ({ owner: "Proprietário", institution_admin: "Administrador institucional", campus_manager: "Gestor de câmpus", teacher: "Professor", student: "Estudante", auditor: "Auditor" })[value] || value || "—"; }
-function eventLabel(value) { return ({ license_issued: "Licença emitida", invitation_created: "Convite criado", invitation_revoked: "Convite revogado", invitation_accepted: "Convite aceito", external_identity_linked: "Identidade vinculada", external_identity_resolved: "Identidade reconhecida", portal_session_issued: "Sessão do ClassAtrium emitida" })[value] || value?.replaceAll("_", " ") || "—"; }
-function reasonLabel(value) { return ({ owner_action: "Ação do proprietário", short_lived_grant: "Concessão temporária" })[value] || value || "—"; }
+function eventLabel(value) { return ({ institution_created: "Instituição cadastrada", access_authorized: "Acesso ao Atrium liberado", access_revoked: "Acesso ao Atrium revogado", user_session_denied: "Código de acesso recusado", license_issued: "Licença emitida", license_revoked: "Licença revogada", invitation_created: "Convite criado", invitation_revoked: "Convite revogado", invitation_accepted: "Convite aceito", external_identity_linked: "Identidade vinculada", external_identity_resolved: "Identidade reconhecida", portal_session_issued: "Sessão do ClassAtrium emitida" })[value] || value?.replaceAll("_", " ") || "—"; }
+function reasonLabel(value) { return ({ owner_action: "Ação do proprietário", short_lived_grant: "Concessão temporária", invalid_or_expired_access: "Código inválido, vencido ou revogado", valid_single_use_code: "Convite válido de uso único" })[value] || value || "—"; }
 function formatDate(value, time = true) { if (!value) return "—"; return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", ...(time ? { timeStyle: "short" } : {}) }).format(new Date(value)); }
 function toast(message) { const node = $("#toast"); node.textContent = message; node.classList.add("show"); setTimeout(() => node.classList.remove("show"), 3200); }
 
 $$('.tab').forEach((tab) => tab.addEventListener("click", () => selectView(tab.dataset.view)));
 $$('[data-go]').forEach((button) => button.addEventListener("click", () => selectView(button.dataset.go)));
 $("#open-license-dialog").addEventListener("click", () => $("#license-dialog").showModal());
+$("#open-institution-dialog").addEventListener("click", () => $("#institution-dialog").showModal());
 $("#open-access-dialog").addEventListener("click", () => $("#access-dialog").showModal());
 $("#open-invitation-dialog").addEventListener("click", () => $("#invitation-dialog").showModal());
 $("#open-identity-dialog").addEventListener("click", () => $("#identity-dialog").showModal());
 $("#license-form").addEventListener("submit", issueLicense);
+$("#institution-form").addEventListener("submit", createInstitution);
 $("#access-form").addEventListener("submit", createAccessAuthorization);
 $("#copy-access-code").addEventListener("click", async () => { await navigator.clipboard.writeText($("#access-code").textContent); toast("Código copiado."); });
 $("#invitation-form").addEventListener("submit", createInvitation);

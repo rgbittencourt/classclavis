@@ -21,7 +21,7 @@ body{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;line-heigh
 .access-card{max-width:620px;padding:38px}.owner-access-form{max-width:360px;margin:24px auto 0;text-align:left}.owner-access-form .primary-button{width:100%}
 .site-footer{border-top:2px solid #d3b56e}
 
-/* Rodapé oficial do Ecossistema Class · v0.15.0 */
+/* Rodapé oficial do Ecossistema Class · v0.16.0 */
 body{padding-bottom:56px}
 body .site-footer{position:fixed;z-index:1000;inset:auto 0 0;display:block;width:100%;max-width:none;min-height:44px;margin:0;padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid #c6ad76;background:#15233e;color:#c4cedc;box-shadow:none}
 .studio-footer-inner{width:100%;margin:0 auto}

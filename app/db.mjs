@@ -27,6 +27,8 @@ function seed(db) {
     (id, display_name, primary_email_normalized, status, is_owner, created_at, updated_at)
     VALUES (?, ?, NULL, 'active', 1, ?, ?)`)
     .run("user_owner_rogerio", "Prof. Rogério Bittencourt", now, now);
+  db.prepare("UPDATE users SET display_name=?,primary_email_normalized=?,status='active',is_owner=1,updated_at=? WHERE id=?")
+    .run("Prof. Rogério Bittencourt", "rogerio.bittencourt@ifsc.edu.br", now, "user_owner_rogerio");
   db.prepare(`INSERT OR IGNORE INTO identity_providers
     (id, slug, name, protocol, issuer, status, created_at, updated_at)
     VALUES (?, ?, ?, 'lti13', ?, 'pilot', ?, ?)`)
@@ -75,6 +77,7 @@ export function createRepository(db) {
         users: count(db, "users", "status = 'active'"),
         applications: count(db, "applications", "status IN ('active','pilot')"),
         activeLicenses: count(db, "licenses", "status = 'active'"),
+        activeAccesses: count(db, "access_authorizations", "status = 'active' AND expires_at > datetime('now')"),
         pendingInvitations: count(db, "invitations", "status = 'pending'"),
         recentEvents: db.prepare(`SELECT event_type AS eventType, decision, reason, occurred_at AS occurredAt
           FROM audit_events ORDER BY occurred_at DESC LIMIT 8`).all()
@@ -85,6 +88,19 @@ export function createRepository(db) {
         (SELECT COUNT(*) FROM campuses c WHERE c.institution_id = i.id AND c.status = 'active') AS campuses,
         (SELECT COUNT(*) FROM memberships m WHERE m.institution_id = i.id AND m.status = 'active') AS members
         FROM institutions i ORDER BY i.name`).all();
+    },
+    createInstitution(input) {
+      const name = String(input.name || "").trim();
+      const slug = slugify(input.slug || name);
+      if (name.length < 3 || !slug) throw new Error("invalid_institution");
+      if (db.prepare("SELECT id FROM institutions WHERE slug=?").get(slug)) throw new Error("institution_already_exists");
+      const id = randomUUID(); const now = new Date().toISOString();
+      db.prepare("INSERT INTO institutions (id,slug,name,status,created_at,updated_at) VALUES (?,?,?,'active',?,?)").run(id,slug,name,now,now);
+      const campusName = String(input.campusName || "").trim();
+      let campus = null;
+      if (campusName) { campus={id:randomUUID(),name:campusName,slug:slugify(campusName)}; db.prepare("INSERT INTO campuses (id,institution_id,slug,name,status,created_at,updated_at) VALUES (?,?,?,?,'active',?,?)").run(campus.id,id,campus.slug,campus.name,now,now); }
+      audit(db,{actorUserId:"user_owner_rogerio",eventType:"institution_created",decision:"allowed",reason:"owner_action",resourceType:"institution",resourceId:id});
+      return {id,slug,name,status:"active",campus};
     },
     users() {
       return db.prepare(`SELECT u.id, u.display_name AS displayName,
@@ -188,7 +204,7 @@ export function createRepository(db) {
         WHERE m.user_id = ? AND m.status = 'active'
         ORDER BY m.created_at`).all(userId);
       const now = new Date().toISOString();
-      const applications = db.prepare(`SELECT DISTINCT a.slug, a.name, a.status,
+      const applications = user.isOwner ? db.prepare(`SELECT slug,name,status,launch_url AS launchUrl FROM applications WHERE status IN ('active','pilot') ORDER BY name`).all() : db.prepare(`SELECT DISTINCT a.slug, a.name, a.status,
         a.launch_url AS launchUrl
         FROM applications a
         JOIN entitlements e ON e.application_id = a.id AND e.status = 'active'
@@ -227,6 +243,56 @@ export function createRepository(db) {
         LEFT JOIN users u ON l.subject_type = 'user' AND u.id = l.subject_id
         GROUP BY l.id ORDER BY l.created_at DESC`).all();
     },
+    accessAuthorizations() {
+      return db.prepare(`SELECT aa.id,aa.user_id AS userId,u.display_name AS displayName,
+        u.primary_email_normalized AS email,aa.status,aa.expires_at AS expiresAt,
+        aa.last_used_at AS lastUsedAt,GROUP_CONCAT(DISTINCT a.name) AS applications
+        FROM access_authorizations aa JOIN users u ON u.id=aa.user_id
+        LEFT JOIN entitlements e ON e.license_id=aa.license_id AND e.status='active'
+        LEFT JOIN applications a ON a.id=e.application_id
+        GROUP BY aa.id ORDER BY aa.created_at DESC`).all();
+    },
+    createAccessAuthorization(input) {
+      const displayName = String(input.displayName || "").trim();
+      const email = String(input.email || "").trim().toLowerCase() || null;
+      const expiresAt = new Date(input.expiresAt || "");
+      if (displayName.length < 3) throw new Error("invalid_display_name");
+      if (!Array.isArray(input.appSlugs) || !input.appSlugs.length) throw new Error("applications_required");
+      if (Number.isNaN(expiresAt.getTime()) || expiresAt <= new Date()) throw new Error("invalid_expiration");
+      let user = email ? db.prepare("SELECT id,status FROM users WHERE primary_email_normalized=?").get(email) : null;
+      if (user && user.status !== "active") throw new Error("existing_user_inactive");
+      const userId = user?.id || randomUUID();
+      const now = new Date().toISOString();
+      if (!user) db.prepare("INSERT INTO users (id,display_name,primary_email_normalized,status,is_owner,created_at,updated_at) VALUES (?,?,?,'active',0,?,?)").run(userId, displayName, email, now, now);
+      else db.prepare("UPDATE users SET display_name=?,updated_at=? WHERE id=?").run(displayName, now, userId);
+      const license = issueLicense(db, { subjectType: "user", subjectId: userId, scopeType: "user", scopeId: userId, appSlugs: input.appSlugs, expiresAt: expiresAt.toISOString() });
+      const accessCode = randomBytes(32).toString("base64url");
+      const id = randomUUID();
+      db.prepare(`INSERT INTO access_authorizations (id,user_id,secret_hash,status,expires_at,last_used_at,created_by_user_id,created_at,updated_at,license_id)
+        VALUES (?,?,?,'active',?,NULL,'user_owner_rogerio',?,?,?)`).run(id,userId,createHash("sha256").update(accessCode).digest("hex"),expiresAt.toISOString(),now,now,license.id);
+      audit(db,{ actorUserId:"user_owner_rogerio",eventType:"access_authorized",decision:"allowed",reason:"owner_action",resourceType:"access_authorization",resourceId:id });
+      return { id,userId,displayName,email,appSlugs:input.appSlugs,expiresAt:expiresAt.toISOString(),accessCode };
+    },
+    resolveAccessCode(code) {
+      const hash = createHash("sha256").update(String(code || "").trim()).digest("hex");
+      const item = db.prepare(`SELECT aa.id,aa.user_id AS userId,u.status AS userStatus FROM access_authorizations aa JOIN users u ON u.id=aa.user_id WHERE aa.secret_hash=? AND aa.status='active' AND aa.expires_at>?`).get(hash,new Date().toISOString());
+      if (!item || item.userStatus !== "active") throw new Error("invalid_or_expired_access");
+      const now = new Date().toISOString();
+      db.prepare("UPDATE access_authorizations SET last_used_at=?,updated_at=? WHERE id=?").run(now,now,item.id);
+      return item;
+    },
+    revokeAccessAuthorization(id) {
+      const item = db.prepare("SELECT license_id AS licenseId FROM access_authorizations WHERE id=?").get(id);
+      if (!item) throw new Error("access_authorization_not_found");
+      const now = new Date().toISOString();
+      db.prepare("UPDATE access_authorizations SET status='revoked',updated_at=? WHERE id=?").run(now,id);
+      if (item.licenseId) {
+        db.prepare("UPDATE licenses SET status='revoked',updated_at=? WHERE id=?").run(now,item.licenseId);
+        db.prepare("UPDATE entitlements SET status='revoked',updated_at=? WHERE license_id=?").run(now,item.licenseId);
+      }
+      audit(db,{ actorUserId:"user_owner_rogerio",eventType:"access_revoked",decision:"allowed",reason:"owner_action",resourceType:"access_authorization",resourceId:id });
+      return { id,status:"revoked" };
+    },
     auditEvents(limit = 50) {
       return db.prepare(`SELECT id, occurred_at AS occurredAt, event_type AS eventType, decision,
         reason, resource_type AS resourceType, resource_id AS resourceId, request_id AS requestId
@@ -260,6 +326,14 @@ export function createRepository(db) {
         scopeType: "user", scopeId: input.userId,
         appSlugs: input.appSlugs, expiresAt: input.expiresAt
       });
+    },
+    revokeLicense(id) {
+      const now=new Date().toISOString();
+      const result=db.prepare("UPDATE licenses SET status='revoked',updated_at=? WHERE id=? AND status='active'").run(now,id);
+      if(!result.changes) throw new Error("active_license_not_found");
+      db.prepare("UPDATE entitlements SET status='revoked',updated_at=? WHERE license_id=?").run(now,id);
+      audit(db,{actorUserId:"user_owner_rogerio",eventType:"license_revoked",decision:"allowed",reason:"owner_action",resourceType:"license",resourceId:id});
+      return {id,status:"revoked"};
     },
     createInvitation(input) {
       const email = String(input.email || "").trim().toLowerCase();
@@ -406,6 +480,10 @@ function count(db, table, where) {
 
 function hashExternalSubject(provider, issuer, subject) {
   return createHash("sha256").update(`${provider}\u0000${issuer}\u0000${subject}`).digest("hex");
+}
+
+function slugify(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
 }
 
 function audit(db, event) {

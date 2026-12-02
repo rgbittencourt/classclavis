@@ -43,7 +43,7 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   const cors = corsHeaders(request, allowedOrigins);
   if (request.method === "OPTIONS") return sendEmpty(response, cors ? 204 : 403, cors || {});
   if (url.pathname === "/api/v1/health") return sendJson(response, 200, {
-    status: "ok", version: "0.15.0", mode: "local-homologation",
+    status: "ok", version: "0.16.0", mode: "local-homologation",
     signingKeyMode: portalConfig.mode, signingKeyId: portalConfig.keyId
   }, cors);
   if (request.method === "GET" && url.pathname === "/api/v1/jwks") {
@@ -52,6 +52,15 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   if (request.method === "POST" && url.pathname === "/api/v1/invitations/accept") {
     try { return sendJson(response, 200, repository.acceptInvitation(await readJson(request))); }
     catch (error) { return sendJson(response, 400, { error: error.message }); }
+  }
+  if (request.method === "POST" && url.pathname === "/api/v1/sessions/user") {
+    try {
+      const authorization=repository.resolveAccessCode((await readJson(request)).accessCode);
+      const issuedAt=new Date(); const expiresAt=new Date(issuedAt.getTime()+10*60*1000); const grantId=randomUUID();
+      const accessToken=signGrant({sub:authorization.userId,aud:"classatrium",scope:["portal:read"],jti:grantId,iat:issuedAt.toISOString(),nbf:issuedAt.toISOString(),exp:expiresAt.toISOString()},portalConfig.privateKeyPem,{keyId:portalConfig.keyId});
+      repository.recordPortalSession({userId:authorization.userId,grantId,expiresAt:expiresAt.toISOString()});
+      return sendJson(response,201,{accessToken,tokenType:"Bearer",expiresAt:expiresAt.toISOString(),apiBase:publicApiBase(request),launchUrl:portalConfig.classAtriumUrl},cors);
+    } catch(error) { return sendJson(response,401,{error:error.message},cors); }
   }
   if (request.method === "POST" && url.pathname === "/api/v1/sessions/portal") {
     if (!authorized(request, token)) return sendJson(response, 401, { error: "unauthorized" }, cors);
@@ -78,10 +87,11 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   }
   if (!authorized(request, token)) return sendJson(response, 401, { error: "unauthorized" }, cors);
   if (request.method === "GET" && url.pathname === "/api/v1/me") {
-    return sendJson(response, 200, { id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt", roles: ["owner"] }, cors);
+    return sendJson(response, 200, { id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt", email: "rogerio.bittencourt@ifsc.edu.br", role: "owner", roles: ["owner"], globalAccess: true }, cors);
   }
   if (request.method === "GET" && url.pathname === "/api/v1/dashboard") return sendJson(response, 200, repository.dashboard());
   if (request.method === "GET" && url.pathname === "/api/v1/institutions") return sendJson(response, 200, repository.institutions());
+  if (request.method === "GET" && url.pathname === "/api/v1/access-authorizations") return sendJson(response, 200, repository.accessAuthorizations());
   if (request.method === "GET" && url.pathname === "/api/v1/users") return sendJson(response, 200, repository.users());
   if (request.method === "GET" && url.pathname === "/api/v1/identity-providers") return sendJson(response, 200, repository.identityProviders());
   if (request.method === "GET" && url.pathname === "/api/v1/external-identities") return sendJson(response, 200, repository.externalIdentities());
@@ -100,6 +110,14 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
       return sendJson(response, 400, { error: error.message });
     }
   }
+  if (request.method === "POST" && url.pathname === "/api/v1/institutions") {
+    try { return sendJson(response,201,repository.createInstitution(await readJson(request))); }
+    catch(error) { return sendJson(response,400,{error:error.message}); }
+  }
+  if (request.method === "POST" && url.pathname === "/api/v1/access-authorizations") {
+    try { return sendJson(response,201,repository.createAccessAuthorization(await readJson(request))); }
+    catch(error) { return sendJson(response,400,{error:error.message}); }
+  }
   if (request.method === "POST" && url.pathname === "/api/v1/invitations") {
     try { return sendJson(response, 201, repository.createInvitation(await readJson(request))); }
     catch (error) { return sendJson(response, 400, { error: error.message }); }
@@ -117,6 +135,10 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
     try { return sendJson(response, 200, repository.revokeInvitation(decodeURIComponent(revokeMatch[1]))); }
     catch (error) { return sendJson(response, 400, { error: error.message }); }
   }
+  const revokeAccessMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/access-authorizations\/([^/]+)\/revoke$/);
+  if(revokeAccessMatch){try{return sendJson(response,200,repository.revokeAccessAuthorization(decodeURIComponent(revokeAccessMatch[1])));}catch(error){return sendJson(response,400,{error:error.message});}}
+  const revokeLicenseMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/licenses\/([^/]+)\/revoke$/);
+  if(revokeLicenseMatch){try{return sendJson(response,200,repository.revokeLicense(decodeURIComponent(revokeLicenseMatch[1])));}catch(error){return sendJson(response,400,{error:error.message});}}
   sendJson(response, 404, { error: "not_found" });
 }
 
@@ -214,7 +236,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const host = process.env.HOST || "127.0.0.1";
   const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
   server.listen(port, host, () => {
-    console.log(`ClassClavis v0.15.0 em http://${host}:${port}/#token=${token}`);
+    console.log(`ClassClavis v0.16.0 em http://${host}:${port}/#token=${token}`);
     console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
   });
 }

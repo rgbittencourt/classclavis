@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.15.0
+  version: 0.16.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -24,6 +24,16 @@ paths:
       summary: Cria usuário, licença e código pessoal para as ferramentas selecionadas.
       responses:
         '201': { description: Autorização criada; o código é retornado somente nesta resposta. }
+  /access-authorizations/{authorizationId}/revoke:
+    post:
+      summary: Revoga o código pessoal e sua licença vinculada.
+      parameters:
+        - name: authorizationId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Acesso pessoal revogado. }
   /jwks:
     get:
       security: []
@@ -70,6 +80,10 @@ paths:
       summary: Lista instituições cadastradas.
       responses:
         '200': { description: Lista de instituições. }
+    post:
+      summary: Cadastra uma instituição e, opcionalmente, seu primeiro câmpus.
+      responses:
+        '201': { description: Instituição cadastrada e ação auditada. }
   /users:
     get:
       summary: Lista pessoas e vínculos dentro do escopo do proprietário.
@@ -130,6 +144,16 @@ paths:
       responses:
         '201': { description: Licença emitida e auditada. }
         '400': { description: Solicitação inválida. }
+  /licenses/{licenseId}/revoke:
+    post:
+      summary: Revoga uma licença ativa e seus direitos vinculados.
+      parameters:
+        - name: licenseId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Licença revogada. }
   /invitations:
     get:
       summary: Lista convites e estados sem expor os códigos brutos.

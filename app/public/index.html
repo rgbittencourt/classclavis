@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14233f">
   <title>ClassClavis — Administração de acessos</title>
-  <link rel="icon" href="/assets/icon-192.png?v=0.15.0" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/icon-192.png?v=0.15.0">
+  <link rel="icon" href="/assets/icon-192.png?v=0.16.0" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png?v=0.16.0">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/v050.css">
-  <link rel="stylesheet" href="/class-standard.css?v=0.15.0">
+  <link rel="stylesheet" href="/class-standard.css?v=0.16.0">
 </head>
 <body>
   <header class="topbar">
@@ -81,7 +81,8 @@
         <div class="owner-card">
           <span class="owner-card__label">Proprietário autenticado</span>
           <strong id="owner-name">Prof. Rogério Bittencourt</strong>
-          <span>Acesso integral · somente nesta máquina</span>
+          <span id="owner-email">rogerio.bittencourt@ifsc.edu.br</span>
+          <span>Acesso global, integral e sem vencimento</span>
         </div>
       </section>
 
@@ -100,7 +101,7 @@
       <section id="view-overview" class="view active" aria-labelledby="overview-title">
         <div class="section-heading">
           <div><p class="eyebrow">PANORAMA</p><h2 id="overview-title">Governança preparada para homologação</h2></div>
-          <span class="version-pill">ClassClavis v0.15.0</span>
+          <span class="version-pill">ClassClavis v0.16.0</span>
         </div>
         <div id="metrics" class="metrics" aria-live="polite"></div>
         <div class="two-columns">
@@ -116,17 +117,20 @@
       </section>
 
       <section id="view-institutions" class="view" aria-labelledby="institutions-title">
-        <div class="section-heading"><div><p class="eyebrow">ESTRUTURA</p><h2 id="institutions-title">Instituições e câmpus</h2></div></div>
+        <div class="section-heading"><div><p class="eyebrow">ESCOPO COLETIVO</p><h2 id="institutions-title">Instituições e câmpus</h2></div><button id="open-institution-dialog" class="primary-button" type="button">+ Acrescentar instituição</button></div>
+        <p class="section-copy">Cadastrar uma instituição apenas cria o grupo. Para liberar ferramentas a todos os membros ativos dela, emita depois uma licença institucional. Pessoas entram nesse grupo por convite.</p>
         <div class="panel table-wrap"><table><thead><tr><th>Instituição</th><th>Identificador</th><th>Câmpus</th><th>Membros</th><th>Situação</th></tr></thead><tbody id="institutions-body"></tbody></table></div>
       </section>
 
       <section id="view-applications" class="view" aria-labelledby="applications-title">
-        <div class="section-heading"><div><p class="eyebrow">CATÁLOGO</p><h2 id="applications-title">Ferramentas do Ecossistema Class</h2></div></div>
+        <div class="section-heading"><div><p class="eyebrow">CATÁLOGO DE AUTORIZAÇÃO</p><h2 id="applications-title">Ferramentas do Ecossistema Class</h2></div></div>
+        <p class="section-copy">Este catálogo define quais aplicações podem ser liberadas pelo ClassClavis. A liberação para cada pessoa é feita em “Acessos ao Atrium”.</p>
         <div id="applications-grid" class="applications-grid"></div>
       </section>
 
       <section id="view-users" class="view" aria-labelledby="users-title">
-        <div class="section-heading"><div><p class="eyebrow">IDENTIDADES</p><h2 id="users-title">Pessoas e vínculos</h2></div><button class="primary-button" data-go="invitations" type="button">+ Convidar pessoa</button></div>
+        <div class="section-heading"><div><p class="eyebrow">PESSOAS AUTORIZADAS</p><h2 id="users-title">Proprietário e usuários do Atrium</h2></div><button class="primary-button" data-go="accesses" type="button">+ Liberar acesso</button></div>
+        <p class="section-copy">O proprietário global tem todos os privilégios sem prazo ou cadastro adicional. As demais pessoas aparecem quando recebem um acesso ao Atrium.</p>
         <div class="panel table-wrap"><table><thead><tr><th>Pessoa</th><th>E-mail</th><th>Papel</th><th>Instituição</th><th>Situação</th></tr></thead><tbody id="users-body"></tbody></table></div>
       </section>
 
@@ -138,22 +142,24 @@
 
       <section id="view-invitations" class="view" aria-labelledby="invitations-title">
         <div class="section-heading"><div><p class="eyebrow">ENTRADA CONTROLADA</p><h2 id="invitations-title">Convites de acesso</h2></div><button id="open-invitation-dialog" class="primary-button" type="button">+ Criar convite</button></div>
+        <p class="section-copy">O convite cadastra uma pessoa na instituição e no papel escolhidos. Não libera ferramentas sozinho: o acesso vem de uma licença individual, institucional ou de um acesso direto ao Atrium.</p>
         <div class="panel table-wrap"><table><thead><tr><th>Destinatário</th><th>Instituição</th><th>Papel</th><th>Validade</th><th>Situação</th></tr></thead><tbody id="invitations-body"></tbody></table><p id="invitations-empty" class="empty-state">Nenhum convite criado.</p></div>
       </section>
 
       <section id="view-identities" class="view" aria-labelledby="identities-title">
         <div class="section-heading"><div><p class="eyebrow">IDENTIDADE CONFIÁVEL</p><h2 id="identities-title">Vínculos externos</h2></div><button id="open-identity-dialog" class="primary-button" type="button">+ Vincular identidade</button></div>
-        <p class="section-copy">O identificador original nunca aparece nesta lista: apenas uma impressão digital irreversível é preservada.</p>
+        <p class="section-copy">Função opcional para reconhecer a mesma pessoa por um sistema externo, como OIDC ou LTI. O ClassClavis não depende de Moodle: o identificador original nunca aparece e somente um hash irreversível é preservado.</p>
         <div class="panel table-wrap"><table><thead><tr><th>Pessoa</th><th>Provedor</th><th>Impressão digital</th><th>Última identificação</th></tr></thead><tbody id="identities-body"></tbody></table><p id="identities-empty" class="empty-state">Nenhuma identidade externa vinculada.</p></div>
       </section>
 
       <section id="view-licenses" class="view" aria-labelledby="licenses-title">
         <div class="section-heading"><div><p class="eyebrow">CONCESSÕES</p><h2 id="licenses-title">Licenças emitidas</h2></div><button id="open-license-dialog" class="primary-button" type="button">+ Emitir licença</button></div>
+        <p class="section-copy">Uma licença individual libera ferramentas para uma pessoa. Uma licença institucional libera as ferramentas para todos os membros ativos daquela instituição, até a data definida. O proprietário global não precisa de licença.</p>
         <div class="panel table-wrap"><table><thead><tr><th>Licença</th><th>Escopo</th><th>Ferramentas</th><th>Validade</th><th>Situação</th></tr></thead><tbody id="licenses-body"></tbody></table><p id="licenses-empty" class="empty-state">Nenhuma licença emitida.</p></div>
       </section>
 
       <section id="view-audit" class="view" aria-labelledby="audit-title">
-        <div class="section-heading"><div><p class="eyebrow">AUDITORIA</p><h2 id="audit-title">Histórico administrativo</h2></div><span class="privacy-note">Sem conteúdo pedagógico ou anotações</span></div>
+        <div class="section-heading"><div><p class="eyebrow">AUDITORIA DE ACESSO</p><h2 id="audit-title">Autorizações, usos, recusas e revogações</h2></div><span class="privacy-note">Sem conteúdo pedagógico ou anotações</span></div>
         <div class="panel table-wrap"><table><thead><tr><th>Data e hora</th><th>Evento</th><th>Decisão</th><th>Motivo</th><th>Recurso</th></tr></thead><tbody id="audit-body"></tbody></table><p id="audit-empty" class="empty-state">Nenhum evento administrativo registrado.</p></div>
       </section>
     </div>
@@ -169,6 +175,18 @@
       <label>Válida até<input id="license-expiration" type="date" required></label>
       <p id="license-error" class="form-error" role="alert"></p>
       <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit" formnovalidate>Cancelar</button><button id="issue-license" class="primary-button" value="default" type="submit">Emitir licença</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="institution-dialog">
+    <form id="institution-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">NOVO ESCOPO COLETIVO</p><h2>Acrescentar instituição</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit" formnovalidate>×</button></div>
+      <label>Nome da instituição<input id="institution-name" required minlength="3" maxlength="180" placeholder="Nome completo"></label>
+      <label>Identificador curto<input id="institution-slug" maxlength="80" placeholder="Gerado automaticamente se ficar vazio"></label>
+      <label>Primeiro câmpus ou unidade (opcional)<input id="institution-campus" maxlength="180" placeholder="Ex.: Câmpus Florianópolis"></label>
+      <p class="privacy-note">O cadastro não libera ferramentas automaticamente. Depois, convide pessoas ou emita uma licença institucional.</p>
+      <p id="institution-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit" formnovalidate>Cancelar</button><button class="primary-button" value="default" type="submit">Cadastrar instituição</button></div>
     </form>
   </dialog>
 
@@ -229,7 +247,7 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <footer class="site-footer" aria-label="Créditos de desenvolvimento e identificação institucional"><div class="studio-footer-inner"><div class="studio-footer-line"><div class="studio-footer-institution"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/ifsc-institutional-mark.png" alt="Logotipo do IFSC" width="22" height="26"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis–Continente</span></div><span class="studio-footer-sep studio-footer-s1" aria-hidden="true"></span><div class="studio-footer-credit"><span class="studio-footer-kicker">Desenvolvido pelo</span> <strong>Prof. Rogério Bittencourt</strong></div><div class="studio-footer-signature"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/inovalab-signature.png" alt="Logotipo do INOVALAB" width="66" height="26"></div><span class="studio-footer-sep studio-footer-s2" aria-hidden="true"></span><p class="studio-footer-meta"><span class="studio-footer-ecosystem-copy">O <span class="studio-footer-wordmark">Class<em class="studio-footer-app">Clavis</em></span> integra o Ecossistema Digital de Aprendizagem <em class="studio-footer-ecosystem-name">Class</em> · </span><em class="semver" title="Versionamento Semântico: MAIOR.MENOR.CORREÇÃO">v0.15.0</em> <a href="https://github.com/rgbittencourt/classclavis" target="_blank" rel="noopener noreferrer" title="github.com/rgbittencourt/classclavis">GitHub ↗</a></p></div></div></footer>
+  <footer class="site-footer" aria-label="Créditos de desenvolvimento e identificação institucional"><div class="studio-footer-inner"><div class="studio-footer-line"><div class="studio-footer-institution"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/ifsc-institutional-mark.png" alt="Logotipo do IFSC" width="22" height="26"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis–Continente</span></div><span class="studio-footer-sep studio-footer-s1" aria-hidden="true"></span><div class="studio-footer-credit"><span class="studio-footer-kicker">Desenvolvido pelo</span> <strong>Prof. Rogério Bittencourt</strong></div><div class="studio-footer-signature"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/inovalab-signature.png" alt="Logotipo do INOVALAB" width="66" height="26"></div><span class="studio-footer-sep studio-footer-s2" aria-hidden="true"></span><p class="studio-footer-meta"><span class="studio-footer-ecosystem-copy">O <span class="studio-footer-wordmark">Class<em class="studio-footer-app">Clavis</em></span> integra o Ecossistema Digital de Aprendizagem <em class="studio-footer-ecosystem-name">Class</em> · </span><em class="semver" title="Versionamento Semântico: MAIOR.MENOR.CORREÇÃO">v0.16.0</em> <a href="https://github.com/rgbittencourt/classclavis" target="_blank" rel="noopener noreferrer" title="github.com/rgbittencourt/classclavis">GitHub ↗</a></p></div></div></footer>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

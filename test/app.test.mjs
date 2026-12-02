@@ -89,12 +89,14 @@ test("convite expirado é recusado e marcado como expirado", () => {
 test("licença individual fica vinculada apenas ao usuário ativo", () => {
   const db = openDatabase(":memory:");
   const repo = createRepository(db);
+  const invitation = repo.createInvitation({ email: "individual@ifsc.edu.br", institutionId: "inst_ifsc", role: "teacher", expiresAt: new Date(Date.now() + 7 * 86400000).toISOString() });
+  const person = repo.acceptInvitation({ code: invitation.inviteCode, displayName: "Pessoa Individual" });
   const expiresAt = new Date(Date.now() + 365 * 86400000).toISOString();
-  const license = repo.issueUserLicense({ userId: "user_owner_rogerio", appSlugs: ["classatrium"], expiresAt });
+  const license = repo.issueUserLicense({ userId: person.userId, appSlugs: ["classatrium"], expiresAt });
   assert.equal(license.subjectType, "user");
-  assert.equal(license.subjectId, "user_owner_rogerio");
-  assert.equal(repo.licenses()[0].subjectName, "Prof. Rogério Bittencourt");
-  assert.deepEqual(repo.portalForUser("user_owner_rogerio").applications.map((app) => app.slug), ["classatrium"]);
+  assert.equal(license.subjectId, person.userId);
+  assert.equal(repo.licenses()[0].subjectName, "Pessoa Individual");
+  assert.deepEqual(repo.portalForUser(person.userId).applications.map((app) => app.slug), ["classatrium"]);
   db.close();
 });
 
@@ -113,7 +115,7 @@ test("licença institucional projeta ferramentas somente para membro ativo", () 
   const portal = repo.portalForUser(member.userId);
   assert.deepEqual(portal.applications.map((app) => app.slug), ["classacervo", "classatelier"]);
   assert.equal(portal.user.institutionName, "Instituto Federal de Santa Catarina");
-  assert.equal(repo.portalForUser("user_owner_rogerio").applications.length, 0);
+  assert.equal(repo.portalForUser("user_owner_rogerio").applications.length, 10);
   db.close();
 });
 
@@ -155,7 +157,7 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     });
     assert.equal(deniedPreflight.status, 403);
     const health = await (await fetch(`${base}/api/v1/health`)).json();
-    assert.equal(health.version, "0.15.0");
+    assert.equal(health.version, "0.16.0");
     assert.equal(health.signingKeyMode, "ephemeral");
     const jwks = await (await fetch(`${base}/api/v1/jwks`)).json();
     assert.equal(jwks.keys.length, 1);
@@ -184,7 +186,8 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     assert.equal((await fetch(`${base}/api/v1/me/apps`, { headers })).status, 401);
     const portalHeaders = { Authorization: `Bearer ${portalSession.accessToken}` };
     const portal = await (await fetch(`${base}/api/v1/me/apps`, { headers: portalHeaders })).json();
-    assert.deepEqual(portal.applications.map((app) => app.slug), ["classnotlibro"]);
+    assert.equal(portal.applications.length, 10);
+    assert.equal(portal.applications.some((app) => app.slug === "classnotlibro"), true);
     const events = await (await fetch(`${base}/api/v1/audit-events`, { headers })).json();
     assert.equal(events[0].eventType, "portal_session_issued");
     assert.equal(events.some((event) => event.eventType === "license_issued"), true);
@@ -212,6 +215,21 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     const identities = await (await fetch(`${base}/api/v1/external-identities`, { headers })).json();
     assert.equal(identities.length, 1);
     assert.equal(Object.hasOwn(identities[0], "subjectHash"), false);
+    const institution = await fetch(`${base}/api/v1/institutions`, {
+      method: "POST", headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Instituto Piloto", campusName: "Unidade Centro" })
+    });
+    assert.equal(institution.status, 201);
+    const access = await fetch(`${base}/api/v1/access-authorizations`, {
+      method: "POST", headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ displayName: "Pessoa Piloto", email: "piloto@example.edu.br", appSlugs: ["classatelier"], expiresAt: expires })
+    });
+    assert.equal(access.status, 201);
+    const accessData = await access.json();
+    const userSession = await fetch(`${base}/api/v1/sessions/user`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accessCode: accessData.accessCode }) });
+    assert.equal(userSession.status, 201);
+    const accessList = await (await fetch(`${base}/api/v1/access-authorizations`, { headers })).json();
+    assert.equal(accessList[0].applications, "ClassAtelier");
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
