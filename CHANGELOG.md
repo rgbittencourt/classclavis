@@ -2,6 +2,19 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.21.0] - 2026-12-02
+
+### Adicionado
+
+- entrega transacional de códigos pessoais por e-mail, com endereço de identidade separado do endereço de entrega para testes;
+- registro do estado da entrega e do identificador do provedor;
+- base remota reiniciada para testes reais, preservando somente proprietário, licença global e catálogo.
+
+### Alterado
+
+- pessoas com o mesmo e-mail podem ser distinguidas pelo nome durante a homologação;
+- códigos deixam de ser devolvidos pela API quando a entrega real por e-mail está configurada.
+
 ## [0.20.0] - 2026-12-02
 
 ### Alterado

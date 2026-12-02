@@ -1,3 +1,7 @@
 CLASSCLAVIS_OWNER_TOKEN=gere-um-token-local-exclusivo
 CLASSCLAVIS_SIGNING_KEY_B64=gere-com-npm-run-key-generate
 CLASSCLAVIS_PUBLIC_URL=http://127.0.0.1:8787
+RESEND_API_KEY=re_xxxxxxxxxxxxxxxxx
+EMAIL_FROM=ClassClavis <acessos@seu-dominio-verificado.br>
+EMAIL_REPLY_TO=rogerio.bittencourt@ifsc.edu.br
+EMAIL_DELIVERY_REQUIRED=false

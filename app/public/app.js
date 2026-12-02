@@ -249,14 +249,15 @@ async function createAccessAuthorization(event) {
   try {
     const created = await api("/access-authorizations", { method: "POST", body: JSON.stringify({
       displayName: $("#access-display-name").value,
-      email: $("#access-email").value || null,
+      email: $("#access-email").value,
+      deliveryEmail: $("#access-delivery-email").value,
       appSlugs,
       expiresAt: new Date(`${$("#access-expiration").value}T23:59:59`).toISOString()
     }) });
     state.accessAuthorizations = await api("/access-authorizations");
     $("#access-dialog").close();
     $("#access-form").reset();
-    $("#access-code").textContent = created.accessCode;
+    $("#access-code").textContent = created.accessCode || `Código enviado para ${created.deliveryEmail}.`;
     renderAll(); selectView("accesses");
     $("#access-code-dialog").showModal();
   } catch (error) { $("#access-error").textContent = `Não foi possível liberar o acesso: ${error.message}.`; }
