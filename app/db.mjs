@@ -82,7 +82,7 @@ export function createRepository(db) {
         campuses: count(db, "campuses", "status = 'active'"),
         users: count(db, "users", "status = 'active'"),
         applications: count(db, "applications", "status IN ('active','pilot')"),
-        activeLicenses: count(db, "licenses", "status = 'active'"),
+        activeLicenses: count(db, "licenses", "status = 'active' AND id <> 'lic_owner_homologation'"),
         activeAccesses: count(db, "access_authorizations", "status = 'active' AND expires_at > datetime('now')"),
         pendingInvitations: count(db, "invitations", "status = 'pending'"),
         recentEvents: db.prepare(`SELECT event_type AS eventType, decision, reason, occurred_at AS occurredAt
@@ -259,6 +259,7 @@ export function createRepository(db) {
         LEFT JOIN institutions i ON l.subject_type = 'institution' AND i.id = l.subject_id
         LEFT JOIN campuses c ON l.subject_type = 'campus' AND c.id = l.subject_id
         LEFT JOIN users u ON l.subject_type = 'user' AND u.id = l.subject_id
+        WHERE l.id <> 'lic_owner_homologation'
         GROUP BY l.id ORDER BY l.created_at DESC`).all();
     },
     accessAuthorizations() {

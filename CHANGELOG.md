@@ -2,6 +2,15 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.17.1] - 2026-12-02
+
+### Corrigido
+
+- emissão por câmpus agora mostra primeiro a instituição e filtra apenas seus câmpus;
+- instituições exibem os nomes dos câmpus cadastrados, além da contagem;
+- a licença técnica legada do proprietário deixou de aparecer como concessão com vencimento;
+- recursos estáticos receberam versionamento de URL para evitar interface antiga em cache.
+
 ## [0.17.0] - 2026-12-02
 
 ### Adicionado

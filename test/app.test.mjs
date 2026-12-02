@@ -16,7 +16,9 @@ test("seed administrativo cria IFSC, campus, proprietário e catálogo", () => {
   assert.equal(dashboard.campuses, 1);
   assert.equal(dashboard.users, 1);
   assert.equal(dashboard.applications, 10);
+  assert.equal(dashboard.activeLicenses, 0);
   assert.equal(repo.applications().some((app) => app.slug === "classatrium"), true);
+  assert.equal(repo.licenses().some((license) => license.id === "lic_owner_homologation"), false);
   db.close();
 });
 
@@ -183,7 +185,7 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     });
     assert.equal(deniedPreflight.status, 403);
     const health = await (await fetch(`${base}/api/v1/health`)).json();
-    assert.equal(health.version, "0.17.0");
+    assert.equal(health.version, "0.17.1");
     assert.equal(health.signingKeyMode, "ephemeral");
     const jwks = await (await fetch(`${base}/api/v1/jwks`)).json();
     assert.equal(jwks.keys.length, 1);

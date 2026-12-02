@@ -95,7 +95,8 @@ function renderAll() {
   const recent = state.dashboard.recentEvents || [];
   $("#event-summary").classList.toggle("empty-state", !recent.length);
   $("#event-summary").innerHTML = recent.length ? recent.map((event) => `<div class="mini-row"><strong>${eventLabel(event.eventType)}</strong><span>${formatDate(event.occurredAt)}</span></div>`).join("") : "Nenhuma ação administrativa registrada.";
-  $("#institutions-body").innerHTML = state.institutions.map((item) => `<tr><td><strong>${item.name}</strong><br><span>${item.slug}</span></td><td>${item.domains || "Nenhum domínio"}</td><td>${item.campuses}</td><td>${item.members}</td><td><span class="status">${statusLabel(item.status)}</span></td></tr>`).join("");
+  $("#institutions-body").innerHTML = state.institutions.map((item) => { const campuses = state.campuses.filter((campus) => campus.institutionId === item.id); return `<tr><td><strong>${item.name}</strong><br><span>${item.slug}</span></td><td>${item.domains || "Nenhum domínio"}</td><td>${campuses.length ? campuses.map((campus) => `<button class="text-button show-campus" data-campus="${campus.id}" type="button">${campus.name}</button>`).join("<br>") : "Nenhum câmpus"}</td><td>${item.members}</td><td><span class="status">${statusLabel(item.status)}</span></td></tr>`; }).join("");
+  $$(".show-campus").forEach((button) => button.addEventListener("click", () => selectView("campuses")));
   $("#campuses-body").innerHTML = state.campuses.map((item) => `<tr><td><strong>${item.name}</strong><br><span>${item.slug}</span></td><td>${item.institutionName}</td><td>${item.members}</td><td><span class="status">${statusLabel(item.status)}</span></td><td><button class="text-button import-campus-members" data-id="${item.id}" type="button">Importar CSV</button></td></tr>`).join("");
   $$(".import-campus-members").forEach((button)=>button.addEventListener("click",()=>openMemberImport(button.dataset.id)));
   $("#applications-grid").innerHTML = state.applications.map((app) => `<article class="app-card" data-app="${app.slug}" tabindex="0" role="button" aria-label="Conhecer ${app.name}"><div><div class="app-card__brand"><img src="${app.iconUrl || `https://rgbittencourt.github.io/classatrium/assets/apps/${app.slug}-icone.svg`}" alt="Ícone do ${app.name}"><div><h3>${applicationWordmark(app.name)}</h3><span class="app-card__version">v${app.version || "em desenvolvimento"}</span></div></div><p>${app.description || "Ferramenta do Ecossistema Class disponível para autorização."}</p></div><div class="app-card__meta"><span class="status ${app.status}">${statusLabel(app.status)}</span><button class="text-button" type="button" aria-label="Conhecer detalhes do ${app.name}">Conhecer →</button></div></article>`).join("");
@@ -107,7 +108,7 @@ function renderAll() {
   renderLicenses();
   renderAudit();
   $("#license-institution").innerHTML = state.institutions.map((item) => `<option value="${item.id}">${item.name}</option>`).join("");
-  $("#license-campus").innerHTML = state.campuses.map((item) => `<option value="${item.id}">${item.institutionName} · ${item.name}</option>`).join("");
+  refreshLicenseCampuses();
   $("#campus-institution").innerHTML = state.institutions.map((item) => `<option value="${item.id}">${item.name}</option>`).join("");
   $("#license-user").innerHTML = state.users.filter((item) => item.status === "active").map((item) => `<option value="${item.id}">${item.displayName || item.email}</option>`).join("");
   $("#identity-user").innerHTML = state.users.filter((item) => item.status === "active").map((item) => `<option value="${item.id}">${item.displayName || item.email}</option>`).join("");
@@ -144,7 +145,7 @@ function renderIdentities() {
 
 function renderLicenses() {
   $("#licenses-empty").classList.toggle("hidden", state.licenses.length > 0);
-  $("#licenses-body").innerHTML = state.licenses.map((item) => `<tr><td><strong>${item.publicLicenseId}</strong></td><td>${item.subjectType === "user" ? "Pessoa" : item.subjectType === "campus" ? "Câmpus" : "Instituição"}: ${item.subjectName || item.subjectId}</td><td>${item.entitlements}</td><td>${formatDate(item.expiresAt, false)}</td><td><span class="status ${item.status}">${statusLabel(item.status)}</span>${item.status === "active" && item.id !== "lic_owner_homologation" ? `<br><button class="text-button revoke-license" data-id="${item.id}" type="button">Revogar</button>` : ""}</td></tr>`).join("");
+  $("#licenses-body").innerHTML = state.licenses.map((item) => `<tr><td><strong>${item.publicLicenseId}</strong></td><td>${item.subjectType === "user" ? "Pessoa" : item.subjectType === "campus" ? "Câmpus" : "Instituição"}: ${item.subjectName || item.subjectId}</td><td>${item.entitlements}</td><td>${formatDate(item.expiresAt, false)}</td><td><span class="status ${item.status}">${statusLabel(item.status)}</span>${item.status === "active" ? `<br><button class="text-button revoke-license" data-id="${item.id}" type="button">Revogar</button>` : ""}</td></tr>`).join("");
   $$(".revoke-license").forEach((button) => button.addEventListener("click", () => revokeLicense(button.dataset.id)));
 }
 
@@ -168,6 +169,8 @@ function parseCsv(text){const lines=String(text||"").replace(/^\uFEFF/,"").split
 async function importCampusMembers(event){event.preventDefault();if(event.submitter?.value==="cancel")return $("#import-members-dialog").close();$("#import-members-error").textContent="";try{let text=$("#members-csv-text").value;const file=$("#members-csv").files[0];if(file)text=await file.text();const members=parseCsv(text);if(!members.length)throw new Error("lista_vazia");const result=await api(`/campuses/${encodeURIComponent(event.currentTarget.dataset.campusId)}/members/import`,{method:"POST",body:JSON.stringify({members})});[state.dashboard,state.institutions,state.campuses,state.users,state.audit]=await Promise.all([api("/dashboard"),api("/institutions"),api("/campuses"),api("/users"),api("/audit-events?limit=100")]);$("#import-members-dialog").close();$("#import-members-form").reset();renderAll();selectView("campuses");toast(`${result.created} pessoa(s) criada(s), ${result.updated} atualizada(s), ${result.rejected} rejeitada(s).`);}catch(error){$("#import-members-error").textContent=`Não foi possível importar: ${error.message}.`;}}
 
 function refreshInvitationCampuses(){const institutionId=$("#invitation-institution").value;$("#invitation-campus").innerHTML='<option value="">Sem câmpus específico</option>'+state.campuses.filter((item)=>item.institutionId===institutionId).map((item)=>`<option value="${item.id}">${item.name}</option>`).join("");}
+
+function refreshLicenseCampuses(){const institutionId=$("#license-institution").value;const campuses=state.campuses.filter((item)=>item.institutionId===institutionId);$("#license-campus").innerHTML=campuses.length?campuses.map((item)=>`<option value="${item.id}">${item.name}</option>`).join(""):'<option value="">Nenhum câmpus cadastrado nesta instituição</option>';$("#issue-license").disabled=$("#license-subject-type").value==="campus"&&!campuses.length;}
 
 async function revokeInvitation(id) {
   if (!confirm("Revogar este convite pendente?")) return;
@@ -327,8 +330,10 @@ async function openClassAtrium() {
 function toggleLicenseSubject() {
   const type = $("#license-subject-type").value;
   $("#license-user-label").classList.toggle("hidden", type !== "user");
-  $("#license-institution-label").classList.toggle("hidden", type !== "institution");
+  $("#license-institution-label").classList.toggle("hidden", type === "user");
   $("#license-campus-label").classList.toggle("hidden", type !== "campus");
+  $("#license-scope-help").textContent = type === "institution" ? "Libera as ferramentas para todos os membros ativos da instituição." : type === "campus" ? "Libera somente para os membros vinculados ao câmpus escolhido." : "Libera somente para a pessoa escolhida.";
+  refreshLicenseCampuses();
 }
 
 function statusLabel(value) { return ({ active: "Ativo", pilot: "Piloto", pending: "Pendente", allowed: "Permitido", revoked: "Revogado" })[value] || value || "—"; }
@@ -354,6 +359,7 @@ $("#access-form").addEventListener("submit", createAccessAuthorization);
 $("#copy-access-code").addEventListener("click", async () => { await navigator.clipboard.writeText($("#access-code").textContent); toast("Código copiado."); });
 $("#invitation-form").addEventListener("submit", createInvitation);
 $("#license-subject-type").addEventListener("change", toggleLicenseSubject);
+$("#license-institution").addEventListener("change", refreshLicenseCampuses);
 $("#invitation-institution").addEventListener("change", refreshInvitationCampuses);
 $("#accept-invitation-form").addEventListener("submit", acceptInvitation);
 $("#identity-form").addEventListener("submit", linkIdentity);
