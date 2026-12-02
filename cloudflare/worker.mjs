@@ -17,7 +17,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.19.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId }, 200, cors);
+    return json({ status: "ok", version: "0.20.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -63,7 +63,7 @@ export async function route(request, env) {
     if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
     if (url.pathname === "/api/v1/me") return json({ id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt", email: "rogerio.bittencourt@ifsc.edu.br", role: "owner", globalAccess: true }, 200, cors);
     if (url.pathname === "/api/v1/dashboard") return json(await ownerDashboard(env.DB), 200, cors);
-    if (url.pathname === "/api/v1/institutions") return json((await env.DB.prepare(`SELECT i.id,i.name,i.slug,i.status,(SELECT COUNT(*) FROM campuses c WHERE c.institution_id=i.id AND c.status<>'archived') campuses,(SELECT COUNT(*) FROM memberships m WHERE m.institution_id=i.id AND m.status='active') members,(SELECT GROUP_CONCAT(domain,', ') FROM institution_domains d WHERE d.institution_id=i.id AND d.status='active') domains FROM institutions i WHERE i.status<>'archived' ORDER BY i.name`).all()).results || [], 200, cors);
+    if (url.pathname === "/api/v1/institutions") return json((await env.DB.prepare(`SELECT i.id,i.name,i.slug,i.status,(SELECT COUNT(*) FROM campuses c WHERE c.institution_id=i.id AND c.status<>'archived') campuses,(SELECT COUNT(DISTINCT u.id) FROM users u JOIN institution_domains dx ON dx.institution_id=i.id AND dx.status='active' WHERE u.status='active' AND u.is_owner=0 AND lower(u.primary_email_normalized) LIKE '%@' || lower(dx.domain)) members,(SELECT GROUP_CONCAT(domain,', ') FROM institution_domains d WHERE d.institution_id=i.id AND d.status='active') domains FROM institutions i WHERE i.status<>'archived' ORDER BY i.name`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/campuses") return json((await env.DB.prepare(`SELECT c.id,c.institution_id institutionId,c.slug,c.name,c.status,i.name institutionName,(SELECT COUNT(*) FROM memberships m WHERE m.campus_id=c.id AND m.status='active') members FROM campuses c JOIN institutions i ON i.id=c.institution_id WHERE c.status<>'archived' AND i.status<>'archived' ORDER BY i.name,c.name`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/applications") return json((await env.DB.prepare(`SELECT a.id,a.slug,a.name,a.version,a.description,a.capabilities_json capabilitiesJson,a.icon_url iconUrl,a.manual_url manualUrl,a.status,a.launch_url launchUrl,(SELECT COUNT(*) FROM entitlements e WHERE e.application_id=a.id AND e.status='active') grants FROM applications a ORDER BY a.name`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/users") return json((await env.DB.prepare(`SELECT u.id,u.display_name displayName,u.primary_email_normalized email,u.status,u.is_owner isOwner,m.role,m.institution_id institutionId,i.name institutionName,c.name campusName FROM users u LEFT JOIN memberships m ON m.user_id=u.id AND m.status='active' LEFT JOIN institutions i ON i.id=m.institution_id LEFT JOIN campuses c ON c.id=m.campus_id WHERE u.status<>'revoked' ORDER BY u.is_owner DESC,u.display_name`).all()).results || [], 200, cors);
@@ -88,12 +88,6 @@ export async function route(request, env) {
   if (importCampusMembers) {
     if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
     try { return json(await importMembers(env, decodeURIComponent(importCampusMembers[1]), await request.json().catch(() => ({}))), 200, cors); }
-    catch (error) { return json({ error: error.message }, 400, cors); }
-  }
-  const importInstitutionMembers = request.method === "POST" && url.pathname.match(/^\/api\/v1\/institutions\/([^/]+)\/members\/import$/);
-  if (importInstitutionMembers) {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
-    try { return json(await importMembers(env, null, await request.json().catch(() => ({})), decodeURIComponent(importInstitutionMembers[1])), 200, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
   const managedUpdate = request.method === "POST" && url.pathname.match(/^\/api\/v1\/(institutions|campuses|users|access-authorizations|licenses)\/([^/]+)\/update$/);
@@ -183,21 +177,16 @@ export async function route(request, env) {
 async function createInstitution(env, body) {
   const name = String(body.name || "").trim();
   const slug = slugify(body.slug || name);
-  const campusName = String(body.campusName || "").trim();
   const domains = [...new Set(String(body.domains || "").split(/[,;\s]+/).map((item) => normalizeDomain(item)).filter(Boolean))];
   if (name.length < 3 || !slug) throw new Error("invalid_institution");
+  if (!domains.length) throw new Error("institution_domain_required");
   if (await env.DB.prepare("SELECT id FROM institutions WHERE slug=?").bind(slug).first()) throw new Error("institution_already_exists");
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   await env.DB.prepare("INSERT INTO institutions (id,slug,name,status,created_at,updated_at) VALUES (?,?,?,'active',?,?)").bind(id, slug, name, now, now).run();
-  let campus = null;
-  if (campusName) {
-    campus = { id: crypto.randomUUID(), name: campusName, slug: slugify(campusName) };
-    await env.DB.prepare("INSERT INTO campuses (id,institution_id,slug,name,status,created_at,updated_at) VALUES (?,?,?,?,'active',?,?)").bind(campus.id, id, campus.slug, campus.name, now, now).run();
-  }
   for (const domain of domains) await env.DB.prepare("INSERT INTO institution_domains (id,institution_id,domain,status,created_at) VALUES (?,?,?,'active',?)").bind(crypto.randomUUID(),id,domain,now).run();
   await audit(env.DB, { actorUserId: "user_owner_rogerio", eventType: "institution_created", decision: "allowed", reason: "owner_action", resourceType: "institution", resourceId: id });
-  return { id, slug, name, status: "active", campus, domains };
+  return { id, slug, name, status: "active", domains };
 }
 
 async function createCampus(env, body) {
@@ -266,11 +255,11 @@ async function updateManagedResource(env,type,id,body){
   const now=new Date().toISOString();
   if(type==="institutions"){
     if(!(await env.DB.prepare("SELECT id FROM institutions WHERE id=?").bind(id).first()))throw new Error("institution_not_found");
-    const name=String(body.name||"").trim(),status=normalizeStatus(body.status);if(name.length<3)throw new Error("invalid_institution");
+    const name=String(body.name||"").trim(),status=normalizeStatus(body.status),domains=[...new Set(String(body.domains||"").split(/[,;\s]+/).map(normalizeDomain).filter(Boolean))];if(name.length<3)throw new Error("invalid_institution");if(!domains.length)throw new Error("institution_domain_required");
     await env.DB.prepare("UPDATE institutions SET name=?,status=?,updated_at=? WHERE id=?").bind(name,status,now,id).run();
     await env.DB.prepare("DELETE FROM institution_domains WHERE institution_id=?").bind(id).run();
-    for(const domain of [...new Set(String(body.domains||"").split(/[,;\s]+/).map(normalizeDomain).filter(Boolean))])await env.DB.prepare("INSERT INTO institution_domains (id,institution_id,domain,status,created_at) VALUES (?,?,?,'active',?)").bind(crypto.randomUUID(),id,domain,now).run();
-    await audit(env.DB,{actorUserId:"user_owner_rogerio",eventType:"institution_updated",decision:"allowed",reason:"owner_action",resourceType:"institution",resourceId:id});return{id,name,status};
+    for(const domain of domains)await env.DB.prepare("INSERT INTO institution_domains (id,institution_id,domain,status,created_at) VALUES (?,?,?,'active',?)").bind(crypto.randomUUID(),id,domain,now).run();
+    await audit(env.DB,{actorUserId:"user_owner_rogerio",eventType:"institution_updated",decision:"allowed",reason:"owner_action",resourceType:"institution",resourceId:id});return{id,name,status,domains};
   }
   if(type==="campuses"){
     if(!(await env.DB.prepare("SELECT id FROM campuses WHERE id=?").bind(id).first()))throw new Error("campus_not_found");
@@ -453,13 +442,17 @@ async function ownerDashboard(db) {
 }
 
 async function portalForUser(db, userId) {
-  const user = await db.prepare(`SELECT id, display_name AS displayName, status, is_owner AS isOwner
+  const user = await db.prepare(`SELECT id, display_name AS displayName, primary_email_normalized AS email, status, is_owner AS isOwner
     FROM users WHERE id = ?`).bind(userId).first();
   if (!user || user.status !== "active") throw new Error("user_not_found_or_inactive");
   const roles = await db.prepare(`SELECT m.role, m.institution_id AS institutionId,
     i.name AS institutionName, c.name AS campusName FROM memberships m
     JOIN institutions i ON i.id = m.institution_id LEFT JOIN campuses c ON c.id = m.campus_id
     WHERE m.user_id = ? AND m.status = 'active' AND i.status='active' AND (m.campus_id IS NULL OR c.status='active') ORDER BY m.created_at`).bind(userId).all();
+  const domainInstitution = user.email ? await db.prepare(`SELECT i.id institutionId,i.name institutionName
+    FROM institution_domains d JOIN institutions i ON i.id=d.institution_id
+    WHERE d.status='active' AND i.status='active' AND lower(?) LIKE '%@' || lower(d.domain)
+    ORDER BY length(d.domain) DESC LIMIT 1`).bind(user.email).first() : null;
   const now = new Date().toISOString();
   const applications = user.isOwner ? await db.prepare(`SELECT slug,name,status,launch_url launchUrl FROM applications WHERE status IN ('active','pilot') ORDER BY name`).all() : await db.prepare(`SELECT DISTINCT a.slug, a.name, a.status, a.launch_url AS launchUrl
     FROM applications a JOIN entitlements e ON e.application_id = a.id AND e.status = 'active'
@@ -467,17 +460,18 @@ async function portalForUser(db, userId) {
     WHERE a.status IN ('active','pilot') AND l.not_before <= ? AND l.expires_at > ?
       AND ((l.subject_type = 'user' AND l.subject_id = ?)
       OR (l.subject_type = 'institution' AND l.subject_id IN
-        (SELECT m.institution_id FROM memberships m JOIN institutions i ON i.id=m.institution_id WHERE m.user_id = ? AND m.status = 'active' AND i.status='active'))
+        (SELECT m.institution_id FROM memberships m JOIN institutions i ON i.id=m.institution_id WHERE m.user_id = ? AND m.status = 'active' AND i.status='active'
+         UNION SELECT d.institution_id FROM institution_domains d JOIN institutions i ON i.id=d.institution_id WHERE d.status='active' AND i.status='active' AND lower(?) LIKE '%@' || lower(d.domain)))
       OR (l.subject_type = 'campus' AND l.subject_id IN
         (SELECT m.campus_id FROM memberships m JOIN campuses c ON c.id=m.campus_id JOIN institutions i ON i.id=m.institution_id WHERE m.user_id = ? AND m.status = 'active' AND m.campus_id IS NOT NULL AND c.status='active' AND i.status='active')))
-    ORDER BY a.name`).bind(now, now, userId, userId, userId).all();
+    ORDER BY a.name`).bind(now, now, userId, userId, user.email || "", userId).all();
   const membership = roles.results?.[0];
   return {
     mode: "licensed-homologation",
     user: {
       id: user.id, displayName: user.displayName,
-      role: user.isOwner ? "Proprietário" : (membership?.role || "Usuário"),
-      institutionName: membership?.institutionName || null,
+      role: user.isOwner ? "Proprietário" : (membership?.role || (domainInstitution ? "Membro por domínio" : "Usuário")),
+      institutionName: membership?.institutionName || domainInstitution?.institutionName || null,
       campusName: membership?.campusName || null
     },
     applications: applications.results || []

@@ -2,6 +2,20 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.20.0] - 2026-12-02
+
+### Alterado
+
+- instituições reconhecem pessoas exclusivamente pelos domínios de e-mail cadastrados;
+- múltiplos domínios são obrigatórios e aceitos no cadastro e na edição;
+- importação CSV foi removida do escopo institucional e mantida apenas para câmpus;
+- ações de exclusão passaram a aparecer diretamente nas tabelas administrativas.
+
+### Corrigido
+
+- identidade do proprietário global restaurada para Prof. Rogério Bittencourt;
+- herança de licença institucional passa a funcionar por domínio, sem exigir vínculo de câmpus.
+
 ## [0.19.0] - 2026-12-02
 
 ### Adicionado

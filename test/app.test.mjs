@@ -147,23 +147,29 @@ test("licença de câmpus alcança apenas membros importados naquela unidade", (
   db.close();
 });
 
-test("importação institucional aceita papéis em português sem exigir câmpus", () => {
-  const db=openDatabase(":memory:");const repo=createRepository(db);
-  const result=repo.importInstitutionMembers("inst_ifsc",{members:[{name:"Professora Institucional",email:"prof.institucional@ifsc.edu.br",role:"professor"},{name:"Gestora",email:"gestora@ifsc.edu.br",role:"gestor_instituicao"}]});
-  assert.equal(result.created,2);assert.equal(result.campusId,null);
-  const roles=repo.users().filter((item)=>item.email?.endsWith("@ifsc.edu.br")&&!item.isOwner).map((item)=>item.role).sort();
-  assert.deepEqual(roles,["institution_admin","teacher"]);
+test("licença institucional reconhece pessoas pelo domínio sem importar lista", () => {
+  const db=openDatabase(":memory:");const repo=createRepository(db);const now=new Date().toISOString();
+  db.prepare("INSERT INTO users (id,display_name,primary_email_normalized,status,is_owner,created_at,updated_at) VALUES (?,?,?,'active',0,?,?)").run("user_dominio","Pessoa pelo domínio","pessoa@ifsc.edu.br",now,now);
+  db.prepare("INSERT INTO users (id,display_name,primary_email_normalized,status,is_owner,created_at,updated_at) VALUES (?,?,?,'active',0,?,?)").run("user_segundo_dominio","Pessoa pelo segundo domínio","aluno@aluno.ifsc.edu.br",now,now);
+  repo.updateInstitution("inst_ifsc",{name:"Instituto Federal de Santa Catarina",domains:"ifsc.edu.br, aluno.ifsc.edu.br",status:"active"});
+  repo.issueInstitutionLicense({institutionId:"inst_ifsc",appSlugs:["classatrium"],expiresAt:new Date(Date.now()+86400000).toISOString()});
+  const portal=repo.portalForUser("user_dominio");
+  assert.deepEqual(portal.applications.map((app)=>app.slug),["classatrium"]);
+  assert.deepEqual(repo.portalForUser("user_segundo_dominio").applications.map((app)=>app.slug),["classatrium"]);
+  assert.equal(portal.user.institutionName,"Instituto Federal de Santa Catarina");
+  assert.equal(portal.user.role,"Membro por domínio");
+  assert.match(repo.institutions()[0].domains,/aluno\.ifsc\.edu\.br/);
+  assert.throws(()=>repo.createInstitution({name:"Sem domínio"}),/institution_domain_required/);
   db.close();
 });
 
 test("suspensão administrativa corta herança sem apagar histórico", () => {
-  const db=openDatabase(":memory:");const repo=createRepository(db);
-  repo.importInstitutionMembers("inst_ifsc",{members:[{name:"Pessoa Suspensa",email:"suspensa@ifsc.edu.br",role:"professor"}]});
-  const person=repo.users().find((item)=>item.email==="suspensa@ifsc.edu.br");
+  const db=openDatabase(":memory:");const repo=createRepository(db);const now=new Date().toISOString();
+  db.prepare("INSERT INTO users (id,display_name,primary_email_normalized,status,is_owner,created_at,updated_at) VALUES (?,?,?,'active',0,?,?)").run("user_suspensa","Pessoa Suspensa","suspensa@ifsc.edu.br",now,now);
   repo.issueInstitutionLicense({institutionId:"inst_ifsc",appSlugs:["classatrium"],expiresAt:new Date(Date.now()+86400000).toISOString()});
-  assert.equal(repo.portalForUser(person.id).applications.length,1);
+  assert.equal(repo.portalForUser("user_suspensa").applications.length,1);
   repo.updateInstitution("inst_ifsc",{name:"Instituto Federal de Santa Catarina",domains:"ifsc.edu.br",status:"suspended"});
-  assert.equal(repo.portalForUser(person.id).applications.length,0);
+  assert.equal(repo.portalForUser("user_suspensa").applications.length,0);
   assert.throws(()=>repo.updateUser("user_owner_rogerio",{displayName:"Outro",email:"outro@ifsc.edu.br",status:"suspended",role:"professor",institutionId:"inst_ifsc"}),/owner_is_protected/);
   db.close();
 });
@@ -200,15 +206,15 @@ test("identidade Moodle guarda somente hash e resolve a pessoa ativa", () => {
 test("exclusão administrativa revoga acessos, oculta registros e protege o proprietário", () => {
   const db = openDatabase(":memory:");
   const repo = createRepository(db);
-  const institution = repo.createInstitution({ name: "Instituição Temporária", campusName: "Unidade Temporária", domains: "temporaria.edu.br" });
-  repo.importInstitutionMembers(institution.id, { members: [{ name: "Pessoa Temporária", email: "pessoa@temporaria.edu.br", role: "professor" }] });
+  const institution = repo.createInstitution({ name: "Instituição Temporária", domains: "temporaria.edu.br" });
+  const access=repo.createAccessAuthorization({displayName:"Pessoa Temporária",email:"pessoa@temporaria.edu.br",appSlugs:["classatrium"],expiresAt:new Date(Date.now()+86400000).toISOString()});
   const person = repo.users().find((item) => item.email === "pessoa@temporaria.edu.br");
   assert.throws(() => repo.deleteManagedResource("user", "user_owner_rogerio"), /owner_is_protected/);
   assert.equal(repo.deleteManagedResource("user", person.id).status, "deleted");
   assert.equal(repo.users().some((item) => item.id === person.id), false);
   assert.equal(repo.deleteManagedResource("institution", institution.id).status, "deleted");
   assert.equal(repo.institutions().some((item) => item.id === institution.id), false);
-  assert.equal(repo.campuses().some((item) => item.institutionId === institution.id), false);
+  assert.equal(typeof access.accessCode,"string");
   assert.equal(repo.auditEvents().some((event) => event.eventType === "institution_deleted"), true);
   db.close();
 });
@@ -232,7 +238,7 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     });
     assert.equal(deniedPreflight.status, 403);
     const health = await (await fetch(`${base}/api/v1/health`)).json();
-    assert.equal(health.version, "0.19.0");
+    assert.equal(health.version, "0.20.0");
     assert.equal(health.signingKeyMode, "ephemeral");
     const jwks = await (await fetch(`${base}/api/v1/jwks`)).json();
     assert.equal(jwks.keys.length, 1);
@@ -292,7 +298,7 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     assert.equal(Object.hasOwn(identities[0], "subjectHash"), false);
     const institution = await fetch(`${base}/api/v1/institutions`, {
       method: "POST", headers: { ...headers, "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "Instituto Piloto", campusName: "Unidade Centro" })
+      body: JSON.stringify({ name: "Instituto Piloto", domains: "piloto.example.edu.br" })
     });
     assert.equal(institution.status, 201);
     const access = await fetch(`${base}/api/v1/access-authorizations`, {

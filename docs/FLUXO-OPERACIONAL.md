@@ -20,13 +20,13 @@ Uma instituição é um agrupador administrativo. Cadastrá-la não concede aces
 Fluxo coletivo:
 
 1. cadastrar a instituição e, opcionalmente, seu primeiro câmpus;
-2. convidar pessoas ou importar a lista institucional em CSV para que se tornem membros ativos;
+2. cadastrar um ou mais domínios de e-mail reconhecidos;
 3. emitir uma licença institucional escolhendo as ferramentas e a validade;
 4. todos os membros ativos passam a receber essas ferramentas no ClassAtrium.
 
 O cadastro de um câmpus não limita uma licença institucional. Se antes havia somente uma licença para o Câmpus Florianópolis–Continente e agora o acesso deve valer para todo o IFSC, emita uma nova licença de escopo **Instituição — IFSC** e revogue a antiga licença de câmpus. Os membros já vinculados ao câmpus também pertencem à instituição e passam a herdar a licença institucional.
 
-Domínios como `ifsc.edu.br` ou `ifsul.edu.br` ajudam a classificar e validar o vínculo institucional. O domínio, sozinho, não prova a identidade: a concessão ocorre depois de convite aceito, importação aprovada pelo proprietário ou futura verificação de e-mail.
+Domínios como `ifsc.edu.br`, `aluno.ifsc.edu.br` ou `ifsul.edu.br` determinam o vínculo institucional. Não há importação de lista na instituição. A pessoa precisa primeiro possuir uma identidade autenticada no Ecossistema Class; depois, seu e-mail verificado é comparado com os domínios ativos.
 
 ## Câmpus
 
@@ -44,7 +44,7 @@ Papéis aceitos em português:
 
 Por compatibilidade, também são aceitos `teacher`, `student`, `campus_manager` e `institution_admin`.
 
-Na importação institucional, o vínculo não recebe câmpus. Na importação de um câmpus, todas as pessoas válidas ficam vinculadas àquela unidade.
+Listas CSV existem somente para câmpus. Na importação de um câmpus, todas as pessoas válidas ficam vinculadas àquela unidade.
 
 ## Ferramentas
 
@@ -109,7 +109,7 @@ A auditoria não armazena senhas, códigos em texto aberto, conteúdo pedagógic
 
 ## Operações administrativas
 
-- **Instituições:** editar nome e domínios; suspender, reativar ou excluir; importar lista institucional.
+- **Instituições:** editar nome e múltiplos domínios; suspender, reativar ou excluir. Não importam listas.
 - **Câmpus:** editar nome; suspender, reativar ou excluir; importar lista própria.
 - **Pessoas:** corrigir nome e e-mail; alterar instituição, câmpus e papel; suspender, reativar ou excluir. O proprietário não pode ser alterado, suspenso nem excluído.
 - **Convites:** usar como modelo, revogar e criar outro. Um convite já compartilhado não é alterado silenciosamente.
