@@ -1,0 +1,136 @@
+# Estado atual e continuidade do Ecossistema Class
+
+**Registro de passagem:** 2 de dezembro de 2026  
+**Responsável:** Prof. Rogério Bittencourt · INOVALAB — IFSC  
+**Objetivo:** permitir a retomada integral do trabalho em uma nova conversa, máquina ou ambiente, sem depender do histórico anterior.
+
+## 1. Estado publicado
+
+| Componente | Versão | Endereço |
+|---|---:|---|
+| ClassClavis | `0.21.1` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.21.1` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassAtrium | `0.14.1` | <https://rgbittencourt.github.io/classatrium/> |
+| Manual completo | `1.8.0` | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
+
+Repositórios oficiais: `rgbittencourt/classclavis`, `rgbittencourt/classatrium` e `rgbittencourt/ecossistema-class-marcas`. Todas as publicações usam Versionamento Semântico e possuem etiqueta Git correspondente.
+
+## 2. Banco remoto preparado para dados reais
+
+O D1 `classclavis-homologacao` foi limpo depois de uma exportação de segurança. Estado confirmado:
+
+- `1` pessoa: Prof. Rogério Bittencourt, `rogerio.bittencourt@ifsc.edu.br`;
+- `1` licença global do proprietário, ativa e sem vencimento operacional (`9999-12-31`);
+- `8` ferramentas e `8` direitos vinculados à licença global;
+- `0` instituições, câmpus, pessoas adicionais, acessos pessoais, convites, identidades externas e eventos antigos de teste.
+
+A cópia anterior ao saneamento está somente na máquina de desenvolvimento, fora do Git, em `.wrangler/backups/classclavis-before-real-data-20261202.sql`. Ela não deve ser publicada, pois contém dados administrativos antigos.
+
+## 3. Decisões consolidadas
+
+### Proprietário
+
+O Prof. Rogério Bittencourt é o único proprietário global. Seu cadastro não pode ser editado, suspenso ou excluído pela interface. A licença preservada garante todas as oito ferramentas e não possui vencimento prático. O código administrativo é um segredo da Cloudflare (`CLASSCLAVIS_OWNER_TOKEN`), nunca é armazenado no GitHub e deve ser rotacionado se houver exposição.
+
+### Instituições e câmpus
+
+- cadastrar instituição ou domínios não concede ferramenta alguma;
+- não existe importação de lista no escopo da instituição;
+- a identidade é reconhecida institucionalmente pelo domínio do e-mail;
+- somente licença institucional ativa, válida e com ferramentas escolhidas produz autorização;
+- câmpus é opcional e serve para limitar uma autorização a determinada unidade;
+- lista CSV e licença de câmpus pertencem somente ao escopo de câmpus;
+- licença institucional alcança toda a instituição reconhecida, independentemente do câmpus.
+
+Domínio é critério de autorização, não autenticação. A pessoa precisa primeiro possuir identidade conhecida e acesso válido.
+
+### Pessoas de teste e e-mail
+
+O formulário separa o **e-mail de identidade**, usado para domínio e licenças, do **e-mail de entrega**, usado apenas para receber o código. Várias pessoas diferentes podem usar identidades distintas e encaminhar todos os códigos para `rogerio.bittencourt@ifsc.edu.br`. Os usuários são distinguidos por identificador interno e nome, não pelo e-mail de entrega. Em produção, normalmente os dois endereços serão iguais.
+
+### ClassAtrium
+
+O ClassAtrium não apresenta catálogo demonstrativo. Sem código válido e concessão assinada:
+
+- nenhuma ferramenta é mostrada;
+- o botão de abertura permanece bloqueado;
+- o visitante vê somente a capa e o formulário;
+- `#ferramentas` digitado manualmente não contorna a proteção.
+
+Após a validação, `/api/v1/me/apps` retorna somente ferramentas abrangidas por licenças ativas.
+
+## 4. Segurança implementada
+
+- códigos armazenados somente como hash SHA-256;
+- sessão do Atrium assinada com Ed25519 e válida por dez minutos;
+- segredos fora do Git;
+- validação de licença no servidor e CORS restrito ao ClassAtrium;
+- auditoria de emissões, recusas, usos e revogações;
+- exclusão administrativa revoga concessões e preserva trilha mínima;
+- proprietário protegido contra exclusão.
+
+## 5. Envio de e-mail: implementado, ainda não ativado
+
+> O único item ainda pendente é ativar o envio efetivo de e-mails. A integração já está implementada, mas precisa de uma chave de um provedor transacional. Preparei para o Resend, que possui integração oficial com Cloudflare Workers. [Documentação oficial do Resend para Cloudflare](https://resend.com/cloudflare).
+>
+> Precisaremos criar uma conta no Resend e gerar uma API Key. Não envie essa chave na conversa. Depois de criada, configuraremos como segredo protegido na Cloudflare e faremos o primeiro teste real de usuário. Até lá, o ClassClavis identifica honestamente o envio como “configuração pendente” e apresenta o código apenas em modo de prévia administrativa.
+
+A migração `0013_transactional_email.sql` já foi aplicada e registra e-mail de entrega, situação (`pending`, `preview`, `sent` ou `failed`), data de envio e identificador da mensagem. Variáveis: segredo `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` e `EMAIL_DELIVERY_REQUIRED`.
+
+Ativação planejada:
+
+1. criar conta no Resend e gerar API Key de envio;
+2. configurar `RESEND_API_KEY` com `wrangler secret put RESEND_API_KEY`;
+3. usar temporariamente `onboarding@resend.dev` ou verificar domínio próprio;
+4. definir remetente autorizado e mudar `EMAIL_DELIVERY_REQUIRED` para `true`;
+5. publicar o Worker;
+6. criar pessoa de teste entregando o código em `rogerio.bittencourt@ifsc.edu.br`;
+7. validar o código no Atrium e confirmar que aparecem somente ferramentas licenciadas;
+8. confirmar auditoria e estado `sent`.
+
+## 6. Verificações concluídas
+
+- ClassClavis: `28/28` testes;
+- ClassAtrium: `14/14` testes;
+- API pública `0.21.1`, assinatura configurada;
+- ClassAtrium público `0.14.1`, acesso protegido;
+- D1 remoto limpo e migrações aplicadas;
+- código, changelogs, documentação e etiquetas publicados.
+
+## 7. Próximos passos
+
+1. ativar Resend;
+2. testar uma pessoa com uma ferramenta;
+3. testar outra identidade e permissões diferentes, usando o mesmo e-mail de entrega;
+4. cadastrar instituição sem licença e comprovar acesso zero;
+5. emitir licença institucional e comprovar herança por domínio;
+6. revogar licença e comprovar retirada imediata;
+7. testar licença de câmpus por CSV;
+8. substituir homologação por autenticação real de e-mail/SSO;
+9. proteger internamente recursos sensíveis de cada ferramenta;
+10. sincronizar versões no Atrium, Manual Completo e inventário.
+
+## 8. Comandos de operação
+
+```powershell
+node --test
+wrangler d1 migrations apply classclavis-homologacao --remote
+wrangler deploy
+wrangler secret put RESEND_API_KEY
+```
+
+Nunca imprimir ou versionar `CLASSCLAVIS_OWNER_TOKEN`, `CLASSCLAVIS_SIGNING_KEY_B64` ou `RESEND_API_KEY`.
+
+## 9. Texto pronto para uma nova conversa
+
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.21.1`, o ClassAtrium em `0.14.1`, o banco remoto foi limpo e preserva somente o proprietário, sua licença global e oito ferramentas. O próximo passo obrigatório é ativar o envio real por Resend sem expor a API Key, testar duas identidades diferentes entregando códigos no mesmo e-mail do proprietário e comprovar que o Atrium mostra somente ferramentas licenciadas. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+
+## 10. Critério para sair da homologação
+
+- envio real ativo e observado;
+- identidade comprovada, não apenas declarada;
+- licenças institucional, individual e de câmpus testadas ponta a ponta;
+- revogação bloqueando sessões futuras e recursos sensíveis;
+- cada ferramenta validando autorização no servidor;
+- políticas de privacidade, retenção e recuperação aprovadas;
+- manuais correspondendo ao comportamento publicado.

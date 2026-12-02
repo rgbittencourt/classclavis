@@ -10,7 +10,7 @@ O Prof. Rogério Bittencourt (`rogerio.bittencourt@ifsc.edu.br`) é o único pro
 
 - acessa todas as ferramentas cadastradas;
 - administra instituições, pessoas, acessos, convites, licenças e identidades;
-- não depende de convite, licença ou data de validade;
+- possui uma licença global preservada, integral e sem vencimento prático;
 - é o único papel autorizado a conceder ou revogar acessos.
 
 ## Instituições
@@ -19,10 +19,10 @@ Uma instituição é um agrupador administrativo. Cadastrá-la não concede aces
 
 Fluxo coletivo:
 
-1. cadastrar a instituição e, opcionalmente, seu primeiro câmpus;
-2. cadastrar um ou mais domínios de e-mail reconhecidos;
+1. cadastrar a instituição e um ou mais domínios reconhecidos;
+2. opcionalmente cadastrar câmpus, somente para limitar unidades;
 3. emitir uma licença institucional escolhendo as ferramentas e a validade;
-4. todos os membros ativos passam a receber essas ferramentas no ClassAtrium.
+4. somente então as identidades ativas reconhecidas pelos domínios recebem essas ferramentas no ClassAtrium.
 
 O cadastro de um câmpus não limita uma licença institucional. Se antes havia somente uma licença para o Câmpus Florianópolis–Continente e agora o acesso deve valer para todo o IFSC, emita uma nova licença de escopo **Instituição — IFSC** e revogue a antiga licença de câmpus. Os membros já vinculados ao câmpus também pertencem à instituição e passam a herdar a licença institucional.
 
@@ -64,7 +64,7 @@ O convite cria um vínculo entre e-mail, instituição e papel. O código é de 
 
 ## Acessos ao Atrium
 
-É o caminho mais simples para liberar ferramentas a uma pessoa, sem exigir instituição. O proprietário informa nome, e-mail opcional, ferramentas e validade. O ClassClavis mostra o código uma única vez e armazena somente seu hash.
+É o caminho mais simples para liberar ferramentas a uma pessoa, sem exigir instituição. O proprietário informa nome, e-mail de identidade, e-mail de entrega, ferramentas e validade. O ClassClavis envia o código ao endereço de entrega quando o provedor transacional está ativo e armazena somente seu hash. Durante a homologação, várias identidades podem encaminhar códigos ao mesmo e-mail controlado pelo proprietário.
 
 Ao informar o código no ClassAtrium:
 
@@ -83,7 +83,7 @@ São vínculos opcionais para reconhecer uma pessoa já cadastrada por um proved
 - **Institucional:** libera as ferramentas para todos os membros ativos da instituição até a validade.
 - **Câmpus:** libera somente para membros ativos vinculados ao câmpus escolhido.
 
-Uma licença pode ser revogada. O proprietário global não precisa de licença.
+Uma licença pode ser revogada. O proprietário global mantém uma licença integral, protegida e sem vencimento prático.
 
 ## Auditoria
 

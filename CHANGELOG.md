@@ -2,6 +2,15 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.21.1] - 2026-12-02
+
+### Documentado
+
+- estado completo da homologação para continuidade em nova conversa ou máquina;
+- decisões, inventário do banco, segurança, versões, testes e comandos de operação;
+- pendência de ativação do Resend e roteiro dos testes reais;
+- texto pronto para retomada sem depender do histórico desta conversa.
+
 ## [0.21.0] - 2026-12-02
 
 ### Adicionado
