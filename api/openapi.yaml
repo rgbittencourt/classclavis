@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.18.0
+  version: 0.19.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -113,11 +113,21 @@ paths:
       summary: Corrige nome e domínios ou suspende/reativa uma instituição.
       responses:
         '200': { description: Instituição alterada e ação auditada. }
+  /institutions/{institutionId}/delete:
+    post:
+      summary: Exclui administrativamente uma instituição e revoga concessões vinculadas.
+      responses:
+        '200': { description: Instituição ocultada, acessos revogados e ação auditada. }
   /campuses/{campusId}/update:
     post:
       summary: Corrige nome ou suspende/reativa um câmpus.
       responses:
         '200': { description: Câmpus alterado e ação auditada. }
+  /campuses/{campusId}/delete:
+    post:
+      summary: Exclui administrativamente um câmpus e revoga concessões vinculadas.
+      responses:
+        '200': { description: Câmpus ocultado, acessos revogados e ação auditada. }
   /users:
     get:
       summary: Lista pessoas e vínculos dentro do escopo do proprietário.
@@ -128,6 +138,12 @@ paths:
       summary: Corrige vínculo e dados ou suspende/reativa uma pessoa não proprietária.
       responses:
         '200': { description: Pessoa alterada e ação auditada. }
+  /users/{userId}/delete:
+    post:
+      summary: Exclui administrativamente uma pessoa não proprietária e revoga seus acessos.
+      responses:
+        '200': { description: Dados operacionais ocultados, acessos revogados e ação auditada. }
+        '400': { description: O proprietário global é protegido contra exclusão. }
   /identity-providers:
     get:
       summary: Lista provedores de identidade configurados para homologação.

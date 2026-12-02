@@ -43,7 +43,7 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   const cors = corsHeaders(request, allowedOrigins);
   if (request.method === "OPTIONS") return sendEmpty(response, cors ? 204 : 403, cors || {});
   if (url.pathname === "/api/v1/health") return sendJson(response, 200, {
-    status: "ok", version: "0.18.0", mode: "local-homologation",
+    status: "ok", version: "0.19.0", mode: "local-homologation",
     signingKeyMode: portalConfig.mode, signingKeyId: portalConfig.keyId
   }, cors);
   if (request.method === "GET" && url.pathname === "/api/v1/jwks") {
@@ -129,6 +129,8 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   if(updateCampusMatch){try{return sendJson(response,200,repository.updateCampus(decodeURIComponent(updateCampusMatch[1]),await readJson(request)));}catch(error){return sendJson(response,400,{error:error.message});}}
   const updateUserMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/users\/([^/]+)\/update$/);
   if(updateUserMatch){try{return sendJson(response,200,repository.updateUser(decodeURIComponent(updateUserMatch[1]),await readJson(request)));}catch(error){return sendJson(response,400,{error:error.message});}}
+  const deleteManagedMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/(institutions|campuses|users)\/([^/]+)\/delete$/);
+  if(deleteManagedMatch){try{const type=({institutions:'institution',campuses:'campus',users:'user'})[deleteManagedMatch[1]];return sendJson(response,200,repository.deleteManagedResource(type,decodeURIComponent(deleteManagedMatch[2])));}catch(error){return sendJson(response,400,{error:error.message});}}
   if (request.method === "POST" && url.pathname === "/api/v1/access-authorizations") {
     try { return sendJson(response,201,repository.createAccessAuthorization(await readJson(request))); }
     catch(error) { return sendJson(response,400,{error:error.message}); }
@@ -257,7 +259,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const host = process.env.HOST || "127.0.0.1";
   const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
   server.listen(port, host, () => {
-    console.log(`ClassClavis v0.18.0 em http://${host}:${port}/#token=${token}`);
+    console.log(`ClassClavis v0.19.0 em http://${host}:${port}/#token=${token}`);
     console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
   });
 }

@@ -17,7 +17,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.18.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId }, 200, cors);
+    return json({ status: "ok", version: "0.19.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -63,10 +63,10 @@ export async function route(request, env) {
     if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
     if (url.pathname === "/api/v1/me") return json({ id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt", email: "rogerio.bittencourt@ifsc.edu.br", role: "owner", globalAccess: true }, 200, cors);
     if (url.pathname === "/api/v1/dashboard") return json(await ownerDashboard(env.DB), 200, cors);
-    if (url.pathname === "/api/v1/institutions") return json((await env.DB.prepare(`SELECT i.id,i.name,i.slug,i.status,(SELECT COUNT(*) FROM campuses c WHERE c.institution_id=i.id) campuses,(SELECT COUNT(*) FROM memberships m WHERE m.institution_id=i.id AND m.status='active') members,(SELECT GROUP_CONCAT(domain,', ') FROM institution_domains d WHERE d.institution_id=i.id AND d.status='active') domains FROM institutions i ORDER BY i.name`).all()).results || [], 200, cors);
-    if (url.pathname === "/api/v1/campuses") return json((await env.DB.prepare(`SELECT c.id,c.institution_id institutionId,c.slug,c.name,c.status,i.name institutionName,(SELECT COUNT(*) FROM memberships m WHERE m.campus_id=c.id AND m.status='active') members FROM campuses c JOIN institutions i ON i.id=c.institution_id ORDER BY i.name,c.name`).all()).results || [], 200, cors);
+    if (url.pathname === "/api/v1/institutions") return json((await env.DB.prepare(`SELECT i.id,i.name,i.slug,i.status,(SELECT COUNT(*) FROM campuses c WHERE c.institution_id=i.id AND c.status<>'archived') campuses,(SELECT COUNT(*) FROM memberships m WHERE m.institution_id=i.id AND m.status='active') members,(SELECT GROUP_CONCAT(domain,', ') FROM institution_domains d WHERE d.institution_id=i.id AND d.status='active') domains FROM institutions i WHERE i.status<>'archived' ORDER BY i.name`).all()).results || [], 200, cors);
+    if (url.pathname === "/api/v1/campuses") return json((await env.DB.prepare(`SELECT c.id,c.institution_id institutionId,c.slug,c.name,c.status,i.name institutionName,(SELECT COUNT(*) FROM memberships m WHERE m.campus_id=c.id AND m.status='active') members FROM campuses c JOIN institutions i ON i.id=c.institution_id WHERE c.status<>'archived' AND i.status<>'archived' ORDER BY i.name,c.name`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/applications") return json((await env.DB.prepare(`SELECT a.id,a.slug,a.name,a.version,a.description,a.capabilities_json capabilitiesJson,a.icon_url iconUrl,a.manual_url manualUrl,a.status,a.launch_url launchUrl,(SELECT COUNT(*) FROM entitlements e WHERE e.application_id=a.id AND e.status='active') grants FROM applications a ORDER BY a.name`).all()).results || [], 200, cors);
-    if (url.pathname === "/api/v1/users") return json((await env.DB.prepare(`SELECT u.id,u.display_name displayName,u.primary_email_normalized email,u.status,u.is_owner isOwner,m.role,i.name institutionName FROM users u LEFT JOIN memberships m ON m.user_id=u.id AND m.status='active' LEFT JOIN institutions i ON i.id=m.institution_id ORDER BY u.display_name`).all()).results || [], 200, cors);
+    if (url.pathname === "/api/v1/users") return json((await env.DB.prepare(`SELECT u.id,u.display_name displayName,u.primary_email_normalized email,u.status,u.is_owner isOwner,m.role,m.institution_id institutionId,i.name institutionName,c.name campusName FROM users u LEFT JOIN memberships m ON m.user_id=u.id AND m.status='active' LEFT JOIN institutions i ON i.id=m.institution_id LEFT JOIN campuses c ON c.id=m.campus_id WHERE u.status<>'revoked' ORDER BY u.is_owner DESC,u.display_name`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/licenses") return json((await env.DB.prepare(`SELECT l.id,l.public_license_id publicLicenseId,l.subject_type subjectType,l.subject_id subjectId,l.status,l.expires_at expiresAt,COUNT(CASE WHEN e.status='active' THEN 1 END) entitlements,GROUP_CONCAT(DISTINCT CASE WHEN e.status='active' THEN a.slug END) applicationSlugs,CASE WHEN l.subject_type='institution' THEN i.name WHEN l.subject_type='campus' THEN c.name WHEN l.subject_type='user' THEN COALESCE(u.display_name,u.primary_email_normalized) ELSE l.subject_id END subjectName FROM licenses l LEFT JOIN entitlements e ON e.license_id=l.id LEFT JOIN applications a ON a.id=e.application_id LEFT JOIN institutions i ON l.subject_type='institution' AND i.id=l.subject_id LEFT JOIN campuses c ON l.subject_type='campus' AND c.id=l.subject_id LEFT JOIN users u ON l.subject_type='user' AND u.id=l.subject_id WHERE l.id<>'lic_owner_homologation' GROUP BY l.id ORDER BY l.created_at DESC`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/access-authorizations") return json((await env.DB.prepare(`SELECT aa.id,aa.user_id userId,u.display_name displayName,u.primary_email_normalized email,aa.status,aa.expires_at expiresAt,aa.last_used_at lastUsedAt,GROUP_CONCAT(DISTINCT CASE WHEN e.status='active' THEN a.name END) applications,GROUP_CONCAT(DISTINCT CASE WHEN e.status='active' THEN a.slug END) applicationSlugs FROM access_authorizations aa JOIN users u ON u.id=aa.user_id LEFT JOIN entitlements e ON e.license_id=aa.license_id LEFT JOIN applications a ON a.id=e.application_id GROUP BY aa.id ORDER BY aa.created_at DESC`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/audit-events") return json((await env.DB.prepare(`SELECT id,occurred_at occurredAt,event_type eventType,decision,reason,resource_type resourceType,resource_id resourceId FROM audit_events ORDER BY occurred_at DESC LIMIT 100`).all()).results || [], 200, cors);
@@ -100,6 +100,12 @@ export async function route(request, env) {
   if (managedUpdate) {
     if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
     try { return json(await updateManagedResource(env, managedUpdate[1], decodeURIComponent(managedUpdate[2]), await request.json().catch(() => ({}))), 200, cors); }
+    catch (error) { return json({ error: error.message }, 400, cors); }
+  }
+  const managedDelete = request.method === "POST" && url.pathname.match(/^\/api\/v1\/(institutions|campuses|users)\/([^/]+)\/delete$/);
+  if (managedDelete) {
+    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    try { const type=({institutions:"institution",campuses:"campus",users:"user"})[managedDelete[1]];return json(await deleteManagedResource(env,type,decodeURIComponent(managedDelete[2])),200,cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
   if (url.pathname === "/api/v1/licenses" && request.method === "POST") {
@@ -222,6 +228,38 @@ async function importMembers(env,campusId,body,institutionId=null){
   }
   await audit(env.DB,{actorUserId:"user_owner_rogerio",eventType:campusId?"campus_members_imported":"institution_members_imported",decision:"allowed",reason:"owner_action",resourceType:campusId?"campus":"institution",resourceId:campusId||resolvedInstitutionId});
   return {institutionId:resolvedInstitutionId,campusId,total:entries.length,created,updated,rejected};
+}
+
+async function deleteManagedResource(env,type,id){
+  const now=new Date().toISOString();
+  if(type==="institution"){
+    if(!(await env.DB.prepare("SELECT id FROM institutions WHERE id=? AND status<>'archived'").bind(id).first()))throw new Error("institution_not_found");
+    await env.DB.prepare("UPDATE entitlements SET status='revoked',updated_at=? WHERE license_id IN (SELECT id FROM licenses WHERE (subject_type='institution' AND subject_id=?) OR (subject_type='campus' AND subject_id IN (SELECT id FROM campuses WHERE institution_id=?)))").bind(now,id,id).run();
+    await env.DB.prepare("UPDATE licenses SET status='revoked',updated_at=? WHERE (subject_type='institution' AND subject_id=?) OR (subject_type='campus' AND subject_id IN (SELECT id FROM campuses WHERE institution_id=?))").bind(now,id,id).run();
+    await env.DB.prepare("UPDATE invitations SET status='revoked' WHERE institution_id=? AND status='pending'").bind(id).run();
+    await env.DB.prepare("UPDATE memberships SET status='revoked',ends_at=?,updated_at=? WHERE institution_id=? AND status='active'").bind(now,now,id).run();
+    await env.DB.prepare("UPDATE institution_domains SET status='inactive' WHERE institution_id=?").bind(id).run();
+    await env.DB.prepare("UPDATE campuses SET status='archived',updated_at=? WHERE institution_id=?").bind(now,id).run();
+    await env.DB.prepare("UPDATE institutions SET status='archived',updated_at=? WHERE id=?").bind(now,id).run();
+  }else if(type==="campus"){
+    if(!(await env.DB.prepare("SELECT id FROM campuses WHERE id=? AND status<>'archived'").bind(id).first()))throw new Error("campus_not_found");
+    await env.DB.prepare("UPDATE entitlements SET status='revoked',updated_at=? WHERE license_id IN (SELECT id FROM licenses WHERE subject_type='campus' AND subject_id=?)").bind(now,id).run();
+    await env.DB.prepare("UPDATE licenses SET status='revoked',updated_at=? WHERE subject_type='campus' AND subject_id=?").bind(now,id).run();
+    await env.DB.prepare("UPDATE invitations SET status='revoked' WHERE campus_id=? AND status='pending'").bind(id).run();
+    await env.DB.prepare("UPDATE memberships SET status='revoked',ends_at=?,updated_at=? WHERE campus_id=? AND status='active'").bind(now,now,id).run();
+    await env.DB.prepare("UPDATE campuses SET status='archived',updated_at=? WHERE id=?").bind(now,id).run();
+  }else if(type==="user"){
+    const user=await env.DB.prepare("SELECT id,is_owner isOwner,primary_email_normalized email FROM users WHERE id=? AND status<>'revoked'").bind(id).first();if(!user)throw new Error("user_not_found");if(user.isOwner)throw new Error("owner_is_protected");
+    await env.DB.prepare("UPDATE entitlements SET status='revoked',updated_at=? WHERE license_id IN (SELECT id FROM licenses WHERE subject_type='user' AND subject_id=? UNION SELECT license_id FROM access_authorizations WHERE user_id=? AND license_id IS NOT NULL)").bind(now,id,id).run();
+    await env.DB.prepare("UPDATE licenses SET status='revoked',updated_at=? WHERE (subject_type='user' AND subject_id=?) OR id IN (SELECT license_id FROM access_authorizations WHERE user_id=? AND license_id IS NOT NULL)").bind(now,id,id).run();
+    await env.DB.prepare("UPDATE access_authorizations SET status='revoked',updated_at=? WHERE user_id=?").bind(now,id).run();
+    await env.DB.prepare("UPDATE memberships SET status='revoked',ends_at=?,updated_at=? WHERE user_id=? AND status='active'").bind(now,now,id).run();
+    await env.DB.prepare("UPDATE invitations SET status='revoked' WHERE email_normalized=? AND status='pending'").bind(user.email).run();
+    await env.DB.prepare("DELETE FROM external_identities WHERE user_id=?").bind(id).run();
+    await env.DB.prepare("UPDATE users SET display_name='Usuário excluído',primary_email_normalized=?,status='revoked',updated_at=? WHERE id=?").bind(`excluido+${id}@invalid.local`,now,id).run();
+  }else throw new Error("unsupported_resource");
+  await audit(env.DB,{actorUserId:"user_owner_rogerio",eventType:`${type}_deleted`,decision:"allowed",reason:"owner_action",resourceType:type,resourceId:id});
+  return{id,status:"deleted"};
 }
 
 async function updateManagedResource(env,type,id,body){

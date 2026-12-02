@@ -197,6 +197,22 @@ test("identidade Moodle guarda somente hash e resolve a pessoa ativa", () => {
   db.close();
 });
 
+test("exclusão administrativa revoga acessos, oculta registros e protege o proprietário", () => {
+  const db = openDatabase(":memory:");
+  const repo = createRepository(db);
+  const institution = repo.createInstitution({ name: "Instituição Temporária", campusName: "Unidade Temporária", domains: "temporaria.edu.br" });
+  repo.importInstitutionMembers(institution.id, { members: [{ name: "Pessoa Temporária", email: "pessoa@temporaria.edu.br", role: "professor" }] });
+  const person = repo.users().find((item) => item.email === "pessoa@temporaria.edu.br");
+  assert.throws(() => repo.deleteManagedResource("user", "user_owner_rogerio"), /owner_is_protected/);
+  assert.equal(repo.deleteManagedResource("user", person.id).status, "deleted");
+  assert.equal(repo.users().some((item) => item.id === person.id), false);
+  assert.equal(repo.deleteManagedResource("institution", institution.id).status, "deleted");
+  assert.equal(repo.institutions().some((item) => item.id === institution.id), false);
+  assert.equal(repo.campuses().some((item) => item.institutionId === institution.id), false);
+  assert.equal(repo.auditEvents().some((event) => event.eventType === "institution_deleted"), true);
+  db.close();
+});
+
 test("API local protege dados e permite emissão pelo proprietário", async () => {
   const { server } = createClassClavisServer({ dbPath: ":memory:", ownerToken: "test-owner-token" });
   server.listen(0, "127.0.0.1");
@@ -216,7 +232,7 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     });
     assert.equal(deniedPreflight.status, 403);
     const health = await (await fetch(`${base}/api/v1/health`)).json();
-    assert.equal(health.version, "0.18.0");
+    assert.equal(health.version, "0.19.0");
     assert.equal(health.signingKeyMode, "ephemeral");
     const jwks = await (await fetch(`${base}/api/v1/jwks`)).json();
     assert.equal(jwks.keys.length, 1);

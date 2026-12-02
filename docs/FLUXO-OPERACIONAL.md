@@ -24,6 +24,8 @@ Fluxo coletivo:
 3. emitir uma licença institucional escolhendo as ferramentas e a validade;
 4. todos os membros ativos passam a receber essas ferramentas no ClassAtrium.
 
+O cadastro de um câmpus não limita uma licença institucional. Se antes havia somente uma licença para o Câmpus Florianópolis–Continente e agora o acesso deve valer para todo o IFSC, emita uma nova licença de escopo **Instituição — IFSC** e revogue a antiga licença de câmpus. Os membros já vinculados ao câmpus também pertencem à instituição e passam a herdar a licença institucional.
+
 Domínios como `ifsc.edu.br` ou `ifsul.edu.br` ajudam a classificar e validar o vínculo institucional. O domínio, sozinho, não prova a identidade: a concessão ocorre depois de convite aceito, importação aprovada pelo proprietário ou futura verificação de e-mail.
 
 ## Câmpus
@@ -107,12 +109,12 @@ A auditoria não armazena senhas, códigos em texto aberto, conteúdo pedagógic
 
 ## Operações administrativas
 
-- **Instituições:** editar nome e domínios; suspender ou reativar; importar lista institucional.
-- **Câmpus:** editar nome; suspender ou reativar; importar lista própria.
-- **Pessoas:** corrigir nome e e-mail; alterar instituição, câmpus e papel; suspender ou reativar. O proprietário não pode ser alterado nem suspenso.
+- **Instituições:** editar nome e domínios; suspender, reativar ou excluir; importar lista institucional.
+- **Câmpus:** editar nome; suspender, reativar ou excluir; importar lista própria.
+- **Pessoas:** corrigir nome e e-mail; alterar instituição, câmpus e papel; suspender, reativar ou excluir. O proprietário não pode ser alterado, suspenso nem excluído.
 - **Convites:** usar como modelo, revogar e criar outro. Um convite já compartilhado não é alterado silenciosamente.
 - **Acessos ao Atrium:** alterar ferramentas e validade ou revogar.
 - **Identidades externas:** vincular ou desvincular. O conteúdo original do identificador nunca é exibido.
 - **Licenças:** alterar ferramentas e validade ou revogar. O escopo não muda; para trocar pessoa, câmpus ou instituição, revogue e emita outra.
 
-Suspensão e revogação preservam registros de auditoria. Exclusão física é reservada para rotinas técnicas de proteção de dados e não é uma operação cotidiana da interface.
+Suspensão preserva o cadastro para reativação. A exclusão administrativa revoga acessos e oculta o registro operacional; para manter integridade, segurança e prestação de contas, permanece somente a trilha mínima de auditoria. O cadastro do proprietário global é protegido de qualquer exclusão.

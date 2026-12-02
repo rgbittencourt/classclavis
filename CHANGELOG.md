@@ -2,6 +2,20 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.19.0] - 2026-12-02
+
+### Adicionado
+
+- exclusão administrativa protegida para instituições, câmpus e pessoas;
+- revogação automática das concessões vinculadas ao registro excluído;
+- proteção permanente contra exclusão do proprietário global.
+
+### Alterado
+
+- instituições inteiras e câmpus específicos foram separados conceitual e visualmente;
+- a tela institucional não apresenta mais câmpus como se fossem obrigatórios;
+- importação institucional e licença institucional ganharam orientação explícita.
+
 ## [0.18.0] - 2026-12-02
 
 ### Adicionado

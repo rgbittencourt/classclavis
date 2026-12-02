@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14233f">
   <title>ClassClavis — Administração de acessos</title>
-  <link rel="icon" href="/assets/icon-192.png?v=0.18.0" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/icon-192.png?v=0.18.0">
+  <link rel="icon" href="/assets/icon-192.png?v=0.19.0" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png?v=0.19.0">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/v050.css">
-  <link rel="stylesheet" href="/class-standard.css?v=0.18.0">
+  <link rel="stylesheet" href="/class-standard.css?v=0.19.0">
 </head>
 <body>
   <header class="topbar">
@@ -102,7 +102,7 @@
       <section id="view-overview" class="view active" aria-labelledby="overview-title">
         <div class="section-heading">
           <div><p class="eyebrow">PANORAMA</p><h2 id="overview-title">Governança preparada para homologação</h2></div>
-          <span class="version-pill">ClassClavis v0.18.0</span>
+          <span class="version-pill">ClassClavis v0.19.0</span>
         </div>
         <div id="metrics" class="metrics" aria-live="polite"></div>
         <div class="two-columns">
@@ -118,14 +118,14 @@
       </section>
 
       <section id="view-institutions" class="view" aria-labelledby="institutions-title">
-        <div class="section-heading"><div><p class="eyebrow">ESCOPO COLETIVO</p><h2 id="institutions-title">Instituições e câmpus</h2></div><button id="open-institution-dialog" class="primary-button" type="button">+ Acrescentar instituição</button></div>
-        <p class="section-copy">Cadastrar uma instituição apenas cria o grupo. Para liberar ferramentas a todos os membros ativos dela, emita depois uma licença institucional. Pessoas entram nesse grupo por convite.</p>
-        <div class="panel table-wrap"><table><thead><tr><th>Instituição</th><th>Domínios reconhecidos</th><th>Câmpus</th><th>Membros</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="institutions-body"></tbody></table></div>
+        <div class="section-heading"><div><p class="eyebrow">ESCOPO INSTITUCIONAL</p><h2 id="institutions-title">Instituições inteiras</h2></div><button id="open-institution-dialog" class="primary-button" type="button">+ Acrescentar instituição</button></div>
+        <p class="section-copy"><strong>Use esta área quando a autorização valer para toda a instituição.</strong> Para liberar o IFSC inteiro, importe aqui a lista institucional e emita uma licença com escopo “Instituição”. Não é necessário escolher nem remover câmpus.</p>
+        <div class="panel table-wrap"><table><thead><tr><th>Instituição</th><th>Domínios reconhecidos</th><th>Membros em toda a instituição</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="institutions-body"></tbody></table></div>
       </section>
 
       <section id="view-campuses" class="view" aria-labelledby="campuses-title">
         <div class="section-heading"><div><p class="eyebrow">ESCOPO POR UNIDADE</p><h2 id="campuses-title">Câmpus e listas de membros</h2></div><button id="open-campus-dialog" class="primary-button" type="button">+ Cadastrar câmpus</button></div>
-        <p class="section-copy">Uma licença de câmpus vale somente para os membros vinculados àquela unidade. Importe uma lista CSV UTF-8 com as colunas <code>nome,email,papel</code>.</p>
+        <p class="section-copy"><strong>Use esta área somente quando a autorização ficar restrita a uma unidade.</strong> Uma licença de câmpus não alcança os demais câmpus da instituição.</p>
         <div class="panel table-wrap"><table><thead><tr><th>Câmpus</th><th>Instituição</th><th>Membros</th><th>Situação</th><th></th></tr></thead><tbody id="campuses-body"></tbody></table></div>
       </section>
 
@@ -246,9 +246,9 @@
       <label id="manage-campus-label" class="hidden">Câmpus<select id="manage-campus"><option value="">Sem câmpus específico</option></select></label>
       <label id="manage-role-label" class="hidden">Papel<select id="manage-role"><option value="professor">Professor(a)</option><option value="estudante">Estudante</option><option value="gestor_instituicao">Gestor(a) da instituição</option><option value="gestor_campus">Gestor(a) de câmpus</option><option value="auditor">Auditor(a)</option></select></label>
       <label>Situação<select id="manage-status"><option value="active">Ativo</option><option value="suspended">Suspenso</option></select></label>
-      <p class="privacy-note">Suspender preserva o histórico e interrompe novas autorizações. Nenhum registro de auditoria será apagado.</p>
+      <p class="privacy-note">Suspender preserva o cadastro. Excluir remove o acesso e oculta o registro operacional, mantendo somente a trilha mínima de auditoria. O proprietário global nunca pode ser excluído.</p>
       <p id="manage-error" class="form-error" role="alert"></p>
-      <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit" formnovalidate>Cancelar</button><button class="primary-button" value="default" type="submit">Salvar alterações</button></div>
+      <div class="dialog-actions"><button id="delete-managed" class="secondary-button" type="button">Excluir</button><button class="secondary-button" value="cancel" type="submit" formnovalidate>Cancelar</button><button class="primary-button" value="default" type="submit">Salvar alterações</button></div>
     </form>
   </dialog>
 
@@ -321,7 +321,7 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <footer class="site-footer" aria-label="Créditos de desenvolvimento e identificação institucional"><div class="studio-footer-inner"><div class="studio-footer-line"><div class="studio-footer-institution"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/ifsc-institutional-mark.png" alt="Logotipo do IFSC" width="22" height="26"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis–Continente</span></div><span class="studio-footer-sep studio-footer-s1" aria-hidden="true"></span><div class="studio-footer-credit"><span class="studio-footer-kicker">Desenvolvido pelo</span> <strong>Prof. Rogério Bittencourt</strong></div><div class="studio-footer-signature"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/inovalab-signature.png" alt="Logotipo do INOVALAB" width="66" height="26"></div><span class="studio-footer-sep studio-footer-s2" aria-hidden="true"></span><p class="studio-footer-meta"><span class="studio-footer-ecosystem-copy">O <span class="studio-footer-wordmark">Class<em class="studio-footer-app">Clavis</em></span> integra o Ecossistema Digital de Aprendizagem <em class="studio-footer-ecosystem-name">Class</em> · </span><em class="semver" title="Versionamento Semântico: MAIOR.MENOR.CORREÇÃO">v0.18.0</em> <a href="https://github.com/rgbittencourt/classclavis" target="_blank" rel="noopener noreferrer" title="github.com/rgbittencourt/classclavis">GitHub ↗</a></p></div></div></footer>
-  <script type="module" src="/app.js?v=0.18.0"></script>
+  <footer class="site-footer" aria-label="Créditos de desenvolvimento e identificação institucional"><div class="studio-footer-inner"><div class="studio-footer-line"><div class="studio-footer-institution"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/ifsc-institutional-mark.png" alt="Logotipo do IFSC" width="22" height="26"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis–Continente</span></div><span class="studio-footer-sep studio-footer-s1" aria-hidden="true"></span><div class="studio-footer-credit"><span class="studio-footer-kicker">Desenvolvido pelo</span> <strong>Prof. Rogério Bittencourt</strong></div><div class="studio-footer-signature"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/inovalab-signature.png" alt="Logotipo do INOVALAB" width="66" height="26"></div><span class="studio-footer-sep studio-footer-s2" aria-hidden="true"></span><p class="studio-footer-meta"><span class="studio-footer-ecosystem-copy">O <span class="studio-footer-wordmark">Class<em class="studio-footer-app">Clavis</em></span> integra o Ecossistema Digital de Aprendizagem <em class="studio-footer-ecosystem-name">Class</em> · </span><em class="semver" title="Versionamento Semântico: MAIOR.MENOR.CORREÇÃO">v0.19.0</em> <a href="https://github.com/rgbittencourt/classclavis" target="_blank" rel="noopener noreferrer" title="github.com/rgbittencourt/classclavis">GitHub ↗</a></p></div></div></footer>
+  <script type="module" src="/app.js?v=0.19.0"></script>
 </body>
 </html>
