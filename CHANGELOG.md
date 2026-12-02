@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.13.3] - 2026-12-02
+
+### Alterado
+
+- barra inferior alinhada integralmente ao padrão oficial do ClassAtelier.
+
 ## [0.13.2] - 2026-12-01
 
 ### Corrigido
