@@ -61,7 +61,7 @@ async function initialize() {
 function showAccessPanel(invalid = false) {
   $("#workspace").classList.add("hidden");
   $("#access-panel").classList.remove("hidden");
-  if (invalid) $("#access-panel .access-card p:last-child").textContent = "A sessão administrativa expirou ou não é válida. Abra novamente o ClassClavis pelo acesso autorizado.";
+  if (invalid) $("#access-panel .access-card__description").textContent = "A sessão administrativa expirou ou não é válida. Abra novamente o ClassClavis pelo acesso autorizado.";
 }
 
 async function ownerAccess(event) {

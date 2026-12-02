@@ -2,6 +2,14 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.14.0] - 2026-12-02
+
+### Alterado
+
+- capa de acesso do proprietário reconstruída a partir do padrão visual do ClassAuthor;
+- hierarquia editorial, tipografia, escala, cores, formulário e responsividade normalizados;
+- preservados o controle de sessão segura e o painel administrativo existente.
+
 ## [0.13.3] - 2026-12-02
 
 ### Alterado
