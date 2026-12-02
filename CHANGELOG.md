@@ -2,6 +2,21 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.15.0] - 2026-12-02
+
+### Adicionado
+
+- autorizações pessoais independentes de AVA, com código armazenado somente como hash;
+- troca do código por sessão curta e assinada do ClassAtrium;
+- criação, listagem e revogação de autorizações pela API administrativa;
+- migração D1 para validade, revogação e registro do último uso.
+
+### Segurança
+
+- código pessoal retornado somente no momento da criação;
+- concessões continuam limitadas ao público `classatrium` e ao escopo `portal:read`;
+- eventos de autorização, uso, recusa e revogação registrados na auditoria.
+
 ## [0.14.0] - 2026-12-02
 
 ### Alterado

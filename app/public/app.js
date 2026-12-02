@@ -1,4 +1,4 @@
-const state = { token: "", dashboard: null, institutions: [], applications: [], users: [], invitations: [], identityProviders: [], identities: [], licenses: [], audit: [] };
+const state = { token: "", dashboard: null, institutions: [], applications: [], users: [], accessAuthorizations: [], invitations: [], identityProviders: [], identities: [], licenses: [], audit: [] };
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
@@ -44,10 +44,10 @@ async function initialize() {
   state.token = obtainToken();
   if (!state.token) return showAccessPanel();
   try {
-    const [me, dashboard, institutions, applications, users, invitations, identityProviders, identities, licenses, audit] = await Promise.all([
-      api("/me"), api("/dashboard"), api("/institutions"), api("/applications"), api("/users"), api("/invitations"), api("/identity-providers"), api("/external-identities"), api("/licenses"), api("/audit-events?limit=100")
+    const [me, dashboard, institutions, applications, users, accessAuthorizations, invitations, identityProviders, identities, licenses, audit] = await Promise.all([
+      api("/me"), api("/dashboard"), api("/institutions"), api("/applications"), api("/users"), api("/access-authorizations"), api("/invitations"), api("/identity-providers"), api("/external-identities"), api("/licenses"), api("/audit-events?limit=100")
     ]);
-    Object.assign(state, { dashboard, institutions, applications, users, invitations, identityProviders, identities, licenses, audit });
+    Object.assign(state, { dashboard, institutions, applications, users, accessAuthorizations, invitations, identityProviders, identities, licenses, audit });
     $("#owner-name").textContent = me.name;
     $("#workspace").classList.remove("hidden");
     $("#open-atrium").classList.remove("hidden");
@@ -93,6 +93,7 @@ function renderAll() {
   $("#applications-grid").innerHTML = state.applications.map((app) => `<article class="app-card"><div><p class="eyebrow">ECOSSISTEMA CLASS</p><h3>${app.name}</h3><p>${app.features} recurso(s) de acesso catalogado(s).</p></div><div class="app-card__meta"><span class="status ${app.status}">${statusLabel(app.status)}</span><span>${app.slug}</span></div></article>`).join("");
   $("#users-body").innerHTML = state.users.map((user) => `<tr><td><strong>${user.displayName || "Sem nome"}</strong>${user.isOwner ? " · Proprietário" : ""}</td><td>${user.email || "—"}</td><td>${roleLabel(user.isOwner ? "owner" : user.role)}</td><td>${user.institutionName || "Acesso global"}</td><td><span class="status">${statusLabel(user.status)}</span></td></tr>`).join("");
   renderInvitations();
+  renderAccessAuthorizations();
   renderIdentities();
   renderLicenses();
   renderAudit();
@@ -102,10 +103,18 @@ function renderAll() {
   $("#identity-provider").innerHTML = state.identityProviders.map((item) => `<option value="${item.slug}">${item.name} · ${item.protocol.toUpperCase()} (${statusLabel(item.status)})</option>`).join("");
   $("#invitation-institution").innerHTML = state.institutions.map((item) => `<option value="${item.id}">${item.name}</option>`).join("");
   $("#license-apps").innerHTML = state.applications.map((app) => `<label><input type="checkbox" name="application" value="${app.slug}">${app.name}</label>`).join("");
+  $("#access-apps").innerHTML = state.applications.map((app) => `<label><input type="checkbox" name="access-application" value="${app.slug}">${app.name}</label>`).join("");
   const expiry = new Date(); expiry.setFullYear(expiry.getFullYear() + 1);
   $("#license-expiration").value = expiry.toISOString().slice(0, 10);
   const invitationExpiry = new Date(); invitationExpiry.setDate(invitationExpiry.getDate() + 7);
   $("#invitation-expiration").value = invitationExpiry.toISOString().slice(0, 10);
+  $("#access-expiration").value = expiry.toISOString().slice(0, 10);
+}
+
+function renderAccessAuthorizations() {
+  $("#accesses-empty").classList.toggle("hidden", state.accessAuthorizations.length > 0);
+  $("#accesses-body").innerHTML = state.accessAuthorizations.map((item) => `<tr><td><strong>${item.displayName}</strong><br><span>${item.email || "Sem e-mail"}</span></td><td>${item.applications || "—"}</td><td>${formatDate(item.expiresAt, false)}</td><td>${formatDate(item.lastUsedAt)}</td><td><span class="status ${item.status}">${statusLabel(item.status)}</span></td><td>${item.status === "active" ? `<button class="text-button revoke-access" data-id="${item.id}" type="button">Revogar</button>` : ""}</td></tr>`).join("");
+  $$(".revoke-access").forEach((button) => button.addEventListener("click", () => revokeAccess(button.dataset.id)));
 }
 
 function renderInvitations() {
@@ -147,6 +156,38 @@ async function issueLicense(event) {
     $("#license-dialog").close();
     renderAll(); selectView("licenses"); toast("Licença emitida e registrada na auditoria.");
   } catch (error) { $("#license-error").textContent = `Não foi possível emitir: ${error.message}.`; }
+}
+
+async function createAccessAuthorization(event) {
+  event.preventDefault();
+  if (event.submitter?.value === "cancel") return $("#access-dialog").close();
+  const appSlugs = $$('input[name="access-application"]:checked').map((input) => input.value);
+  if (!appSlugs.length) return $("#access-error").textContent = "Selecione pelo menos uma ferramenta.";
+  $("#access-error").textContent = "";
+  try {
+    const created = await api("/access-authorizations", { method: "POST", body: JSON.stringify({
+      displayName: $("#access-display-name").value,
+      email: $("#access-email").value || null,
+      appSlugs,
+      expiresAt: new Date(`${$("#access-expiration").value}T23:59:59`).toISOString()
+    }) });
+    state.accessAuthorizations = await api("/access-authorizations");
+    $("#access-dialog").close();
+    $("#access-form").reset();
+    $("#access-code").textContent = created.accessCode;
+    renderAll(); selectView("accesses");
+    $("#access-code-dialog").showModal();
+  } catch (error) { $("#access-error").textContent = `Não foi possível liberar o acesso: ${error.message}.`; }
+}
+
+async function revokeAccess(id) {
+  if (!confirm("Revogar este código pessoal? A pessoa perderá o acesso pelo ClassAtrium.")) return;
+  try {
+    await api(`/access-authorizations/${encodeURIComponent(id)}/revoke`, { method: "POST", body: "{}" });
+    state.accessAuthorizations = await api("/access-authorizations");
+    renderAccessAuthorizations();
+    toast("Acesso revogado.");
+  } catch { toast("Não foi possível revogar o acesso."); }
 }
 
 async function createInvitation(event) {
@@ -249,9 +290,12 @@ function toast(message) { const node = $("#toast"); node.textContent = message; 
 $$('.tab').forEach((tab) => tab.addEventListener("click", () => selectView(tab.dataset.view)));
 $$('[data-go]').forEach((button) => button.addEventListener("click", () => selectView(button.dataset.go)));
 $("#open-license-dialog").addEventListener("click", () => $("#license-dialog").showModal());
+$("#open-access-dialog").addEventListener("click", () => $("#access-dialog").showModal());
 $("#open-invitation-dialog").addEventListener("click", () => $("#invitation-dialog").showModal());
 $("#open-identity-dialog").addEventListener("click", () => $("#identity-dialog").showModal());
 $("#license-form").addEventListener("submit", issueLicense);
+$("#access-form").addEventListener("submit", createAccessAuthorization);
+$("#copy-access-code").addEventListener("click", async () => { await navigator.clipboard.writeText($("#access-code").textContent); toast("Código copiado."); });
 $("#invitation-form").addEventListener("submit", createInvitation);
 $("#license-subject-type").addEventListener("change", toggleLicenseSubject);
 $("#accept-invitation-form").addEventListener("submit", acceptInvitation);

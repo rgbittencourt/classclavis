@@ -24,6 +24,7 @@ function fakeD1() {
           return {
             async run() { return { success: true, values }; },
             async first() {
+              if (sql.includes("FROM access_authorizations")) return { id: "access_test", userId: "user_pilot", userStatus: "active" };
               if (sql.includes("FROM users")) return { id: values[0], displayName: "Prof. Rogério Bittencourt", status: "active", isOwner: 1 };
               return null;
             },
@@ -42,11 +43,27 @@ function fakeD1() {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.14.0");
+  assert.equal(health.version, "0.15.0");
   assert.equal(health.mode, "cloudflare-homologation");
   const jwks = await (await route(new Request("https://classclavis.example/api/v1/jwks"), env)).json();
   assert.equal(jwks.keys[0].kid, health.signingKeyId);
   assert.equal(jwks.keys[0].d, undefined);
+});
+
+test("usuário autorizado troca código pessoal por sessão curta do Atrium", async () => {
+  const env = environment();
+  const response = await route(new Request("https://classclavis.example/api/v1/sessions/user", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: "https://atrium.example" },
+    body: JSON.stringify({ accessCode: "codigo-pessoal-de-homologacao-123456" })
+  }), env);
+  assert.equal(response.status, 201);
+  const session = await response.json();
+  assert.equal(session.tokenType, "Bearer");
+  const portal = await route(new Request("https://classclavis.example/api/v1/me/apps", {
+    headers: { Authorization: `Bearer ${session.accessToken}`, Origin: "https://atrium.example" }
+  }), env);
+  assert.equal(portal.status, 200);
 });
 
 test("Worker autentica a sessão administrativa sem expor a chave no endereço", async () => {

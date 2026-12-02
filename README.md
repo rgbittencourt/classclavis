@@ -6,7 +6,7 @@
 
 O ClassClavis centraliza a emissão, a verificação e a auditoria das licenças técnicas do Ecossistema Digital de Aprendizagem Class.
 
-**Versão:** 0.14.0
+**Versão:** 0.15.0
 **Estado:** aplicação local e API Cloudflare em homologação isolada
 **Licença:** código-fonte disponível para consulta e uso autorizado, não comercial, sem modificações e sem redistribuição.
 
@@ -29,6 +29,13 @@ O ClassClavis centraliza a emissão, a verificação e a auditoria das licenças
 - projeção licenciada de ferramentas para o ClassAtrium, sem duplicar regras no portal.
 - botão que abre o ClassAtrium com concessão assinada, específica e válida por dez minutos.
 - chave Ed25519 persistente por segredo de ambiente e chave pública identificada.
+- liberação pessoal e independente de AVA: o proprietário escolhe a pessoa, as ferramentas e a validade, e entrega um código exibido uma única vez.
+
+## Limite de responsabilidade
+
+O ClassClavis responde somente por **quem pode acessar quais ferramentas e até quando**. Ele não exige Moodle e não administra AVA, salas, turmas, aulas, avaliações, notas, anotações ou relatórios pedagógicos. Essas responsabilidades pertencem às aplicações especializadas do ecossistema.
+
+O código pessoal é trocado por uma concessão assinada de curta duração para o ClassAtrium. No banco de dados fica somente o hash irreversível do código, além da validade, situação e data do último uso.
 
 ## Princípio de segurança
 
