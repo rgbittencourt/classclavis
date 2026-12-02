@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.17.2] - 2026-12-02
+
+### Corrigido
+
+- versão do próprio ClassClavis sincronizada no catálogo e na API pública.
+
 ## [0.17.1] - 2026-12-02
 
 ### Corrigido
