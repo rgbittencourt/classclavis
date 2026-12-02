@@ -43,7 +43,7 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   const cors = corsHeaders(request, allowedOrigins);
   if (request.method === "OPTIONS") return sendEmpty(response, cors ? 204 : 403, cors || {});
   if (url.pathname === "/api/v1/health") return sendJson(response, 200, {
-    status: "ok", version: "0.17.2", mode: "local-homologation",
+    status: "ok", version: "0.18.0", mode: "local-homologation",
     signingKeyMode: portalConfig.mode, signingKeyId: portalConfig.keyId
   }, cors);
   if (request.method === "GET" && url.pathname === "/api/v1/jwks") {
@@ -121,6 +121,14 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   }
   const importMembersMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/campuses\/([^/]+)\/members\/import$/);
   if(importMembersMatch){try{return sendJson(response,200,repository.importCampusMembers(decodeURIComponent(importMembersMatch[1]),await readJson(request)));}catch(error){return sendJson(response,400,{error:error.message});}}
+  const importInstitutionMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/institutions\/([^/]+)\/members\/import$/);
+  if(importInstitutionMatch){try{return sendJson(response,200,repository.importInstitutionMembers(decodeURIComponent(importInstitutionMatch[1]),await readJson(request)));}catch(error){return sendJson(response,400,{error:error.message});}}
+  const updateInstitutionMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/institutions\/([^/]+)\/update$/);
+  if(updateInstitutionMatch){try{return sendJson(response,200,repository.updateInstitution(decodeURIComponent(updateInstitutionMatch[1]),await readJson(request)));}catch(error){return sendJson(response,400,{error:error.message});}}
+  const updateCampusMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/campuses\/([^/]+)\/update$/);
+  if(updateCampusMatch){try{return sendJson(response,200,repository.updateCampus(decodeURIComponent(updateCampusMatch[1]),await readJson(request)));}catch(error){return sendJson(response,400,{error:error.message});}}
+  const updateUserMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/users\/([^/]+)\/update$/);
+  if(updateUserMatch){try{return sendJson(response,200,repository.updateUser(decodeURIComponent(updateUserMatch[1]),await readJson(request)));}catch(error){return sendJson(response,400,{error:error.message});}}
   if (request.method === "POST" && url.pathname === "/api/v1/access-authorizations") {
     try { return sendJson(response,201,repository.createAccessAuthorization(await readJson(request))); }
     catch(error) { return sendJson(response,400,{error:error.message}); }
@@ -144,8 +152,14 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   }
   const revokeAccessMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/access-authorizations\/([^/]+)\/revoke$/);
   if(revokeAccessMatch){try{return sendJson(response,200,repository.revokeAccessAuthorization(decodeURIComponent(revokeAccessMatch[1])));}catch(error){return sendJson(response,400,{error:error.message});}}
+  const updateAccessMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/access-authorizations\/([^/]+)\/update$/);
+  if(updateAccessMatch){try{return sendJson(response,200,repository.updateAccessAuthorization(decodeURIComponent(updateAccessMatch[1]),await readJson(request)));}catch(error){return sendJson(response,400,{error:error.message});}}
   const revokeLicenseMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/licenses\/([^/]+)\/revoke$/);
   if(revokeLicenseMatch){try{return sendJson(response,200,repository.revokeLicense(decodeURIComponent(revokeLicenseMatch[1])));}catch(error){return sendJson(response,400,{error:error.message});}}
+  const updateLicenseMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/licenses\/([^/]+)\/update$/);
+  if(updateLicenseMatch){try{return sendJson(response,200,repository.updateLicense(decodeURIComponent(updateLicenseMatch[1]),await readJson(request)));}catch(error){return sendJson(response,400,{error:error.message});}}
+  const unlinkIdentityMatch=request.method==="POST"&&url.pathname.match(/^\/api\/v1\/external-identities\/([^/]+)\/revoke$/);
+  if(unlinkIdentityMatch){try{return sendJson(response,200,repository.unlinkExternalIdentity(decodeURIComponent(unlinkIdentityMatch[1])));}catch(error){return sendJson(response,400,{error:error.message});}}
   sendJson(response, 404, { error: "not_found" });
 }
 
@@ -243,7 +257,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const host = process.env.HOST || "127.0.0.1";
   const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
   server.listen(port, host, () => {
-    console.log(`ClassClavis v0.17.2 em http://${host}:${port}/#token=${token}`);
+    console.log(`ClassClavis v0.18.0 em http://${host}:${port}/#token=${token}`);
     console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
   });
 }

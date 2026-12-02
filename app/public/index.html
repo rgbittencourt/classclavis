@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14233f">
   <title>ClassClavis — Administração de acessos</title>
-  <link rel="icon" href="/assets/icon-192.png?v=0.17.2" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/icon-192.png?v=0.17.2">
+  <link rel="icon" href="/assets/icon-192.png?v=0.18.0" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png?v=0.18.0">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/v050.css">
-  <link rel="stylesheet" href="/class-standard.css?v=0.17.2">
+  <link rel="stylesheet" href="/class-standard.css?v=0.18.0">
 </head>
 <body>
   <header class="topbar">
@@ -102,7 +102,7 @@
       <section id="view-overview" class="view active" aria-labelledby="overview-title">
         <div class="section-heading">
           <div><p class="eyebrow">PANORAMA</p><h2 id="overview-title">Governança preparada para homologação</h2></div>
-          <span class="version-pill">ClassClavis v0.17.2</span>
+          <span class="version-pill">ClassClavis v0.18.0</span>
         </div>
         <div id="metrics" class="metrics" aria-live="polite"></div>
         <div class="two-columns">
@@ -120,7 +120,7 @@
       <section id="view-institutions" class="view" aria-labelledby="institutions-title">
         <div class="section-heading"><div><p class="eyebrow">ESCOPO COLETIVO</p><h2 id="institutions-title">Instituições e câmpus</h2></div><button id="open-institution-dialog" class="primary-button" type="button">+ Acrescentar instituição</button></div>
         <p class="section-copy">Cadastrar uma instituição apenas cria o grupo. Para liberar ferramentas a todos os membros ativos dela, emita depois uma licença institucional. Pessoas entram nesse grupo por convite.</p>
-        <div class="panel table-wrap"><table><thead><tr><th>Instituição</th><th>Domínios reconhecidos</th><th>Câmpus</th><th>Membros</th><th>Situação</th></tr></thead><tbody id="institutions-body"></tbody></table></div>
+        <div class="panel table-wrap"><table><thead><tr><th>Instituição</th><th>Domínios reconhecidos</th><th>Câmpus</th><th>Membros</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="institutions-body"></tbody></table></div>
       </section>
 
       <section id="view-campuses" class="view" aria-labelledby="campuses-title">
@@ -138,7 +138,7 @@
       <section id="view-users" class="view" aria-labelledby="users-title">
         <div class="section-heading"><div><p class="eyebrow">PESSOAS AUTORIZADAS</p><h2 id="users-title">Proprietário e usuários do Atrium</h2></div><button class="primary-button" data-go="accesses" type="button">+ Liberar acesso</button></div>
         <p class="section-copy">O proprietário global tem todos os privilégios sem prazo ou cadastro adicional. As demais pessoas aparecem quando recebem um acesso ao Atrium.</p>
-        <div class="panel table-wrap"><table><thead><tr><th>Pessoa</th><th>E-mail</th><th>Papel</th><th>Instituição</th><th>Situação</th></tr></thead><tbody id="users-body"></tbody></table></div>
+        <div class="panel table-wrap"><table><thead><tr><th>Pessoa</th><th>E-mail</th><th>Papel</th><th>Instituição / câmpus</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="users-body"></tbody></table></div>
       </section>
 
       <section id="view-accesses" class="view" aria-labelledby="accesses-title">
@@ -150,19 +150,19 @@
       <section id="view-invitations" class="view" aria-labelledby="invitations-title">
         <div class="section-heading"><div><p class="eyebrow">ENTRADA CONTROLADA</p><h2 id="invitations-title">Convites de acesso</h2></div><button id="open-invitation-dialog" class="primary-button" type="button">+ Criar convite</button></div>
         <p class="section-copy">O convite cadastra uma pessoa na instituição e no papel escolhidos. Não libera ferramentas sozinho: o acesso vem de uma licença individual, institucional ou de um acesso direto ao Atrium.</p>
-        <div class="panel table-wrap"><table><thead><tr><th>Destinatário</th><th>Instituição</th><th>Papel</th><th>Validade</th><th>Situação</th></tr></thead><tbody id="invitations-body"></tbody></table><p id="invitations-empty" class="empty-state">Nenhum convite criado.</p></div>
+        <div class="panel table-wrap"><table><thead><tr><th>Destinatário</th><th>Instituição / câmpus</th><th>Papel</th><th>Validade</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="invitations-body"></tbody></table><p id="invitations-empty" class="empty-state">Nenhum convite criado.</p></div>
       </section>
 
       <section id="view-identities" class="view" aria-labelledby="identities-title">
         <div class="section-heading"><div><p class="eyebrow">IDENTIDADE CONFIÁVEL</p><h2 id="identities-title">Vínculos externos</h2></div><button id="open-identity-dialog" class="primary-button" type="button">+ Vincular identidade</button></div>
         <p class="section-copy">Função opcional para reconhecer a mesma pessoa por um sistema externo, como OIDC ou LTI. O ClassClavis não depende de Moodle: o identificador original nunca aparece e somente um hash irreversível é preservado.</p>
-        <div class="panel table-wrap"><table><thead><tr><th>Pessoa</th><th>Provedor</th><th>Impressão digital</th><th>Última identificação</th></tr></thead><tbody id="identities-body"></tbody></table><p id="identities-empty" class="empty-state">Nenhuma identidade externa vinculada.</p></div>
+        <div class="panel table-wrap"><table><thead><tr><th>Pessoa</th><th>Provedor</th><th>Impressão digital</th><th>Última identificação</th><th>Ações</th></tr></thead><tbody id="identities-body"></tbody></table><p id="identities-empty" class="empty-state">Nenhuma identidade externa vinculada.</p></div>
       </section>
 
       <section id="view-licenses" class="view" aria-labelledby="licenses-title">
         <div class="section-heading"><div><p class="eyebrow">CONCESSÕES</p><h2 id="licenses-title">Licenças emitidas</h2></div><button id="open-license-dialog" class="primary-button" type="button">+ Emitir licença</button></div>
         <p class="section-copy">Uma licença individual libera ferramentas para uma pessoa. Uma licença institucional libera as ferramentas para todos os membros ativos daquela instituição, até a data definida. O proprietário global não precisa de licença.</p>
-        <div class="panel table-wrap"><table><thead><tr><th>Licença</th><th>Escopo</th><th>Ferramentas</th><th>Validade</th><th>Situação</th></tr></thead><tbody id="licenses-body"></tbody></table><p id="licenses-empty" class="empty-state">Nenhuma licença emitida.</p></div>
+        <div class="panel table-wrap"><table><thead><tr><th>Licença</th><th>Escopo</th><th>Ferramentas</th><th>Validade</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="licenses-body"></tbody></table><p id="licenses-empty" class="empty-state">Nenhuma licença emitida.</p></div>
       </section>
 
       <section id="view-audit" class="view" aria-labelledby="audit-title">
@@ -227,11 +227,39 @@
       <div class="dialog-heading"><div><p class="eyebrow">LISTA DO CÂMPUS</p><h2>Importar membros</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit" formnovalidate>×</button></div>
       <p id="import-campus-name" class="section-copy"></p>
       <label>Arquivo CSV UTF-8<input id="members-csv" type="file" accept=".csv,text/csv"></label>
-      <a id="download-csv-template" class="text-button" download="modelo-docentes-campus.csv" href="data:text/csv;charset=utf-8,nome%2Cemail%2Cpapel%0AProf.%20Maria%2Cmaria%40instituicao.edu.br%2Cteacher">Baixar modelo CSV</a>
-      <label>Ou cole os dados<textarea id="members-csv-text" rows="8" placeholder="nome,email,papel&#10;Prof. Maria,maria@instituicao.edu.br,teacher"></textarea></label>
-      <p class="privacy-note">Papéis aceitos: teacher, student, campus_manager e auditor. A importação é uma aprovação expressa do proprietário.</p>
+      <a id="download-csv-template" class="text-button" download="modelo-membros.csv" href="data:text/csv;charset=utf-8,nome%2Cemail%2Cpapel%0AProf.%20Maria%2Cmaria%40instituicao.edu.br%2Cprofessor">Baixar modelo CSV</a>
+      <label>Ou cole os dados<textarea id="members-csv-text" rows="8" placeholder="nome,email,papel&#10;Prof. Maria,maria@instituicao.edu.br,professor"></textarea></label>
+      <p class="privacy-note">Papéis: professor, estudante, gestor_campus, gestor_instituicao e auditor. Os termos antigos em inglês continuam aceitos.</p>
       <p id="import-members-error" class="form-error" role="alert"></p>
       <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit" formnovalidate>Cancelar</button><button class="primary-button" value="default" type="submit">Validar e importar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="manage-dialog">
+    <form id="manage-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">ADMINISTRAÇÃO</p><h2 id="manage-title">Editar cadastro</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit" formnovalidate>×</button></div>
+      <input id="manage-type" type="hidden"><input id="manage-id" type="hidden">
+      <label id="manage-name-label">Nome<input id="manage-name" minlength="2" maxlength="180"></label>
+      <label id="manage-email-label" class="hidden">E-mail<input id="manage-email" type="email"></label>
+      <label id="manage-domains-label" class="hidden">Domínios de e-mail<input id="manage-domains" placeholder="ifsc.edu.br"></label>
+      <label id="manage-institution-label" class="hidden">Instituição<select id="manage-institution"></select></label>
+      <label id="manage-campus-label" class="hidden">Câmpus<select id="manage-campus"><option value="">Sem câmpus específico</option></select></label>
+      <label id="manage-role-label" class="hidden">Papel<select id="manage-role"><option value="professor">Professor(a)</option><option value="estudante">Estudante</option><option value="gestor_instituicao">Gestor(a) da instituição</option><option value="gestor_campus">Gestor(a) de câmpus</option><option value="auditor">Auditor(a)</option></select></label>
+      <label>Situação<select id="manage-status"><option value="active">Ativo</option><option value="suspended">Suspenso</option></select></label>
+      <p class="privacy-note">Suspender preserva o histórico e interrompe novas autorizações. Nenhum registro de auditoria será apagado.</p>
+      <p id="manage-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit" formnovalidate>Cancelar</button><button class="primary-button" value="default" type="submit">Salvar alterações</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="grant-edit-dialog">
+    <form id="grant-edit-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">CONCESSÃO ATIVA</p><h2 id="grant-edit-title">Alterar autorização</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit" formnovalidate>×</button></div>
+      <input id="grant-edit-type" type="hidden"><input id="grant-edit-id" type="hidden">
+      <fieldset><legend>Ferramentas autorizadas</legend><div id="grant-edit-apps" class="check-grid"></div></fieldset>
+      <label>Válida até<input id="grant-edit-expiration" type="date" required></label>
+      <p id="grant-edit-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button class="secondary-button" value="cancel" type="submit" formnovalidate>Cancelar</button><button class="primary-button" value="default" type="submit">Salvar alterações</button></div>
     </form>
   </dialog>
 
@@ -263,7 +291,7 @@
       <label>E-mail institucional<input id="invitation-email" type="email" autocomplete="off" required placeholder="nome@instituicao.edu.br"></label>
       <label>Instituição<select id="invitation-institution" required></select></label>
       <label>Câmpus (opcional)<select id="invitation-campus"><option value="">Sem câmpus específico</option></select></label>
-      <label>Papel<select id="invitation-role" required><option value="teacher">Professor(a)</option><option value="student">Estudante</option><option value="institution_admin">Administrador(a) institucional</option><option value="campus_manager">Gestor(a) de câmpus</option><option value="auditor">Auditor(a)</option></select></label>
+      <label>Papel<select id="invitation-role" required><option value="professor">Professor(a)</option><option value="estudante">Estudante</option><option value="gestor_instituicao">Gestor(a) institucional</option><option value="gestor_campus">Gestor(a) de câmpus</option><option value="auditor">Auditor(a)</option></select></label>
       <label>Convite válido até<input id="invitation-expiration" type="date" required></label>
       <p class="privacy-note">Esta homologação não envia e-mails. O código será mostrado uma única vez para conferência.</p>
       <p id="invitation-error" class="form-error" role="alert"></p>
@@ -293,7 +321,7 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <footer class="site-footer" aria-label="Créditos de desenvolvimento e identificação institucional"><div class="studio-footer-inner"><div class="studio-footer-line"><div class="studio-footer-institution"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/ifsc-institutional-mark.png" alt="Logotipo do IFSC" width="22" height="26"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis–Continente</span></div><span class="studio-footer-sep studio-footer-s1" aria-hidden="true"></span><div class="studio-footer-credit"><span class="studio-footer-kicker">Desenvolvido pelo</span> <strong>Prof. Rogério Bittencourt</strong></div><div class="studio-footer-signature"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/inovalab-signature.png" alt="Logotipo do INOVALAB" width="66" height="26"></div><span class="studio-footer-sep studio-footer-s2" aria-hidden="true"></span><p class="studio-footer-meta"><span class="studio-footer-ecosystem-copy">O <span class="studio-footer-wordmark">Class<em class="studio-footer-app">Clavis</em></span> integra o Ecossistema Digital de Aprendizagem <em class="studio-footer-ecosystem-name">Class</em> · </span><em class="semver" title="Versionamento Semântico: MAIOR.MENOR.CORREÇÃO">v0.17.2</em> <a href="https://github.com/rgbittencourt/classclavis" target="_blank" rel="noopener noreferrer" title="github.com/rgbittencourt/classclavis">GitHub ↗</a></p></div></div></footer>
-  <script type="module" src="/app.js?v=0.17.2"></script>
+  <footer class="site-footer" aria-label="Créditos de desenvolvimento e identificação institucional"><div class="studio-footer-inner"><div class="studio-footer-line"><div class="studio-footer-institution"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/ifsc-institutional-mark.png" alt="Logotipo do IFSC" width="22" height="26"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis–Continente</span></div><span class="studio-footer-sep studio-footer-s1" aria-hidden="true"></span><div class="studio-footer-credit"><span class="studio-footer-kicker">Desenvolvido pelo</span> <strong>Prof. Rogério Bittencourt</strong></div><div class="studio-footer-signature"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/inovalab-signature.png" alt="Logotipo do INOVALAB" width="66" height="26"></div><span class="studio-footer-sep studio-footer-s2" aria-hidden="true"></span><p class="studio-footer-meta"><span class="studio-footer-ecosystem-copy">O <span class="studio-footer-wordmark">Class<em class="studio-footer-app">Clavis</em></span> integra o Ecossistema Digital de Aprendizagem <em class="studio-footer-ecosystem-name">Class</em> · </span><em class="semver" title="Versionamento Semântico: MAIOR.MENOR.CORREÇÃO">v0.18.0</em> <a href="https://github.com/rgbittencourt/classclavis" target="_blank" rel="noopener noreferrer" title="github.com/rgbittencourt/classclavis">GitHub ↗</a></p></div></div></footer>
+  <script type="module" src="/app.js?v=0.18.0"></script>
 </body>
 </html>

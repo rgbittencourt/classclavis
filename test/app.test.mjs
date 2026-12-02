@@ -147,6 +147,37 @@ test("licença de câmpus alcança apenas membros importados naquela unidade", (
   db.close();
 });
 
+test("importação institucional aceita papéis em português sem exigir câmpus", () => {
+  const db=openDatabase(":memory:");const repo=createRepository(db);
+  const result=repo.importInstitutionMembers("inst_ifsc",{members:[{name:"Professora Institucional",email:"prof.institucional@ifsc.edu.br",role:"professor"},{name:"Gestora",email:"gestora@ifsc.edu.br",role:"gestor_instituicao"}]});
+  assert.equal(result.created,2);assert.equal(result.campusId,null);
+  const roles=repo.users().filter((item)=>item.email?.endsWith("@ifsc.edu.br")&&!item.isOwner).map((item)=>item.role).sort();
+  assert.deepEqual(roles,["institution_admin","teacher"]);
+  db.close();
+});
+
+test("suspensão administrativa corta herança sem apagar histórico", () => {
+  const db=openDatabase(":memory:");const repo=createRepository(db);
+  repo.importInstitutionMembers("inst_ifsc",{members:[{name:"Pessoa Suspensa",email:"suspensa@ifsc.edu.br",role:"professor"}]});
+  const person=repo.users().find((item)=>item.email==="suspensa@ifsc.edu.br");
+  repo.issueInstitutionLicense({institutionId:"inst_ifsc",appSlugs:["classatrium"],expiresAt:new Date(Date.now()+86400000).toISOString()});
+  assert.equal(repo.portalForUser(person.id).applications.length,1);
+  repo.updateInstitution("inst_ifsc",{name:"Instituto Federal de Santa Catarina",domains:"ifsc.edu.br",status:"suspended"});
+  assert.equal(repo.portalForUser(person.id).applications.length,0);
+  assert.throws(()=>repo.updateUser("user_owner_rogerio",{displayName:"Outro",email:"outro@ifsc.edu.br",status:"suspended",role:"professor",institutionId:"inst_ifsc"}),/owner_is_protected/);
+  db.close();
+});
+
+test("licença ativa pode trocar ferramentas e validade com auditoria", () => {
+  const db=openDatabase(":memory:");const repo=createRepository(db);
+  const issued=repo.issueInstitutionLicense({institutionId:"inst_ifsc",appSlugs:["classatrium"],expiresAt:new Date(Date.now()+86400000).toISOString()});
+  repo.updateLicense(issued.id,{appSlugs:["classsaga","classnotlibro"],expiresAt:new Date(Date.now()+172800000).toISOString()});
+  const updated=repo.licenses().find((item)=>item.id===issued.id);
+  assert.equal(updated.entitlements,2);assert.match(updated.applicationSlugs,/classsaga/);
+  assert.equal(repo.auditEvents().some((event)=>event.eventType==="license_updated"),true);
+  db.close();
+});
+
 test("identidade Moodle guarda somente hash e resolve a pessoa ativa", () => {
   const db = openDatabase(":memory:");
   const repo = createRepository(db);
@@ -185,7 +216,7 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     });
     assert.equal(deniedPreflight.status, 403);
     const health = await (await fetch(`${base}/api/v1/health`)).json();
-    assert.equal(health.version, "0.17.2");
+    assert.equal(health.version, "0.18.0");
     assert.equal(health.signingKeyMode, "ephemeral");
     const jwks = await (await fetch(`${base}/api/v1/jwks`)).json();
     assert.equal(jwks.keys.length, 1);

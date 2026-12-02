@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.17.2
+  version: 0.18.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -103,11 +103,31 @@ paths:
           schema: { type: string }
       responses:
         '200': { description: Resumo de criados, atualizados e rejeitados. }
+  /institutions/{institutionId}/members/import:
+    post:
+      summary: Importa membros para a instituição inteira, sem exigir câmpus.
+      responses:
+        '200': { description: Resumo de criados, atualizados e rejeitados. }
+  /institutions/{institutionId}/update:
+    post:
+      summary: Corrige nome e domínios ou suspende/reativa uma instituição.
+      responses:
+        '200': { description: Instituição alterada e ação auditada. }
+  /campuses/{campusId}/update:
+    post:
+      summary: Corrige nome ou suspende/reativa um câmpus.
+      responses:
+        '200': { description: Câmpus alterado e ação auditada. }
   /users:
     get:
       summary: Lista pessoas e vínculos dentro do escopo do proprietário.
       responses:
         '200': { description: Lista de pessoas e vínculos. }
+  /users/{userId}/update:
+    post:
+      summary: Corrige vínculo e dados ou suspende/reativa uma pessoa não proprietária.
+      responses:
+        '200': { description: Pessoa alterada e ação auditada. }
   /identity-providers:
     get:
       summary: Lista provedores de identidade configurados para homologação.
@@ -143,6 +163,11 @@ paths:
       responses:
         '200': { description: Pessoa ativa correspondente. }
         '404': { description: Identidade ausente ou pessoa inativa. }
+  /external-identities/{identityId}/revoke:
+    post:
+      summary: Desvincula uma identidade externa preservando a auditoria.
+      responses:
+        '200': { description: Identidade desvinculada. }
   /applications:
     get:
       summary: Lista as ferramentas e a quantidade de recursos catalogados.
@@ -173,6 +198,11 @@ paths:
           schema: { type: string }
       responses:
         '200': { description: Licença revogada. }
+  /licenses/{licenseId}/update:
+    post:
+      summary: Altera ferramentas e validade de uma licença ativa sem mudar seu escopo.
+      responses:
+        '200': { description: Licença alterada e auditada. }
   /invitations:
     get:
       summary: Lista convites e estados sem expor os códigos brutos.
@@ -250,7 +280,7 @@ components:
         email: { type: string, format: email }
         institutionId: { type: string }
         campusId: { type: string }
-        role: { type: string, enum: [institution_admin, campus_manager, teacher, student, auditor] }
+        role: { type: string, enum: [gestor_instituicao, gestor_campus, professor, estudante, auditor, institution_admin, campus_manager, teacher, student] }
         expiresAt: { type: string, format: date-time }
     AccessRequest:
       type: object

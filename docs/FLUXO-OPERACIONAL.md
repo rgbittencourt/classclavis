@@ -20,7 +20,7 @@ Uma instituição é um agrupador administrativo. Cadastrá-la não concede aces
 Fluxo coletivo:
 
 1. cadastrar a instituição e, opcionalmente, seu primeiro câmpus;
-2. convidar pessoas para que se tornem membros ativos;
+2. convidar pessoas ou importar a lista institucional em CSV para que se tornem membros ativos;
 3. emitir uma licença institucional escolhendo as ferramentas e a validade;
 4. todos os membros ativos passam a receber essas ferramentas no ClassAtrium.
 
@@ -31,6 +31,18 @@ Domínios como `ifsc.edu.br` ou `ifsul.edu.br` ajudam a classificar e validar o 
 Cada câmpus pertence a uma instituição e pode ter sua própria lista de docentes, estudantes e gestores. Uma licença de câmpus não alcança outros câmpus da mesma instituição.
 
 A importação usa CSV UTF-8 com as colunas `nome,email,papel`. CSV foi escolhido por ser portátil, auditável, compatível com Excel/LibreOffice/Google Planilhas e por não carregar macros ou fórmulas. Arquivos XLSX devem ser salvos como **CSV UTF-8** antes da importação.
+
+Papéis aceitos em português:
+
+- `professor`;
+- `estudante`;
+- `gestor_campus`;
+- `gestor_instituicao`;
+- `auditor`.
+
+Por compatibilidade, também são aceitos `teacher`, `student`, `campus_manager` e `institution_admin`.
+
+Na importação institucional, o vínculo não recebe câmpus. Na importação de um câmpus, todas as pessoas válidas ficam vinculadas àquela unidade.
 
 ## Ferramentas
 
@@ -92,3 +104,15 @@ A auditoria não armazena senhas, códigos em texto aberto, conteúdo pedagógic
 - acesso revogado, vencido ou inexistente é recusado;
 - apenas o proprietário global administra concessões;
 - links diretos de ferramentas públicas não substituem proteção interna de recursos sensíveis.
+
+## Operações administrativas
+
+- **Instituições:** editar nome e domínios; suspender ou reativar; importar lista institucional.
+- **Câmpus:** editar nome; suspender ou reativar; importar lista própria.
+- **Pessoas:** corrigir nome e e-mail; alterar instituição, câmpus e papel; suspender ou reativar. O proprietário não pode ser alterado nem suspenso.
+- **Convites:** usar como modelo, revogar e criar outro. Um convite já compartilhado não é alterado silenciosamente.
+- **Acessos ao Atrium:** alterar ferramentas e validade ou revogar.
+- **Identidades externas:** vincular ou desvincular. O conteúdo original do identificador nunca é exibido.
+- **Licenças:** alterar ferramentas e validade ou revogar. O escopo não muda; para trocar pessoa, câmpus ou instituição, revogue e emita outra.
+
+Suspensão e revogação preservam registros de auditoria. Exclusão física é reservada para rotinas técnicas de proteção de dados e não é uma operação cotidiana da interface.

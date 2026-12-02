@@ -2,6 +2,22 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.18.0] - 2026-12-02
+
+### Adicionado
+
+- edição e suspensão de instituições, câmpus e pessoas, com proteção absoluta do proprietário;
+- importação CSV para instituição inteira ou câmpus específico;
+- papéis em português no CSV e na interface, com compatibilidade retroativa;
+- alteração de ferramentas e validade de acessos pessoais e licenças;
+- desvinculação auditada de identidades externas;
+- ações administrativas e situações explícitas em todas as tabelas.
+
+### Segurança
+
+- suspender instituição ou câmpus interrompe licenças herdadas sem apagar o histórico;
+- convites compartilhados permanecem imutáveis: devem ser revogados e recriados a partir do modelo.
+
 ## [0.17.2] - 2026-12-02
 
 ### Corrigido
