@@ -1,5 +1,11 @@
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
+const APPLICATION_CAPABILITIES = Object.freeze({
+  classatrium: ["portal.read"],
+  classnotlibro: ["state.read", "annotation.own"],
+  classauthor: ["app.launch"], classatelier: ["app.launch"], classacervo: ["app.launch"],
+  classpuente: ["app.launch"], classsaga: ["app.launch"], classclavis: ["app.launch"]
+});
 
 export default {
   async fetch(request, env) {
@@ -18,7 +24,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.24.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
+    return json({ status: "ok", version: "0.24.1", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -570,6 +576,10 @@ async function issueApplicationGrant(env, userId, body, keys) {
   if (!licensed) {
     await audit(env.DB, { actorUserId: userId, eventType: "resource_access_checked", decision: "denied", reason: "application_not_licensed", resourceType: app, resourceId: body.resourceId || null });
     return { allowed: false, wouldAllow: false, reason: "application_not_licensed", mode: "enforce" };
+  }
+  if (!(APPLICATION_CAPABILITIES[app] || []).includes(capability)) {
+    await audit(env.DB, { actorUserId: userId, eventType: "resource_access_checked", decision: "denied", reason: "capability_not_allowed", resourceType: app, resourceId: body.resourceId || null });
+    return { allowed: false, wouldAllow: false, reason: "capability_not_allowed", mode: "enforce" };
   }
   const issuedAt = new Date();
   const expiresAt = new Date(issuedAt.getTime() + 5 * 60 * 1000);

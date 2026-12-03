@@ -62,7 +62,7 @@ function seed(db) {
     updateLaunchUrl.run(app[3], now, app[0]);
   }
   const catalog = {
-    classauthor:["1.22.1","Planejamento e autoria pedagógica assistida."],classatelier:["1.38.2","Edição visual, composição e acabamento de aulas interativas."],classacervo:["1.7.3","Organização, publicação e preservação de cursos e materiais."],classpuente:["0.9.3","Integração assistida entre o Ecossistema Class e ambientes Moodle."],classnotlibro:["0.4.2","Anotações pessoais, destaques, post-its e escrita sobre a aula."],classsaga:["0.6.3","Relatórios pedagógicos e trajetórias de aprendizagem."],classatrium:["0.14.1","Portal de entrada para ferramentas autorizadas."],classclavis:["0.24.0","Administração de pessoas, escopos, licenças e auditoria de acesso."]
+    classauthor:["1.22.1","Planejamento e autoria pedagógica assistida."],classatelier:["1.38.2","Edição visual, composição e acabamento de aulas interativas."],classacervo:["1.7.3","Organização, publicação e preservação de cursos e materiais."],classpuente:["0.9.3","Integração assistida entre o Ecossistema Class e ambientes Moodle."],classnotlibro:["0.4.2","Anotações pessoais, destaques, post-its e escrita sobre a aula."],classsaga:["0.6.3","Relatórios pedagógicos e trajetórias de aprendizagem."],classatrium:["0.14.1","Portal de entrada para ferramentas autorizadas."],classclavis:["0.24.1","Administração de pessoas, escopos, licenças e auditoria de acesso."]
   };
   for(const [slug,[version,description]] of Object.entries(catalog)) db.prepare("UPDATE applications SET version=?,description=?,icon_url=?,updated_at=? WHERE slug=?").run(version,description,`https://rgbittencourt.github.io/classatrium/assets/apps/${slug}-icone.svg`,now,slug);
 

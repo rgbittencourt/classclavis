@@ -2,6 +2,13 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.24.1] - 2026-12-03
+
+### Segurança
+
+- capacidades emitidas passam a obedecer uma lista explícita por ferramenta;
+- uma licença do ClassNotlibro não pode solicitar capacidades administrativas ou de relatório.
+
 ## [0.24.0] - 2026-12-03
 
 ### Adicionado

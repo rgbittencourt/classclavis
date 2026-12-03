@@ -8,8 +8,8 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.24.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.24.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassClavis | `0.24.1` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.24.1` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
 | ClassAtrium | `0.14.1` | <https://rgbittencourt.github.io/classatrium/> |
 | Manual completo | `1.8.0` | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
 
@@ -105,7 +105,7 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 - ClassClavis: `29/29` testes;
 - ClassAtrium: `14/14` testes;
-- API pública `0.24.0`, assinatura, autenticação por e-mail e decisão de recurso configuradas;
+- API pública `0.24.1`, assinatura, autenticação por e-mail e decisão de recurso configuradas;
 - ClassAtrium público `0.14.1`, acesso protegido;
 - envio real pelo Resend observado em duas identidades diferentes com a mesma caixa de entrega;
 - filtragem do Atrium comprovada com conjuntos de uma e duas ferramentas;
@@ -143,7 +143,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.24.0` e o ClassAtrium em `0.14.1`. O envio real pelo Resend, o login administrativo por código de e-mail, os acessos pessoais, o ciclo institucional e o ciclo de câmpus por CSV foram comprovados ponta a ponta, inclusive após revogação. O ClassClavis já recalcula licenças no endpoint `/api/v1/authorizations/check` e emite concessões de cinco minutos limitadas à ferramenta e capacidade. O próximo passo obrigatório é integrar um backend piloto de ferramenta a esse contrato. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.24.1` e o ClassAtrium em `0.14.1`. O envio real pelo Resend, o login administrativo por código de e-mail, os acessos pessoais, o ciclo institucional e o ciclo de câmpus por CSV foram comprovados ponta a ponta, inclusive após revogação. O ClassClavis já recalcula licenças no endpoint `/api/v1/authorizations/check` e emite concessões de cinco minutos limitadas à ferramenta e capacidade. O próximo passo obrigatório é integrar um backend piloto de ferramenta a esse contrato. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 

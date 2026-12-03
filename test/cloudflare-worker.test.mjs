@@ -74,7 +74,7 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.24.0");
+  assert.equal(health.version, "0.24.1");
   assert.equal(health.resourceAuthorizationMode, "enforce");
   assert.equal(health.ownerAuthenticationMode, "email_code");
   assert.equal(health.mode, "cloudflare-homologation");
@@ -180,6 +180,11 @@ test("Worker emite concessão curta e retorna somente catálogo licenciado", asy
     body: JSON.stringify({ app: "classsaga", capability: "report.read" })
   }), env);
   assert.deepEqual(await deniedApp.json(), { allowed: false, wouldAllow: false, reason: "application_not_licensed", mode: "enforce" });
+  const deniedCapability = await route(new Request("https://classclavis.example/api/v1/authorizations/check", {
+    method: "POST", headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ app: "classatrium", capability: "report.read" })
+  }), env);
+  assert.deepEqual(await deniedCapability.json(), { allowed: false, wouldAllow: false, reason: "capability_not_allowed", mode: "enforce" });
   const denied = await route(new Request("https://classclavis.example/api/v1/me/apps", {
     headers: { Authorization: `Bearer ${session.accessToken}adulterado` }
   }), env);
