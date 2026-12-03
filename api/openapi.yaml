@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.27.2
+  version: 0.28.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -116,6 +116,13 @@ paths:
       summary: Revalida no servidor uma concessão apresentada durante o lançamento LTI.
       responses:
         '200': { description: Decisão atual, inclusive para concessões recusadas. }
+  /activity-authorizations/{authorizationId}/revoke:
+    post:
+      summary: Revoga uma concessão persistente de atividade como proprietário.
+      responses:
+        '200': { description: Concessão revogada e registrada na auditoria. }
+        '401': { description: Sessão administrativa ausente ou inválida. }
+        '404': { description: Concessão ativa não encontrada. }
   /dashboard:
     get:
       summary: Retorna os indicadores do painel administrativo.

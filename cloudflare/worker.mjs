@@ -25,7 +25,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.27.2", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
+    return json({ status: "ok", version: "0.28.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -98,8 +98,12 @@ export async function route(request, env) {
   }
   if (url.pathname === "/api/v1/activity-authorizations/verify" && request.method === "POST") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    try { return json(await verifyActivityAuthorization(env, await request.json().catch(() => ({})), keys), 200, cors); }
-    catch (error) { return json({ allowed: false, reason: error.message }, 200, cors); }
+    const body = await request.json().catch(() => ({}));
+    try { return json(await verifyActivityAuthorization(env, body, keys), 200, cors); }
+    catch (error) {
+      await audit(env.DB, { actorUserId: null, eventType: "activity_authorization_denied", decision: "denied", reason: error.message, resourceType: "classnotlibro", resourceId: String(body.resourceId || "") || null });
+      return json({ allowed: false, reason: error.message }, 200, cors);
+    }
   }
   if (url.pathname.startsWith("/api/v1/") && request.method === "GET") {
     if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
@@ -183,6 +187,17 @@ export async function route(request, env) {
     }
     await audit(env.DB, { actorUserId: "user_owner_rogerio", eventType: "access_revoked", decision: "allowed", reason: "owner_action", resourceType: "access_authorization", resourceId: id });
     return json({ id, status: "revoked" }, 200, cors);
+  }
+  const revokeActivityAuthorization = request.method === "POST" && url.pathname.match(/^\/api\/v1\/activity-authorizations\/([^/]+)\/revoke$/);
+  if (revokeActivityAuthorization) {
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
+    const id = decodeURIComponent(revokeActivityAuthorization[1]);
+    const authorization = await env.DB.prepare("SELECT id,application_slug app,resource_id resourceId FROM activity_authorizations WHERE id=? AND status='active'").bind(id).first();
+    if (!authorization) return json({ error: "active_activity_authorization_not_found" }, 404, cors);
+    const now = new Date().toISOString();
+    await env.DB.prepare("UPDATE activity_authorizations SET status='revoked',revoked_at=? WHERE id=? AND status='active'").bind(now, id).run();
+    await audit(env.DB, { actorUserId: "user_owner_rogerio", eventType: "activity_authorization_revoked", decision: "allowed", reason: "owner_action", resourceType: authorization.app, resourceId: authorization.resourceId });
+    return json({ id, status: "revoked", app: authorization.app, resourceId: authorization.resourceId }, 200, cors);
   }
   const revokeInvitation = request.method === "POST" && url.pathname.match(/^\/api\/v1\/invitations\/([^/]+)\/revoke$/);
   if (revokeInvitation) {
@@ -637,8 +652,11 @@ async function verifyActivityAuthorization(env, body, keys) {
   const payload = await verifySignedGrant(token, keys.publicKey, keys.keyId);
   if (!payload || payload.aud !== "classnotlibro" || payload.resource !== resourceId || !payload.scope?.includes("notebook.enable")) throw new Error("invalid_activity_grant");
   const now = new Date().toISOString();
-  const record = await env.DB.prepare("SELECT id,user_id userId,application_slug app,resource_id resourceId,status,expires_at expiresAt FROM activity_authorizations WHERE id=? AND status='active' AND expires_at>?").bind(payload.jti, now).first();
+  const record = await env.DB.prepare("SELECT id,user_id userId,application_slug app,resource_id resourceId,status,expires_at expiresAt FROM activity_authorizations WHERE id=?").bind(payload.jti).first();
   if (!record || record.resourceId !== resourceId) throw new Error("inactive_activity_authorization");
+  if (record.status === "revoked") throw new Error("revoked_activity_authorization");
+  if (record.status !== "active") throw new Error("inactive_activity_authorization");
+  if (record.expiresAt <= now) throw new Error("expired_activity_authorization");
   const portal = await portalForUser(env.DB, record.userId);
   if (!portal.applications.some((item) => item.slug === record.app)) throw new Error("application_not_licensed");
   await audit(env.DB, { actorUserId: record.userId, eventType: "activity_authorization_verified", decision: "allowed", reason: "active_activity_authorization", resourceType: record.app, resourceId });

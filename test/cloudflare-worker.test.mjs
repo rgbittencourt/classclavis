@@ -21,6 +21,10 @@ function fakeD1() {
   const sessions = new Map();
   const activityAuthorizations = new Map();
   return {
+    expireActivityAuthorization(id) {
+      const item = activityAuthorizations.get(id);
+      if (item) item.expiresAt = new Date(Date.now() - 60_000).toISOString();
+    },
     prepare(sql) {
       return {
         async first() {
@@ -39,12 +43,15 @@ function fakeD1() {
               if (sql.includes("UPDATE owner_login_challenges SET attempts")) { const item = challenges.get(values[0]); if (item) item.attempts += 1; }
               if (sql.includes("INSERT INTO owner_sessions")) sessions.set(values[2], { id: values[0], status: "active", expiresAt: values[4] });
               if (sql.includes("INSERT INTO activity_authorizations")) activityAuthorizations.set(values[0], { id: values[0], userId: values[1], app: values[2], resourceId: values[3], capability: values[4], status: "active", createdAt: values[5], expiresAt: values[6] });
+              if (sql.includes("UPDATE activity_authorizations SET status='revoked'")) { const item = activityAuthorizations.get(values[1]); if (item) item.status = "revoked"; }
               return { success: true, values };
             },
             async first() {
               if (sql.includes("FROM owner_login_challenges")) return challenges.get(values[0]) || null;
               if (sql.includes("FROM owner_sessions")) { const item = sessions.get(values[0]); return item && item.status === "active" && item.expiresAt > values[1] ? item : null; }
               if (sql.includes("FROM activity_authorizations") && sql.includes("user_id=?")) return [...activityAuthorizations.values()].find((item) => item.userId === values[0] && item.app === values[1] && item.resourceId === values[2] && item.capability === values[3] && item.status === "active" && item.expiresAt > values[4]) || null;
+              if (sql.includes("FROM activity_authorizations") && sql.includes("status='active'") && !sql.includes("expires_at>?")) { const item = activityAuthorizations.get(values[0]); return item && item.status === "active" ? item : null; }
+              if (sql.includes("FROM activity_authorizations") && sql.endsWith("WHERE id=?")) return activityAuthorizations.get(values[0]) || null;
               if (sql.includes("FROM activity_authorizations")) { const item = activityAuthorizations.get(values[0]); return item && item.status === "active" && item.expiresAt > values[1] ? item : null; }
               if (sql.includes("FROM access_authorizations")) return { id: "access_test", userId: "user_pilot", userStatus: "active" };
               if (sql.includes("FROM users")) return { id: values[0], displayName: "Prof. Rogério Bittencourt", status: "active", isOwner: 1 };
@@ -78,7 +85,7 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.27.2");
+  assert.equal(health.version, "0.28.0");
   assert.equal(health.resourceAuthorizationMode, "enforce");
   assert.equal(health.ownerAuthenticationMode, "email_code");
   assert.equal(health.mode, "cloudflare-homologation");
@@ -221,6 +228,13 @@ test("Worker emite e revalida concessão persistente para atividade ClassNotlibr
   assert.equal(reused.reused, true);
   assert.equal(reused.id, issued.id);
   assert.equal(reused.grantToken, issued.grantToken);
+  const invalidParts = issued.grantToken.split(".");
+  invalidParts[2] = `${invalidParts[2][0] === "A" ? "B" : "A"}${invalidParts[2].slice(1)}`;
+  const invalid = await (await route(new Request("https://classclavis.example/api/v1/activity-authorizations/verify", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ grantToken: invalidParts.join("."), resourceId: "activity:test:001" })
+  }), env)).json();
+  assert.deepEqual(invalid, { allowed: false, reason: "invalid_activity_grant" });
   const verified = await (await route(new Request("https://classclavis.example/api/v1/activity-authorizations/verify", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ grantToken: issued.grantToken, resourceId: "activity:test:001" })
@@ -231,6 +245,27 @@ test("Worker emite e revalida concessão persistente para atividade ClassNotlibr
     body: JSON.stringify({ grantToken: issued.grantToken, resourceId: "activity:test:002" })
   }), env)).json();
   assert.equal(wrongActivity.allowed, false);
+  env.DB.expireActivityAuthorization(issued.id);
+  const expired = await (await route(new Request("https://classclavis.example/api/v1/activity-authorizations/verify", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ grantToken: issued.grantToken, resourceId: "activity:test:001" })
+  }), env)).json();
+  assert.deepEqual(expired, { allowed: false, reason: "expired_activity_authorization" });
+
+  const secondIssued = await (await route(new Request("https://classclavis.example/api/v1/activity-authorizations", {
+    method: "POST", headers: { Authorization: `Bearer ${puenteDecision.grantToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ app: "classnotlibro", resourceId: "activity:test:revoked" })
+  }), env)).json();
+  const revokeResponse = await route(new Request(`https://classclavis.example/api/v1/activity-authorizations/${secondIssued.id}/revoke`, {
+    method: "POST", headers: { Authorization: `Bearer ${ownerSession.accessToken}` }
+  }), env);
+  assert.equal(revokeResponse.status, 200);
+  assert.equal((await revokeResponse.json()).status, "revoked");
+  const revoked = await (await route(new Request("https://classclavis.example/api/v1/activity-authorizations/verify", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ grantToken: secondIssued.grantToken, resourceId: "activity:test:revoked" })
+  }), env)).json();
+  assert.deepEqual(revoked, { allowed: false, reason: "revoked_activity_authorization" });
   const broadPortalDenied = await route(new Request("https://classclavis.example/api/v1/activity-authorizations", {
     method: "POST", headers: { Authorization: `Bearer ${portalSession.accessToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ app: "classnotlibro", resourceId: "activity:test:002" })

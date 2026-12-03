@@ -2,6 +2,18 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.28.0] - 2026-12-03
+
+### Adicionado
+
+- revogação administrativa de concessões persistentes de atividade por endpoint autenticado;
+- auditoria explícita de revogação e de cada revalidação recusada.
+
+### Segurança
+
+- revalidação distingue e bloqueia concessões inválidas, vencidas e revogadas;
+- revogação exige sessão vigente do proprietário e não aceita a antiga chave fixa.
+
 ## [0.27.2] - 2026-12-03
 
 ### Corrigido

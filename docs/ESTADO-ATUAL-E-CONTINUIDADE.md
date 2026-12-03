@@ -8,12 +8,12 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.27.2` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.27.2` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassClavis | `0.28.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.28.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
 | ClassAtrium | `0.15.1` | <https://rgbittencourt.github.io/classatrium/> |
 | ClassPuente | `0.10.4` | <https://rgbittencourt.github.io/classpuente/public/> |
 | Extensão ClassPuente | `0.5.4` | download pelo ClassPuente |
-| ClassNotlibro | `0.6.0` | <https://caderno-aula-lti-homologacao.vercel.app/> |
+| ClassNotlibro | `0.6.1` | <https://caderno-aula-lti-homologacao.vercel.app/> |
 | Manual completo | `1.8.0` | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
 
 Repositórios oficiais: `rgbittencourt/classclavis`, `rgbittencourt/classatrium` e `rgbittencourt/ecossistema-class-marcas`. Todas as publicações usam Versionamento Semântico e possuem etiqueta Git correspondente.
@@ -110,14 +110,14 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 - ClassClavis: `31/31` testes;
 - ClassAtrium: `15/15` testes;
 - ClassPuente: `20/20` testes;
-- ClassNotlibro: `3/3` testes;
-- API pública `0.27.2`, assinatura, autenticação por e-mail e decisão de recurso configuradas;
+- ClassNotlibro: `4/4` testes;
+- API pública `0.28.0`, assinatura, autenticação por e-mail e decisão de recurso configuradas;
 - ClassAtrium público `0.15.1`, acesso protegido e abertura do ClassPuente com concessão mínima;
 - ClassPuente `0.10.4` e Extensão `0.5.4` duplicam com segurança uma atividade-modelo LTI oculta, preparam `class_activity_id` e obtêm `classclavis_grant` sem inserir tokens em URLs;
 - atividade `144396` criada oculta no curso-laboratório, lançada como professor e vinculada à aula atual do ClassAtelier sobre fundamentos de radar;
 - escrita, recarga, persistência e exclusão de um post-it do ClassNotlibro comprovadas; o caderno voltou ao contador zero após a limpeza;
 - autorização persistente de atividade idempotente: solicitações repetidas reutilizam o mesmo identificador e token ativos;
-- ClassNotlibro `0.6.0` revalida a concessão no lançamento LTI e mantém atividades antigas em `legacy_unverified`;
+- ClassNotlibro `0.6.1` revalida a concessão no lançamento LTI, bloqueia decisões negativas e mantém atividades antigas em `legacy_unverified`;
 - envio real pelo Resend observado em duas identidades diferentes com a mesma caixa de entrega;
 - filtragem do Atrium comprovada com conjuntos de uma e duas ferramentas;
 - identidade institucional conhecida autenticada sem licença pessoal e com acesso inicial zero;
@@ -155,7 +155,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.27.2`, o ClassAtrium em `0.15.1`, o ClassPuente em `0.10.4`, a Extensão ClassPuente em `0.5.4` e o ClassNotlibro em `0.6.0`. O fluxo completo foi validado na atividade oculta `144396` do curso-laboratório, inclusive criação, lançamento LTI, escrita, persistência e limpeza de post-it. A autorização persistente agora é idempotente para a mesma atividade. O próximo passo obrigatório é comprovar bloqueio com concessão inválida, vencida ou revogada sem alterar o curso de produção. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.28.0`, o ClassAtrium em `0.15.1`, o ClassPuente em `0.10.4`, a Extensão ClassPuente em `0.5.4` e o ClassNotlibro em `0.6.1`. O fluxo completo foi validado na atividade oculta `144396` do curso-laboratório, inclusive criação, lançamento LTI, escrita, persistência e limpeza de post-it. A autorização persistente é idempotente, revogável e distingue negativas inválidas, vencidas e revogadas. O próximo passo obrigatório é comprovar esses bloqueios no curso-laboratório sem alterar o curso de produção. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 
