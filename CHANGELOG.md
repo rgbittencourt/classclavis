@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.29.2 - 2026-12-03
+
+- inclui no relatório `dry-run` os identificadores de entrega de e-mail com prazo aprovado de 180 dias;
+- continua retornando somente totais e sem modificar registros.
+
 ## 0.29.1 - 2026-12-03
 
 - registra como aprovados para homologação os prazos técnicos exibidos pelo relatório de retenção;

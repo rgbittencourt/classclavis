@@ -22,6 +22,8 @@ Repositórios oficiais: `rgbittencourt/classclavis`, `rgbittencourt/classatrium`
 
 O ClassClavis `0.29.1` está publicado com o endpoint administrativo `GET /api/v1/retention/report` em modo `dry-run`: o relatório informa somente datas-limite e totais agregados, não devolve registros individuais e não executa exclusões. Estão aprovados para homologação: auditoria por 18 meses, desafios de login por 30 dias, sessões administrativas por 90 dias e convites, autorizações de acesso, autorizações de atividade e licenças revogadas por 180 dias. Esta aprovação não ativa exclusão automática.
 
+O candidato local `0.29.2` acrescenta ao relatório a contagem dos identificadores de entrega de e-mail com prazo aprovado de 180 dias. O ClassNotlibro candidato `0.6.2` simula a retenção da cópia local por período letivo mais 365 dias e a compactação de marcações sincronizadas por 90 dias. Ambos permanecem em `dry-run`.
+
 ## 2. Banco remoto e dados de homologação
 
 O D1 `classclavis-homologacao` foi limpo depois de uma exportação de segurança. A base mínima preservada foi:
@@ -147,10 +149,11 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 ## 7. Próximos passos
 
-1. decidir separadamente o prazo dos identificadores de entrega de e-mail, das cópias locais e da compactação de versões antigas;
+1. publicar os candidatos ClassClavis `0.29.2`, ClassNotlibro `0.6.2` e Manual Completo `1.11.3`;
 2. somente após autorização explícita adicional, implementar o expurgo real em etapas, começando por desafios e sessões vencidos, com cópia de segurança e sem apagar a auditoria mínima;
-3. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
-4. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
+3. definir como a data oficial de encerramento do período letivo chegará ao ClassNotlibro sem depender de ação do administrador Moodle;
+4. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
+5. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
 
 ## 8. Comandos de operação
 

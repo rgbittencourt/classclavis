@@ -14,7 +14,8 @@ const RETENTION_POLICIES = Object.freeze([
   { key: "invitations", label: "Convites encerrados", status: "approved", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM invitations WHERE COALESCE(accepted_at,expires_at,created_at) < ?" },
   { key: "accessAuthorizations", label: "Autorizações de acesso encerradas", status: "approved", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM access_authorizations WHERE CASE WHEN status='active' THEN expires_at ELSE updated_at END < ?" },
   { key: "activityAuthorizations", label: "Autorizações de atividade encerradas", status: "approved", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM activity_authorizations WHERE COALESCE(revoked_at,expires_at,created_at) < ?" },
-  { key: "revokedLicenses", label: "Licenças revogadas", status: "approved", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM licenses WHERE status = 'revoked' AND updated_at < ? AND id <> 'lic_owner_homologation'" }
+  { key: "revokedLicenses", label: "Licenças revogadas", status: "approved", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM licenses WHERE status = 'revoked' AND updated_at < ? AND id <> 'lic_owner_homologation'" },
+  { key: "emailDeliveryIdentifiers", label: "Identificadores de entrega de e-mail", status: "approved", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT ((SELECT COUNT(*) FROM owner_login_challenges WHERE email_provider_message_id IS NOT NULL AND email_sent_at < ?) + (SELECT COUNT(*) FROM access_authorizations WHERE email_provider_message_id IS NOT NULL AND email_sent_at < ?)) value", bindings: 2 }
 ]);
 
 export default {
@@ -34,7 +35,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.29.1", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", retentionMode: "dry-run" }, 200, cors);
+    return json({ status: "ok", version: "0.29.2", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", retentionMode: "dry-run" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -693,7 +694,7 @@ export async function retentionReport(db, now = new Date()) {
   const categories = [];
   for (const policy of RETENTION_POLICIES) {
     const cutoff = policy.cutoff(generatedAt).toISOString();
-    const row = await db.prepare(policy.sql).bind(cutoff).first();
+    const row = await db.prepare(policy.sql).bind(...Array(policy.bindings || 1).fill(cutoff)).first();
     categories.push({
       key: policy.key,
       label: policy.label,

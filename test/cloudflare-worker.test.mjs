@@ -85,7 +85,7 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.29.1");
+  assert.equal(health.version, "0.29.2");
   assert.equal(health.retentionMode, "dry-run");
   assert.equal(health.resourceAuthorizationMode, "enforce");
   assert.equal(health.ownerAuthenticationMode, "email_code");
@@ -97,13 +97,13 @@ test("Worker publica saúde e JWKS sem chave privada", async () => {
 
 test("relatório de retenção é somente simulação, agregado e não altera dados", async () => {
   const observed = [];
-  const counts = [11, 2, 3, 5, 7, 13, 17];
+  const counts = [11, 2, 3, 5, 7, 13, 17, 19];
   const db = {
     prepare(sql) {
-      assert.match(sql, /^SELECT COUNT\(\*\) value FROM /);
+      assert.match(sql, /^SELECT .*COUNT\(\*\)/);
       return {
-        bind(cutoff) {
-          observed.push({ sql, cutoff });
+        bind(...cutoffs) {
+          observed.push({ sql, cutoff: cutoffs[0], cutoffs });
           return { async first() { return { value: counts[observed.length - 1] }; } };
         }
       };
@@ -117,8 +117,9 @@ test("relatório de retenção é somente simulação, agregado e não altera da
   assert.ok(report.categories.every((item) => item.policyStatus === "approved"));
   assert.equal(report.categories[0].cutoff, "2025-06-03T12:00:00.000Z");
   assert.equal(report.categories[1].cutoff, "2026-11-03T12:00:00.000Z");
+  assert.equal(observed.at(-1).cutoffs.length, 2);
   assert.ok(observed.every(({ sql }) => !/\b(?:DELETE|UPDATE|INSERT)\b/i.test(sql)));
-  assert.doesNotMatch(JSON.stringify(report), /email|secret|hash|token/i);
+  assert.doesNotMatch(JSON.stringify(report), /secret|hash|token|@/i);
 });
 
 test("rota do relatório de retenção exige sessão do proprietário", async () => {
