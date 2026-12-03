@@ -4,7 +4,7 @@ const APPLICATION_CAPABILITIES = Object.freeze({
   classatrium: ["portal.read"],
   classnotlibro: ["notebook.enable"],
   classauthor: ["app.launch"], classatelier: ["app.launch"], classacervo: ["app.launch"],
-  classpuente: ["app.launch"], classsaga: ["app.launch", "notebook.analytics.read"],
+  classpuente: ["app.launch", "activity.configure"], classsaga: ["app.launch", "notebook.analytics.read"],
   classgradus: ["app.launch", "notebook.evidence.read"], classclavis: ["app.launch"]
 });
 
@@ -25,7 +25,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.26.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
+    return json({ status: "ok", version: "0.27.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -88,8 +88,8 @@ export async function route(request, env) {
   }
   if (url.pathname === "/api/v1/activity-authorizations" && request.method === "POST") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    const session = await verifyPortalGrant(bearer(request), keys.publicKey, keys.keyId);
-    if (!session) return json({ error: "invalid_portal_session" }, 401, cors);
+    const session = await verifyApplicationGrant(bearer(request), keys.publicKey, keys.keyId, "classpuente", "activity.configure");
+    if (!session) return json({ error: "invalid_classpuente_grant" }, 401, cors);
     try { return json(await issueActivityAuthorization(env, session.userId, await request.json().catch(() => ({})), keys), 201, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
@@ -719,6 +719,12 @@ async function signGrant(payload, privateKey, keyId) {
 async function verifyPortalGrant(token, publicKey, keyId) {
   const payload = await verifySignedGrant(token, publicKey, keyId);
   if (!payload || payload.aud !== "classatrium" || !payload.scope?.includes("portal:read") || !payload.sub) return null;
+  return { userId: payload.sub, grantId: payload.jti };
+}
+
+async function verifyApplicationGrant(token, publicKey, keyId, audience, capability) {
+  const payload = await verifySignedGrant(token, publicKey, keyId);
+  if (!payload || payload.aud !== audience || !payload.scope?.includes(capability) || !payload.sub) return null;
   return { userId: payload.sub, grantId: payload.jti };
 }
 

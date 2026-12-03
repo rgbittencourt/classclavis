@@ -2,6 +2,20 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.27.0] - 2026-12-03
+
+### Adicionado
+
+- capacidade curta `activity.configure` exclusiva do ClassPuente;
+- emissão da autorização persistente de atividade somente mediante concessão específica do ClassPuente;
+- sincronização do catálogo com ClassAtrium `0.15.0`, ClassPuente `0.10.0` e ClassNotlibro `0.6.0`.
+
+### Segurança
+
+- a sessão ampla do ClassAtrium não pode emitir diretamente uma autorização persistente de atividade;
+- o ClassPuente recebe somente uma concessão de cinco minutos e finalidade única;
+- tentativa de usar a concessão do portal no endpoint de atividade é recusada.
+
 ## [0.26.0] - 2026-12-03
 
 ### Adicionado

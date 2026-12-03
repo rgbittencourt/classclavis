@@ -28,7 +28,7 @@ function fakeD1() {
           return null;
         },
         async all() {
-          if (sql.includes("FROM applications")) return { results: [{ slug: "classatrium", name: "ClassAtrium", status: "pilot", launchUrl: "https://atrium.example/" }, { slug: "classnotlibro", name: "ClassNotlibro", status: "pilot", launchUrl: "https://notlibro.example/" }] };
+          if (sql.includes("FROM applications")) return { results: [{ slug: "classatrium", name: "ClassAtrium", status: "pilot", launchUrl: "https://atrium.example/" }, { slug: "classnotlibro", name: "ClassNotlibro", status: "pilot", launchUrl: "https://notlibro.example/" }, { slug: "classpuente", name: "ClassPuente", status: "pilot", launchUrl: "https://puente.example/" }] };
           return { results: [] };
         },
         bind(...values) {
@@ -77,7 +77,7 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.26.0");
+  assert.equal(health.version, "0.27.0");
   assert.equal(health.resourceAuthorizationMode, "enforce");
   assert.equal(health.ownerAuthenticationMode, "email_code");
   assert.equal(health.mode, "cloudflare-homologation");
@@ -169,7 +169,7 @@ test("Worker emite concessão curta e retorna somente catálogo licenciado", asy
   }), env);
   assert.equal(portalResponse.status, 200);
   const portal = await portalResponse.json();
-  assert.deepEqual(portal.applications.map((app) => app.slug), ["classatrium", "classnotlibro"]);
+  assert.deepEqual(portal.applications.map((app) => app.slug), ["classatrium", "classnotlibro", "classpuente"]);
   const allowed = await route(new Request("https://classclavis.example/api/v1/authorizations/check", {
     method: "POST", headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "application/json", Origin: "https://atrium.example" },
     body: JSON.stringify({ app: "classatrium", capability: "portal.read", resourceId: "catalog" })
@@ -198,8 +198,13 @@ test("Worker emite e revalida concessão persistente para atividade ClassNotlibr
   const env = environment();
   const ownerSession = await authenticateOwner(env);
   const portalSession = await (await route(new Request("https://classclavis.example/api/v1/sessions/portal", { method: "POST", headers: { Authorization: `Bearer ${ownerSession.accessToken}` } }), env)).json();
-  const issuedResponse = await route(new Request("https://classclavis.example/api/v1/activity-authorizations", {
+  const puenteDecision = await (await route(new Request("https://classclavis.example/api/v1/authorizations/check", {
     method: "POST", headers: { Authorization: `Bearer ${portalSession.accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ app: "classpuente", capability: "activity.configure" })
+  }), env)).json();
+  assert.equal(puenteDecision.allowed, true);
+  const issuedResponse = await route(new Request("https://classclavis.example/api/v1/activity-authorizations", {
+    method: "POST", headers: { Authorization: `Bearer ${puenteDecision.grantToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ app: "classnotlibro", resourceId: "activity:test:001" })
   }), env);
   assert.equal(issuedResponse.status, 201);
@@ -215,4 +220,9 @@ test("Worker emite e revalida concessão persistente para atividade ClassNotlibr
     body: JSON.stringify({ grantToken: issued.grantToken, resourceId: "activity:test:002" })
   }), env)).json();
   assert.equal(wrongActivity.allowed, false);
+  const broadPortalDenied = await route(new Request("https://classclavis.example/api/v1/activity-authorizations", {
+    method: "POST", headers: { Authorization: `Bearer ${portalSession.accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ app: "classnotlibro", resourceId: "activity:test:002" })
+  }), env);
+  assert.equal(broadPortalDenied.status, 401);
 });

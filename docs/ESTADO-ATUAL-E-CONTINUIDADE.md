@@ -8,9 +8,12 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.26.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.26.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
-| ClassAtrium | `0.14.1` | <https://rgbittencourt.github.io/classatrium/> |
+| ClassClavis | `0.27.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.27.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassAtrium | `0.15.0` | <https://rgbittencourt.github.io/classatrium/> |
+| ClassPuente | `0.10.0` | <https://rgbittencourt.github.io/classpuente/public/> |
+| Extensão ClassPuente | `0.5.0` | download pelo ClassPuente |
+| ClassNotlibro | `0.6.0` | <https://caderno-aula-lti-homologacao.vercel.app/> |
 | Manual completo | `1.8.0` | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
 
 Repositórios oficiais: `rgbittencourt/classclavis`, `rgbittencourt/classatrium` e `rgbittencourt/ecossistema-class-marcas`. Todas as publicações usam Versionamento Semântico e possuem etiqueta Git correspondente.
@@ -69,7 +72,7 @@ Após a validação, `/api/v1/me/apps` retorna somente ferramentas abrangidas po
 - limite de cinco tentativas, resposta sem enumeração de e-mail e recuperação do desafio pendente sem novo envio;
 - sessão administrativa aleatória de oito horas, armazenada somente como hash e revogada no logout;
 - decisão de recurso recalculada no servidor, com concessão Ed25519 de cinco minutos limitada à ferramenta e capacidade;
-- atividades ClassNotlibro podem receber concessão própria; ClassSaga e ClassGradus usam capacidades separadas para indicadores e evidências autorizadas;
+- atividades ClassNotlibro recebem concessão própria emitida somente após uma concessão curta `activity.configure` do ClassPuente; ClassSaga e ClassGradus usam capacidades separadas para indicadores e evidências autorizadas;
 - códigos armazenados somente como hash SHA-256;
 - sessão do Atrium assinada com Ed25519 e válida por dez minutos;
 - segredos fora do Git;
@@ -104,10 +107,14 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 ## 6. Verificações concluídas
 
-- ClassClavis: `29/29` testes;
-- ClassAtrium: `14/14` testes;
-- API pública `0.26.0`, assinatura, autenticação por e-mail e decisão de recurso configuradas;
-- ClassAtrium público `0.14.1`, acesso protegido;
+- ClassClavis: `30/30` testes;
+- ClassAtrium: `15/15` testes;
+- ClassPuente: `20/20` testes;
+- ClassNotlibro: `3/3` testes;
+- API pública `0.27.0`, assinatura, autenticação por e-mail e decisão de recurso configuradas;
+- ClassAtrium público `0.15.0`, acesso protegido e abertura do ClassPuente com concessão mínima;
+- ClassPuente `0.10.0` e Extensão `0.5.0` preparam `class_activity_id` e obtêm `classclavis_grant` sem inserir tokens em URLs;
+- ClassNotlibro `0.6.0` revalida a concessão no lançamento LTI e mantém atividades antigas em `legacy_unverified`;
 - envio real pelo Resend observado em duas identidades diferentes com a mesma caixa de entrega;
 - filtragem do Atrium comprovada com conjuntos de uma e duas ferramentas;
 - identidade institucional conhecida autenticada sem licença pessoal e com acesso inicial zero;
@@ -125,11 +132,13 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 ## 7. Próximos passos
 
-1. integrar o primeiro backend de ferramenta ao endpoint `/api/v1/authorizations/check`, começando por um piloto controlado;
-2. verificar domínio próprio no Resend e substituir `onboarding@resend.dev`;
-3. sincronizar versões no Atrium, Manual Completo e inventário;
-4. definir políticas de privacidade, retenção e recuperação antes da produção;
-5. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
+1. instalar a Extensão ClassPuente `0.5.0` e criar uma nova atividade oculta no curso-laboratório para validar o estado `authorized` ponta a ponta;
+2. comprovar que uma concessão inválida, vencida ou revogada impede o lançamento da nova atividade;
+3. migrar atividades `legacy_unverified` somente após validação explícita, sem alterar o curso de produção;
+4. verificar domínio próprio no Resend e substituir `onboarding@resend.dev`;
+5. sincronizar o Manual Completo e o inventário de marcas;
+6. definir políticas de privacidade, retenção e recuperação antes da produção;
+7. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
 
 ## 8. Comandos de operação
 
@@ -144,7 +153,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.26.0` e o ClassAtrium em `0.14.1`. O envio real pelo Resend, o login administrativo por código de e-mail, os acessos pessoais, o ciclo institucional e o ciclo de câmpus por CSV foram comprovados ponta a ponta, inclusive após revogação. O ClassClavis já recalcula licenças no endpoint `/api/v1/authorizations/check` e emite concessões de cinco minutos limitadas à ferramenta e capacidade. O próximo passo obrigatório é integrar um backend piloto de ferramenta a esse contrato. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.27.0`, o ClassAtrium em `0.15.0`, o ClassPuente em `0.10.0`, a Extensão ClassPuente em `0.5.0` e o ClassNotlibro em `0.6.0`. O fluxo implementado usa uma concessão curta `activity.configure` para o ClassPuente; a extensão solicita a concessão persistente já no formulário Moodle, sem colocar tokens em URLs; e o ClassNotlibro revalida a atividade no lançamento LTI. O próximo passo obrigatório é instalar a extensão atualizada e validar uma nova atividade oculta no curso-laboratório. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 
