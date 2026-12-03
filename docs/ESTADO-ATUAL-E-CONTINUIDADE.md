@@ -118,6 +118,10 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 - escrita, recarga, persistência e exclusão de um post-it do ClassNotlibro comprovadas; o caderno voltou ao contador zero após a limpeza;
 - autorização persistente de atividade idempotente: solicitações repetidas reutilizam o mesmo identificador e token ativos;
 - ClassNotlibro `0.6.1` revalida a concessão no lançamento LTI, bloqueia decisões negativas e mantém atividades antigas em `legacy_unverified`;
+- token deliberadamente inválido recusado pela API pública com `invalid_activity_grant`;
+- vencimento temporário e reversível da autorização usada pela atividade `144396` bloqueou um novo lançamento LTI no Moodle;
+- revogação temporária e reversível da mesma autorização também bloqueou o lançamento; após a restauração, a atividade voltou a carregar normalmente em `0.6.1`;
+- dois registros duplicados históricos, emitidos antes da idempotência, foram revogados; somente a autorização realmente usada pela atividade `144396` permanece ativa;
 - envio real pelo Resend observado em duas identidades diferentes com a mesma caixa de entrega;
 - filtragem do Atrium comprovada com conjuntos de uma e duas ferramentas;
 - identidade institucional conhecida autenticada sem licença pessoal e com acesso inicial zero;
@@ -135,12 +139,11 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 ## 7. Próximos passos
 
-1. comprovar que uma concessão inválida, vencida ou revogada impede o lançamento da nova atividade;
-2. migrar atividades `legacy_unverified` somente após validação explícita, sem alterar o curso de produção;
-3. verificar domínio próprio no Resend e substituir `onboarding@resend.dev`;
-4. sincronizar o Manual Completo e o inventário de marcas;
-5. definir políticas de privacidade, retenção e recuperação antes da produção;
-6. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
+1. planejar e validar a migração de uma atividade `legacy_unverified` somente no curso-laboratório, sem alterar o curso de produção;
+2. verificar domínio próprio no Resend e substituir `onboarding@resend.dev`;
+3. sincronizar o Manual Completo e o inventário de marcas;
+4. definir políticas de privacidade, retenção e recuperação antes da produção;
+5. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
 
 ## 8. Comandos de operação
 
@@ -155,7 +158,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.28.0`, o ClassAtrium em `0.15.1`, o ClassPuente em `0.10.4`, a Extensão ClassPuente em `0.5.4` e o ClassNotlibro em `0.6.1`. O fluxo completo foi validado na atividade oculta `144396` do curso-laboratório, inclusive criação, lançamento LTI, escrita, persistência e limpeza de post-it. A autorização persistente é idempotente, revogável e distingue negativas inválidas, vencidas e revogadas. O próximo passo obrigatório é comprovar esses bloqueios no curso-laboratório sem alterar o curso de produção. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.28.0`, o ClassAtrium em `0.15.1`, o ClassPuente em `0.10.4`, a Extensão ClassPuente em `0.5.4` e o ClassNotlibro em `0.6.1`. O fluxo completo foi validado na atividade oculta `144396` do curso-laboratório, inclusive criação, lançamento LTI, escrita, persistência e limpeza de post-it. Concessões inválidas, vencidas e revogadas bloquearam novos lançamentos, e a atividade voltou a funcionar após a restauração controlada. O próximo passo é planejar e validar a migração de uma atividade `legacy_unverified` somente no curso-laboratório, sem alterar o curso de produção. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 
