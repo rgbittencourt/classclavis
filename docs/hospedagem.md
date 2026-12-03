@@ -1,6 +1,6 @@
 # Preparação para hospedagem
 
-## Estado da versão 0.27.1
+## Estado da versão 0.27.2
 
 O ClassClavis mantém a identidade criptográfica entre reinicializações e autentica o proprietário por código de e-mail de uso único. A implantação Cloudflare usa D1, segredo Ed25519 e Resend. Esta versão continua sendo homologação e ainda não deve ser tratada como produção.
 

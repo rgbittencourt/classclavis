@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.27.1
+  version: 0.27.2
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -105,8 +105,9 @@ paths:
         '401': { description: Concessão do Atrium ausente, inválida ou expirada. }
   /activity-authorizations:
     post:
-      summary: Emite uma concessão persistente para habilitar o ClassNotlibro em uma atividade, mediante concessão curta do ClassPuente.
+      summary: Emite ou reutiliza uma concessão persistente para habilitar o ClassNotlibro em uma atividade, mediante concessão curta do ClassPuente.
       responses:
+        '200': { description: Concessão ativa existente reutilizada para a mesma pessoa, aplicação, capacidade e atividade. }
         '201': { description: Concessão assinada e vinculada à atividade. }
         '401': { description: Concessão `classpuente` com capacidade `activity.configure` ausente, inválida ou expirada. }
   /activity-authorizations/verify:

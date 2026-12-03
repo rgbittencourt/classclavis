@@ -38,12 +38,13 @@ function fakeD1() {
               if (sql.includes("UPDATE owner_login_challenges SET status='used'")) { const item = challenges.get(values[1]); if (item) item.status = "used"; }
               if (sql.includes("UPDATE owner_login_challenges SET attempts")) { const item = challenges.get(values[0]); if (item) item.attempts += 1; }
               if (sql.includes("INSERT INTO owner_sessions")) sessions.set(values[2], { id: values[0], status: "active", expiresAt: values[4] });
-              if (sql.includes("INSERT INTO activity_authorizations")) activityAuthorizations.set(values[0], { id: values[0], userId: values[1], app: values[2], resourceId: values[3], status: "active", expiresAt: values[6] });
+              if (sql.includes("INSERT INTO activity_authorizations")) activityAuthorizations.set(values[0], { id: values[0], userId: values[1], app: values[2], resourceId: values[3], capability: values[4], status: "active", createdAt: values[5], expiresAt: values[6] });
               return { success: true, values };
             },
             async first() {
               if (sql.includes("FROM owner_login_challenges")) return challenges.get(values[0]) || null;
               if (sql.includes("FROM owner_sessions")) { const item = sessions.get(values[0]); return item && item.status === "active" && item.expiresAt > values[1] ? item : null; }
+              if (sql.includes("FROM activity_authorizations") && sql.includes("user_id=?")) return [...activityAuthorizations.values()].find((item) => item.userId === values[0] && item.app === values[1] && item.resourceId === values[2] && item.capability === values[3] && item.status === "active" && item.expiresAt > values[4]) || null;
               if (sql.includes("FROM activity_authorizations")) { const item = activityAuthorizations.get(values[0]); return item && item.status === "active" && item.expiresAt > values[1] ? item : null; }
               if (sql.includes("FROM access_authorizations")) return { id: "access_test", userId: "user_pilot", userStatus: "active" };
               if (sql.includes("FROM users")) return { id: values[0], displayName: "Prof. Rogério Bittencourt", status: "active", isOwner: 1 };
@@ -77,7 +78,7 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.27.1");
+  assert.equal(health.version, "0.27.2");
   assert.equal(health.resourceAuthorizationMode, "enforce");
   assert.equal(health.ownerAuthenticationMode, "email_code");
   assert.equal(health.mode, "cloudflare-homologation");
@@ -210,6 +211,16 @@ test("Worker emite e revalida concessão persistente para atividade ClassNotlibr
   assert.equal(issuedResponse.status, 201);
   const issued = await issuedResponse.json();
   assert.equal(issued.capability, "notebook.enable");
+  assert.equal(issued.reused, false);
+  const reusedResponse = await route(new Request("https://classclavis.example/api/v1/activity-authorizations", {
+    method: "POST", headers: { Authorization: `Bearer ${puenteDecision.grantToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ app: "classnotlibro", resourceId: "activity:test:001" })
+  }), env);
+  assert.equal(reusedResponse.status, 200);
+  const reused = await reusedResponse.json();
+  assert.equal(reused.reused, true);
+  assert.equal(reused.id, issued.id);
+  assert.equal(reused.grantToken, issued.grantToken);
   const verified = await (await route(new Request("https://classclavis.example/api/v1/activity-authorizations/verify", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ grantToken: issued.grantToken, resourceId: "activity:test:001" })

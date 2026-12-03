@@ -2,6 +2,14 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.27.2] - 2026-12-03
+
+### Corrigido
+
+- emissão de autorização de atividade agora é idempotente por pessoa, aplicação, recurso e capacidade enquanto a concessão estiver ativa;
+- recargas durante a configuração reutilizam o mesmo identificador e token, sem criar autorizações persistentes duplicadas;
+- a reutilização recebe auditoria própria `activity_authorization_reused`.
+
 ## [0.27.1] - 2026-12-03
 
 ### Corrigido

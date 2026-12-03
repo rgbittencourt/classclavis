@@ -25,7 +25,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.27.1", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
+    return json({ status: "ok", version: "0.27.2", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -90,7 +90,10 @@ export async function route(request, env) {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
     const session = await verifyApplicationGrant(bearer(request), keys.publicKey, keys.keyId, "classpuente", "activity.configure");
     if (!session) return json({ error: "invalid_classpuente_grant" }, 401, cors);
-    try { return json(await issueActivityAuthorization(env, session.userId, await request.json().catch(() => ({})), keys), 201, cors); }
+    try {
+      const authorization = await issueActivityAuthorization(env, session.userId, await request.json().catch(() => ({})), keys);
+      return json(authorization, authorization.reused ? 200 : 201, cors);
+    }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
   if (url.pathname === "/api/v1/activity-authorizations/verify" && request.method === "POST") {
@@ -615,11 +618,17 @@ async function issueActivityAuthorization(env, userId, body, keys) {
   const requested = new Date(body.expiresAt || now.getTime() + 30 * 86400000);
   const maximum = new Date(now.getTime() + 90 * 86400000);
   if (Number.isNaN(requested.getTime()) || requested <= now || requested > maximum) throw new Error("invalid_expiration");
+  const existing = await env.DB.prepare("SELECT id,user_id userId,application_slug app,resource_id resourceId,capability,created_at createdAt,expires_at expiresAt FROM activity_authorizations WHERE user_id=? AND application_slug=? AND resource_id=? AND capability=? AND status='active' AND expires_at>? ORDER BY created_at DESC LIMIT 1").bind(userId, app, resourceId, "notebook.enable", now.toISOString()).first();
+  if (existing) {
+    const grantToken = await signGrant({ sub: userId, aud: app, scope: ["notebook.enable"], resource: resourceId, jti: existing.id, iat: existing.createdAt, nbf: existing.createdAt, exp: existing.expiresAt }, keys.privateKey, keys.keyId);
+    await audit(env.DB, { actorUserId: userId, eventType: "activity_authorization_reused", decision: "allowed", reason: "active_activity_authorization", resourceType: app, resourceId });
+    return { id: existing.id, app, resourceId, capability: "notebook.enable", grantToken, tokenType: "Bearer", expiresAt: existing.expiresAt, reused: true };
+  }
   const id = crypto.randomUUID();
   await env.DB.prepare("INSERT INTO activity_authorizations (id,user_id,application_slug,resource_id,capability,status,created_at,expires_at,revoked_at) VALUES (?,?,?,?,?,'active',?,?,NULL)").bind(id, userId, app, resourceId, "notebook.enable", now.toISOString(), requested.toISOString()).run();
   const grantToken = await signGrant({ sub: userId, aud: app, scope: ["notebook.enable"], resource: resourceId, jti: id, iat: now.toISOString(), nbf: now.toISOString(), exp: requested.toISOString() }, keys.privateKey, keys.keyId);
   await audit(env.DB, { actorUserId: userId, eventType: "activity_authorization_issued", decision: "allowed", reason: "active_application_license", resourceType: app, resourceId });
-  return { id, app, resourceId, capability: "notebook.enable", grantToken, tokenType: "Bearer", expiresAt: requested.toISOString() };
+  return { id, app, resourceId, capability: "notebook.enable", grantToken, tokenType: "Bearer", expiresAt: requested.toISOString(), reused: false };
 }
 
 async function verifyActivityAuthorization(env, body, keys) {
