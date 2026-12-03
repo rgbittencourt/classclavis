@@ -85,12 +85,13 @@ Ativação concluída:
 4. `EMAIL_DELIVERY_REQUIRED=true` implantado;
 5. endpoint de saúde confirmou o provedor configurado.
 
-Validação ponta a ponta ainda pendente:
+Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
-1. criar pessoa de teste entregando o código em `rogerio.bittencourt@ifsc.edu.br`;
-2. validar o código no Atrium e confirmar que aparecem somente ferramentas licenciadas;
-3. confirmar auditoria e estado `sent`;
-4. repetir com outra identidade e permissões diferentes usando o mesmo e-mail de entrega.
+1. uma identidade sintética para **Pessoa Teste ClassAcervo** recebeu o código na caixa controlada pelo proprietário e visualizou somente o ClassAcervo;
+2. outra identidade sintética para **Pessoa Teste Autoria** recebeu o código na mesma caixa de entrega e visualizou somente ClassAtelier e ClassAuthor;
+3. os dois e-mails chegaram pelo remetente `ClassClavis <onboarding@resend.dev>`;
+4. a auditoria registrou autorização, envio transacional e emissão de sessão do Atrium;
+5. os códigos não foram devolvidos pela API administrativa e foram armazenados somente como hash.
 
 ## 6. Verificações concluídas
 
@@ -98,20 +99,21 @@ Validação ponta a ponta ainda pendente:
 - ClassAtrium: `14/14` testes;
 - API pública `0.21.1`, assinatura configurada;
 - ClassAtrium público `0.14.1`, acesso protegido;
+- envio real pelo Resend observado em duas identidades diferentes com a mesma caixa de entrega;
+- filtragem do Atrium comprovada com conjuntos de uma e duas ferramentas;
 - D1 remoto limpo e migrações aplicadas;
 - código, changelogs, documentação e etiquetas publicados.
 
 ## 7. Próximos passos
 
-1. testar uma pessoa com uma ferramenta;
-2. testar outra identidade e permissões diferentes, usando o mesmo e-mail de entrega;
-3. cadastrar instituição sem licença e comprovar acesso zero;
-4. emitir licença institucional e comprovar herança por domínio;
-5. revogar licença e comprovar retirada imediata;
-6. testar licença de câmpus por CSV;
-7. substituir homologação por autenticação real de e-mail/SSO;
-8. proteger internamente recursos sensíveis de cada ferramenta;
-9. sincronizar versões no Atrium, Manual Completo e inventário.
+1. cadastrar instituição sem licença e comprovar acesso zero;
+2. emitir licença institucional e comprovar herança por domínio;
+3. revogar licença e comprovar retirada imediata;
+4. testar licença de câmpus por CSV;
+5. substituir homologação por autenticação real de e-mail/SSO;
+6. proteger internamente recursos sensíveis de cada ferramenta;
+7. verificar domínio próprio no Resend e substituir `onboarding@resend.dev`;
+8. sincronizar versões no Atrium, Manual Completo e inventário.
 
 ## 8. Comandos de operação
 

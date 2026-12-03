@@ -8,7 +8,8 @@ Todas as mudanças relevantes seguem o Versionamento Semântico.
 
 - envio transacional ativado na homologação com chave Resend protegida e limitada a envio;
 - remetente temporário `onboarding@resend.dev` e entrega obrigatória sincronizados no Wrangler;
-- documento de continuidade atualizado com a ativação concluída e os testes ponta a ponta ainda pendentes.
+- duas identidades distintas validadas ponta a ponta, com entrega na mesma caixa e catálogos diferentes no Atrium;
+- documento de continuidade atualizado com as evidências e o próximo teste institucional.
 
 ## [0.21.1] - 2026-12-02
 
