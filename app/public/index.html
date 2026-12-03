@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14233f">
   <title>ClassClavis — Administração de acessos</title>
-  <link rel="icon" href="/assets/icon-192.png?v=0.21.1" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/icon-192.png?v=0.21.1">
+  <link rel="icon" href="/assets/icon-192.png?v=0.22.0" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png?v=0.22.0">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/v050.css">
-  <link rel="stylesheet" href="/class-standard.css?v=0.21.1">
+  <link rel="stylesheet" href="/class-standard.css?v=0.22.0">
 </head>
 <body>
   <header class="topbar">
@@ -102,7 +102,7 @@
       <section id="view-overview" class="view active" aria-labelledby="overview-title">
         <div class="section-heading">
           <div><p class="eyebrow">PANORAMA</p><h2 id="overview-title">Governança preparada para homologação</h2></div>
-          <span class="version-pill">ClassClavis v0.21.1</span>
+          <span class="version-pill">ClassClavis v0.22.0</span>
         </div>
         <div id="metrics" class="metrics" aria-live="polite"></div>
         <div class="two-columns">
@@ -143,7 +143,7 @@
 
       <section id="view-accesses" class="view" aria-labelledby="accesses-title">
         <div class="section-heading"><div><p class="eyebrow">LIBERAÇÃO DE FERRAMENTAS</p><h2 id="accesses-title">Acessos pessoais ao ClassAtrium</h2></div><button id="open-access-dialog" class="primary-button" type="button">+ Liberar acesso</button></div>
-        <p class="section-copy">Cada código dá acesso somente às ferramentas escolhidas. Não depende de Moodle, AVA, turma ou vínculo acadêmico.</p>
+        <p class="section-copy">O código identifica a pessoa no Atrium. As ferramentas podem vir de um acesso pessoal ou de licenças individuais, institucionais e de câmpus.</p>
         <div class="panel table-wrap"><table><thead><tr><th>Pessoa</th><th>Ferramentas</th><th>Validade</th><th>Último uso</th><th>Situação</th><th></th></tr></thead><tbody id="accesses-body"></tbody></table><p id="accesses-empty" class="empty-state">Nenhum acesso pessoal liberado.</p></div>
       </section>
 
@@ -264,11 +264,11 @@
 
   <dialog id="access-dialog">
     <form id="access-form" method="dialog">
-      <div class="dialog-heading"><div><p class="eyebrow">NOVO ACESSO PESSOAL</p><h2>Liberar ferramentas no Atrium</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit" formnovalidate>×</button></div>
+      <div class="dialog-heading"><div><p class="eyebrow">NOVO CÓDIGO DE ENTRADA</p><h2>Identificar pessoa no Atrium</h2></div><button class="icon-button" value="cancel" aria-label="Fechar" type="submit" formnovalidate>×</button></div>
       <label>Nome da pessoa<input id="access-display-name" required minlength="2" maxlength="120" autocomplete="off" placeholder="Nome completo"></label>
       <label>E-mail de identidade<input id="access-email" type="email" maxlength="240" autocomplete="off" required placeholder="identidade@instituicao.edu.br"><small>Usado para reconhecer a pessoa e aplicar licenças por domínio.</small></label>
       <label>E-mail para receber o código<input id="access-delivery-email" type="email" maxlength="240" autocomplete="off" required value="rogerio.bittencourt@ifsc.edu.br"><small>Em testes, pessoas diferentes podem receber seus códigos neste mesmo endereço.</small></label>
-      <fieldset><legend>Ferramentas autorizadas</legend><div id="access-apps" class="check-grid"></div></fieldset>
+      <fieldset><legend>Ferramentas pessoais (opcional)</legend><div id="access-apps" class="check-grid"></div><small>Deixe todas desmarcadas para uma pessoa já cadastrada que usará somente licenças herdadas.</small></fieldset>
       <label>Acesso válido até<input id="access-expiration" type="date" required></label>
       <p class="privacy-note">O código será mostrado uma única vez. No banco de dados será guardada apenas sua impressão digital irreversível.</p>
       <p id="access-error" class="form-error" role="alert"></p>
@@ -321,7 +321,7 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <footer class="site-footer" aria-label="Créditos de desenvolvimento e identificação institucional"><div class="studio-footer-inner"><div class="studio-footer-line"><div class="studio-footer-institution"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/ifsc-institutional-mark.png" alt="Logotipo do IFSC" width="22" height="26"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis–Continente</span></div><span class="studio-footer-sep studio-footer-s1" aria-hidden="true"></span><div class="studio-footer-credit"><span class="studio-footer-kicker">Desenvolvido pelo</span> <strong>Prof. Rogério Bittencourt</strong></div><div class="studio-footer-signature"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/inovalab-signature.png" alt="Logotipo do INOVALAB" width="66" height="26"></div><span class="studio-footer-sep studio-footer-s2" aria-hidden="true"></span><p class="studio-footer-meta"><span class="studio-footer-ecosystem-copy">O <span class="studio-footer-wordmark">Class<em class="studio-footer-app">Clavis</em></span> integra o Ecossistema Digital de Aprendizagem <em class="studio-footer-ecosystem-name">Class</em> · </span><em class="semver" title="Versionamento Semântico: MAIOR.MENOR.CORREÇÃO">v0.21.1</em> <a href="https://github.com/rgbittencourt/classclavis" target="_blank" rel="noopener noreferrer" title="github.com/rgbittencourt/classclavis">GitHub ↗</a></p></div></div></footer>
-  <script type="module" src="/app.js?v=0.21.1"></script>
+  <footer class="site-footer" aria-label="Créditos de desenvolvimento e identificação institucional"><div class="studio-footer-inner"><div class="studio-footer-line"><div class="studio-footer-institution"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/ifsc-institutional-mark.png" alt="Logotipo do IFSC" width="22" height="26"><span><strong>Instituto Federal de Santa Catarina</strong> · Câmpus Florianópolis–Continente</span></div><span class="studio-footer-sep studio-footer-s1" aria-hidden="true"></span><div class="studio-footer-credit"><span class="studio-footer-kicker">Desenvolvido pelo</span> <strong>Prof. Rogério Bittencourt</strong></div><div class="studio-footer-signature"><img src="https://rgbittencourt.github.io/classacervo/assets/brand/inovalab-signature.png" alt="Logotipo do INOVALAB" width="66" height="26"></div><span class="studio-footer-sep studio-footer-s2" aria-hidden="true"></span><p class="studio-footer-meta"><span class="studio-footer-ecosystem-copy">O <span class="studio-footer-wordmark">Class<em class="studio-footer-app">Clavis</em></span> integra o Ecossistema Digital de Aprendizagem <em class="studio-footer-ecosystem-name">Class</em> · </span><em class="semver" title="Versionamento Semântico: MAIOR.MENOR.CORREÇÃO">v0.22.0</em> <a href="https://github.com/rgbittencourt/classclavis" target="_blank" rel="noopener noreferrer" title="github.com/rgbittencourt/classclavis">GitHub ↗</a></p></div></div></footer>
+  <script type="module" src="/app.js?v=0.22.0"></script>
 </body>
 </html>

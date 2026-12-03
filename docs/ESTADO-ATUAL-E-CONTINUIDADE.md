@@ -1,28 +1,30 @@
 # Estado atual e continuidade do Ecossistema Class
 
-**Registro de passagem:** 2 de dezembro de 2026  
-**Responsável:** Prof. Rogério Bittencourt · INOVALAB — IFSC  
+**Registro de passagem:** 3 de dezembro de 2026
+**Responsável:** Prof. Rogério Bittencourt · INOVALAB — IFSC
 **Objetivo:** permitir a retomada integral do trabalho em uma nova conversa, máquina ou ambiente, sem depender do histórico anterior.
 
 ## 1. Estado publicado
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.21.1` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.21.1` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassClavis | `0.22.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.22.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
 | ClassAtrium | `0.14.1` | <https://rgbittencourt.github.io/classatrium/> |
 | Manual completo | `1.8.0` | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
 
 Repositórios oficiais: `rgbittencourt/classclavis`, `rgbittencourt/classatrium` e `rgbittencourt/ecossistema-class-marcas`. Todas as publicações usam Versionamento Semântico e possuem etiqueta Git correspondente.
 
-## 2. Banco remoto preparado para dados reais
+## 2. Banco remoto e dados de homologação
 
-O D1 `classclavis-homologacao` foi limpo depois de uma exportação de segurança. Estado confirmado:
+O D1 `classclavis-homologacao` foi limpo depois de uma exportação de segurança. A base mínima preservada foi:
 
 - `1` pessoa: Prof. Rogério Bittencourt, `rogerio.bittencourt@ifsc.edu.br`;
 - `1` licença global do proprietário, ativa e sem vencimento operacional (`9999-12-31`);
 - `8` ferramentas e `8` direitos vinculados à licença global;
 - `0` instituições, câmpus, pessoas adicionais, acessos pessoais, convites, identidades externas e eventos antigos de teste.
+
+Depois do saneamento, foram criados somente registros sintéticos controlados para os testes reais de e-mail e autorização. Permanecem a instituição `Instituição Sintética Sem Licença`, seu membro sintético, os acessos pessoais das duas identidades de e-mail e os respectivos eventos de auditoria. A licença institucional usada no teste foi revogada e não concede ferramentas.
 
 A cópia anterior ao saneamento está somente na máquina de desenvolvimento, fora do Git, em `.wrangler/backups/classclavis-before-real-data-20261202.sql`. Ela não deve ser publicada, pois contém dados administrativos antigos.
 
@@ -43,6 +45,8 @@ O Prof. Rogério Bittencourt é o único proprietário global. Seu cadastro não
 - licença institucional alcança toda a instituição reconhecida, independentemente do câmpus.
 
 Domínio é critério de autorização, não autenticação. A pessoa precisa primeiro possuir identidade conhecida e acesso válido.
+
+Desde a versão `0.22.0`, uma pessoa já cadastrada pode receber um código de identificação sem ferramentas pessoais. Esse código autentica a identidade no Atrium, enquanto o catálogo continua sendo calculado exclusivamente pelas licenças vigentes. Para pessoas ainda desconhecidas, pelo menos uma ferramenta pessoal continua obrigatória.
 
 ### Pessoas de teste e e-mail
 
@@ -95,25 +99,27 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 ## 6. Verificações concluídas
 
-- ClassClavis: `28/28` testes;
+- ClassClavis: `29/29` testes;
 - ClassAtrium: `14/14` testes;
-- API pública `0.21.1`, assinatura configurada;
+- API pública `0.22.0`, assinatura configurada;
 - ClassAtrium público `0.14.1`, acesso protegido;
 - envio real pelo Resend observado em duas identidades diferentes com a mesma caixa de entrega;
 - filtragem do Atrium comprovada com conjuntos de uma e duas ferramentas;
+- identidade institucional conhecida autenticada sem licença pessoal e com acesso inicial zero;
+- licença institucional comprovada por domínio com exatamente ClassPuente e ClassSaga;
+- revogação comprovada: uma nova sessão manteve a identidade e retornou zero ferramentas;
+- emissão, sessões e revogação registradas na auditoria;
 - D1 remoto limpo e migrações aplicadas;
 - código, changelogs, documentação e etiquetas publicados.
 
 ## 7. Próximos passos
 
-1. cadastrar instituição sem licença e comprovar acesso zero;
-2. emitir licença institucional e comprovar herança por domínio;
-3. revogar licença e comprovar retirada imediata;
-4. testar licença de câmpus por CSV;
-5. substituir homologação por autenticação real de e-mail/SSO;
-6. proteger internamente recursos sensíveis de cada ferramenta;
-7. verificar domínio próprio no Resend e substituir `onboarding@resend.dev`;
-8. sincronizar versões no Atrium, Manual Completo e inventário.
+1. testar licença de câmpus por CSV com identidades sintéticas;
+2. comprovar que a revogação de licença de câmpus bloqueia novas sessões;
+3. substituir homologação por autenticação real de e-mail/SSO;
+4. proteger internamente recursos sensíveis de cada ferramenta;
+5. verificar domínio próprio no Resend e substituir `onboarding@resend.dev`;
+6. sincronizar versões no Atrium, Manual Completo e inventário.
 
 ## 8. Comandos de operação
 
@@ -128,7 +134,7 @@ Nunca imprimir ou versionar `CLASSCLAVIS_OWNER_TOKEN`, `CLASSCLAVIS_SIGNING_KEY_
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.21.1`, o ClassAtrium em `0.14.1`, o banco remoto foi limpo e preserva somente o proprietário, sua licença global e oito ferramentas. O próximo passo obrigatório é ativar o envio real por Resend sem expor a API Key, testar duas identidades diferentes entregando códigos no mesmo e-mail do proprietário e comprovar que o Atrium mostra somente ferramentas licenciadas. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.22.0` e o ClassAtrium em `0.14.1`. O envio real pelo Resend, dois acessos pessoais distintos e o ciclo institucional completo (acesso zero, herança por domínio e revogação) foram comprovados. O próximo passo obrigatório é testar licença de câmpus por CSV com identidades sintéticas e comprovar sua revogação em nova sessão. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 

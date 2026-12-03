@@ -47,7 +47,7 @@ function fakeD1() {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.21.1");
+  assert.equal(health.version, "0.22.0");
   assert.equal(health.mode, "cloudflare-homologation");
   const jwks = await (await route(new Request("https://classclavis.example/api/v1/jwks"), env)).json();
   assert.equal(jwks.keys[0].kid, health.signingKeyId);
@@ -68,6 +68,26 @@ test("usuário autorizado troca código pessoal por sessão curta do Atrium", as
     headers: { Authorization: `Bearer ${session.accessToken}`, Origin: "https://atrium.example" }
   }), env);
   assert.equal(portal.status, 200);
+});
+
+test("identidade existente recebe código sem licença pessoal", async () => {
+  const env = environment();
+  const response = await route(new Request("https://classclavis.example/api/v1/access-authorizations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer owner-test-token" },
+    body: JSON.stringify({
+      displayName: "Membro Institucional Sintético",
+      email: "membro@instituicao.example",
+      deliveryEmail: "owner@example.com",
+      appSlugs: [],
+      expiresAt: new Date(Date.now() + 86_400_000).toISOString()
+    })
+  }), env);
+  assert.equal(response.status, 201);
+  const created = await response.json();
+  assert.deepEqual(created.appSlugs, []);
+  assert.equal(created.emailDeliveryStatus, "preview");
+  assert.ok(created.accessCode);
 });
 
 test("Worker autentica a sessão administrativa sem expor a chave no endereço", async () => {

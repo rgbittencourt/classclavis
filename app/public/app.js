@@ -244,7 +244,6 @@ async function createAccessAuthorization(event) {
   event.preventDefault();
   if (event.submitter?.value === "cancel") return $("#access-dialog").close();
   const appSlugs = $$('input[name="access-application"]:checked').map((input) => input.value);
-  if (!appSlugs.length) return $("#access-error").textContent = "Selecione pelo menos uma ferramenta.";
   $("#access-error").textContent = "";
   try {
     const created = await api("/access-authorizations", { method: "POST", body: JSON.stringify({

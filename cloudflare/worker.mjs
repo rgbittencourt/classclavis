@@ -17,7 +17,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.21.1", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration" }, 200, cors);
+    return json({ status: "ok", version: "0.22.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -394,14 +394,14 @@ async function createAccessAuthorization(env, body) {
   if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error("invalid_identity_email");
   if (!/^\S+@\S+\.\S+$/.test(deliveryEmail)) throw new Error("invalid_delivery_email");
   if (env.EMAIL_DELIVERY_REQUIRED === "true" && !env.RESEND_API_KEY) throw new Error("email_delivery_not_configured");
-  if (!appSlugs.length) throw new Error("applications_required");
   if (!Number.isFinite(expiresAt.getTime()) || expiresAt <= new Date()) throw new Error("invalid_expiration");
   const now = new Date().toISOString();
   const existingUser = await env.DB.prepare("SELECT id,status FROM users WHERE primary_email_normalized=? AND display_name=?").bind(email, displayName).first();
   if (existingUser && existingUser.status !== "active") throw new Error("existing_user_inactive");
+  if (!appSlugs.length && !existingUser) throw new Error("identity_not_found");
   const userId = existingUser?.id || crypto.randomUUID();
   const authorizationId = crypto.randomUUID();
-  const licenseId = crypto.randomUUID();
+  const licenseId = appSlugs.length ? crypto.randomUUID() : null;
   const accessCode = randomSecret();
   const secretHash = await sha256Hex(accessCode);
   const applications = [];
@@ -412,9 +412,11 @@ async function createAccessAuthorization(env, body) {
   }
   if (!existingUser) await env.DB.prepare("INSERT INTO users (id,display_name,primary_email_normalized,status,is_owner,created_at,updated_at) VALUES (?,?,?,'active',0,?,?)").bind(userId, displayName, email, now, now).run();
   else await env.DB.prepare("UPDATE users SET display_name=?,updated_at=? WHERE id=?").bind(displayName, now, userId).run();
-  await env.DB.prepare(`INSERT INTO licenses (id,public_license_id,subject_type,subject_id,status,not_before,expires_at,grace_until,schema_version,license_version,issued_by_user_id,created_at,updated_at) VALUES (?,?,'user',?,'active',?,?,NULL,'1.0','1.0','user_owner_rogerio',?,?)`).bind(licenseId, `lic_${licenseId}`, userId, now, expiresAt.toISOString(), now, now).run();
-  for (const application of applications) {
-    await env.DB.prepare("INSERT INTO entitlements (id,license_id,application_id,scope_type,scope_id,status,created_at,updated_at) VALUES (?,?,?,'user',?,'active',?,?)").bind(crypto.randomUUID(), licenseId, application.id, userId, now, now).run();
+  if (licenseId) {
+    await env.DB.prepare(`INSERT INTO licenses (id,public_license_id,subject_type,subject_id,status,not_before,expires_at,grace_until,schema_version,license_version,issued_by_user_id,created_at,updated_at) VALUES (?,?,'user',?,'active',?,?,NULL,'1.0','1.0','user_owner_rogerio',?,?)`).bind(licenseId, `lic_${licenseId}`, userId, now, expiresAt.toISOString(), now, now).run();
+    for (const application of applications) {
+      await env.DB.prepare("INSERT INTO entitlements (id,license_id,application_id,scope_type,scope_id,status,created_at,updated_at) VALUES (?,?,?,'user',?,'active',?,?)").bind(crypto.randomUUID(), licenseId, application.id, userId, now, now).run();
+    }
   }
   await env.DB.prepare("INSERT INTO access_authorizations (id,user_id,secret_hash,status,expires_at,last_used_at,created_by_user_id,created_at,updated_at,license_id,delivery_email_normalized,email_delivery_status) VALUES (?,?,?,'active',?,NULL,'user_owner_rogerio',?,?,?,?,?)").bind(authorizationId, userId, secretHash, expiresAt.toISOString(), now, now, licenseId, deliveryEmail, "pending").run();
   await audit(env.DB, { actorUserId: "user_owner_rogerio", eventType: "access_authorized", decision: "allowed", reason: "owner_action", resourceType: "access_authorization", resourceId: authorizationId });
@@ -435,7 +437,7 @@ async function sendAccessCodeEmail(env, { authorizationId, displayName, delivery
       to: [deliveryEmail],
       reply_to: env.EMAIL_REPLY_TO || undefined,
       subject: "Seu código de acesso ao Ecossistema Class",
-      html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#14213d"><h1 style="font-family:Georgia,serif">Acesso ao Ecossistema Class</h1><p>Olá, <strong>${escapeHtml(displayName)}</strong>.</p><p>Seu acesso foi liberado para: ${appSlugs.map(escapeHtml).join(", ")}.</p><p>Use este código no ClassAtrium:</p><p style="font:700 20px monospace;padding:16px;background:#fff8ed;border:1px solid #d8c9ad">${escapeHtml(accessCode)}</p><p>Válido até ${escapeHtml(new Date(expiresAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }))}.</p><p><a href="${escapeHtml(env.CLASSATRIUM_URL)}">Abrir ClassAtrium</a></p><p>Se você não esperava esta mensagem, ignore-a.</p></div>`
+      html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#14213d"><h1 style="font-family:Georgia,serif">Acesso ao Ecossistema Class</h1><p>Olá, <strong>${escapeHtml(displayName)}</strong>.</p><p>${appSlugs.length ? `Seu acesso pessoal foi liberado para: ${appSlugs.map(escapeHtml).join(", ")}.` : "Este código identifica você no ClassAtrium. As ferramentas disponíveis serão definidas pelas suas licenças vigentes."}</p><p>Use este código no ClassAtrium:</p><p style="font:700 20px monospace;padding:16px;background:#fff8ed;border:1px solid #d8c9ad">${escapeHtml(accessCode)}</p><p>Válido até ${escapeHtml(new Date(expiresAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }))}.</p><p><a href="${escapeHtml(env.CLASSATRIUM_URL)}">Abrir ClassAtrium</a></p><p>Se você não esperava esta mensagem, ignore-a.</p></div>`
     })
   });
   const result = await response.json().catch(() => ({}));

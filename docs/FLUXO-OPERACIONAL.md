@@ -64,7 +64,7 @@ O convite cria um vínculo entre e-mail, instituição e papel. O código é de 
 
 ## Acessos ao Atrium
 
-É o caminho mais simples para liberar ferramentas a uma pessoa, sem exigir instituição. O proprietário informa nome, e-mail de identidade, e-mail de entrega, ferramentas e validade. O ClassClavis envia o código ao endereço de entrega quando o provedor transacional está ativo e armazena somente seu hash. Durante a homologação, várias identidades podem encaminhar códigos ao mesmo e-mail controlado pelo proprietário.
+É o caminho mais simples para identificar uma pessoa no Atrium e, opcionalmente, liberar ferramentas pessoais sem exigir instituição. O proprietário informa nome, e-mail de identidade, e-mail de entrega, ferramentas e validade. Para uma pessoa já cadastrada, as ferramentas podem ficar vazias: o código autentica a identidade e o catálogo passa a depender somente das licenças vigentes. Para uma pessoa desconhecida, pelo menos uma ferramenta pessoal é obrigatória. O ClassClavis envia o código ao endereço de entrega quando o provedor transacional está ativo e armazena somente seu hash. Durante a homologação, várias identidades podem encaminhar códigos ao mesmo e-mail controlado pelo proprietário.
 
 Ao informar o código no ClassAtrium:
 

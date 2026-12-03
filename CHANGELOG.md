@@ -2,14 +2,26 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
-## [Não publicado]
+## [0.22.0] - 2026-12-03
+
+### Adicionado
+
+- código de entrada sem licença pessoal para identidades já cadastradas;
+- autenticação neutra necessária para comprovar acesso institucional zero, herança por domínio e revogação.
+
+### Alterado
+
+- formulário do Atrium separa identificação da pessoa de ferramentas pessoais opcionais;
+- e-mail sem concessão pessoal explica que o catálogo será definido pelas licenças vigentes.
 
 ### Configurado
 
 - envio transacional ativado na homologação com chave Resend protegida e limitada a envio;
 - remetente temporário `onboarding@resend.dev` e entrega obrigatória sincronizados no Wrangler;
 - duas identidades distintas validadas ponta a ponta, com entrega na mesma caixa e catálogos diferentes no Atrium;
-- documento de continuidade atualizado com as evidências e o próximo teste institucional.
+- ciclo institucional validado ponta a ponta com acesso inicial zero, herança de ClassPuente e ClassSaga por domínio e retirada em nova sessão após revogação;
+- auditoria confirmada para emissão da licença, sessões do Atrium e revogação;
+- documento de continuidade atualizado com as evidências e o próximo teste de licença de câmpus por CSV.
 
 ## [0.21.1] - 2026-12-02
 
