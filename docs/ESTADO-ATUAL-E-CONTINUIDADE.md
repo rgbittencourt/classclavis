@@ -8,8 +8,8 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.23.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.23.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassClavis | `0.24.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.24.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
 | ClassAtrium | `0.14.1` | <https://rgbittencourt.github.io/classatrium/> |
 | Manual completo | `1.8.0` | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
 
@@ -68,6 +68,7 @@ Após a validação, `/api/v1/me/apps` retorna somente ferramentas abrangidas po
 - login do proprietário por código de e-mail de uso único, válido por dez minutos;
 - limite de cinco tentativas, resposta sem enumeração de e-mail e recuperação do desafio pendente sem novo envio;
 - sessão administrativa aleatória de oito horas, armazenada somente como hash e revogada no logout;
+- decisão de recurso recalculada no servidor, com concessão Ed25519 de cinco minutos limitada à ferramenta e capacidade;
 - códigos armazenados somente como hash SHA-256;
 - sessão do Atrium assinada com Ed25519 e válida por dez minutos;
 - segredos fora do Git;
@@ -104,7 +105,7 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 - ClassClavis: `29/29` testes;
 - ClassAtrium: `14/14` testes;
-- API pública `0.23.0`, assinatura e autenticação por e-mail configuradas;
+- API pública `0.24.0`, assinatura, autenticação por e-mail e decisão de recurso configuradas;
 - ClassAtrium público `0.14.1`, acesso protegido;
 - envio real pelo Resend observado em duas identidades diferentes com a mesma caixa de entrega;
 - filtragem do Atrium comprovada com conjuntos de uma e duas ferramentas;
@@ -123,7 +124,7 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 ## 7. Próximos passos
 
-1. proteger internamente recursos sensíveis de cada ferramenta com validação da concessão no servidor;
+1. integrar o primeiro backend de ferramenta ao endpoint `/api/v1/authorizations/check`, começando por um piloto controlado;
 2. verificar domínio próprio no Resend e substituir `onboarding@resend.dev`;
 3. sincronizar versões no Atrium, Manual Completo e inventário;
 4. definir políticas de privacidade, retenção e recuperação antes da produção;
@@ -142,7 +143,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.23.0` e o ClassAtrium em `0.14.1`. O envio real pelo Resend, o login administrativo por código de e-mail, os acessos pessoais, o ciclo institucional e o ciclo de câmpus por CSV foram comprovados ponta a ponta, inclusive após revogação. O próximo passo obrigatório é iniciar a proteção interna das ferramentas com validação de concessões no servidor. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.24.0` e o ClassAtrium em `0.14.1`. O envio real pelo Resend, o login administrativo por código de e-mail, os acessos pessoais, o ciclo institucional e o ciclo de câmpus por CSV foram comprovados ponta a ponta, inclusive após revogação. O ClassClavis já recalcula licenças no endpoint `/api/v1/authorizations/check` e emite concessões de cinco minutos limitadas à ferramenta e capacidade. O próximo passo obrigatório é integrar um backend piloto de ferramenta a esse contrato. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 

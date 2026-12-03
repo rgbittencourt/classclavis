@@ -2,6 +2,19 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.24.0] - 2026-12-03
+
+### Adicionado
+
+- decisão de autorização em tempo real por `POST /api/v1/authorizations/check`;
+- concessão Ed25519 de cinco minutos, limitada à ferramenta e à capacidade solicitadas;
+- auditoria de decisões permitidas e negadas para recursos internos.
+
+### Segurança
+
+- o servidor da ferramenta pode repetir a validação da licença sem receber chave administrativa;
+- aplicação não licenciada recebe negativa explícita e nenhuma concessão assinada.
+
 ## [0.23.0] - 2026-12-03
 
 ### Adicionado

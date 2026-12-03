@@ -74,7 +74,8 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.23.0");
+  assert.equal(health.version, "0.24.0");
+  assert.equal(health.resourceAuthorizationMode, "enforce");
   assert.equal(health.ownerAuthenticationMode, "email_code");
   assert.equal(health.mode, "cloudflare-homologation");
   const jwks = await (await route(new Request("https://classclavis.example/api/v1/jwks"), env)).json();
@@ -166,6 +167,19 @@ test("Worker emite concessão curta e retorna somente catálogo licenciado", asy
   assert.equal(portalResponse.status, 200);
   const portal = await portalResponse.json();
   assert.deepEqual(portal.applications.map((app) => app.slug), ["classatrium"]);
+  const allowed = await route(new Request("https://classclavis.example/api/v1/authorizations/check", {
+    method: "POST", headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "application/json", Origin: "https://atrium.example" },
+    body: JSON.stringify({ app: "classatrium", capability: "portal.read", resourceId: "catalog" })
+  }), env);
+  assert.equal(allowed.status, 200);
+  const decision = await allowed.json();
+  assert.equal(decision.allowed, true);
+  assert.equal(decision.grantToken.split(".").length, 3);
+  const deniedApp = await route(new Request("https://classclavis.example/api/v1/authorizations/check", {
+    method: "POST", headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ app: "classsaga", capability: "report.read" })
+  }), env);
+  assert.deepEqual(await deniedApp.json(), { allowed: false, wouldAllow: false, reason: "application_not_licensed", mode: "enforce" });
   const denied = await route(new Request("https://classclavis.example/api/v1/me/apps", {
     headers: { Authorization: `Bearer ${session.accessToken}adulterado` }
   }), env);

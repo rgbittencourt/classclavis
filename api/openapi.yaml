@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.23.0
+  version: 0.24.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -88,6 +88,21 @@ paths:
           description: Projeção licenciada para o ClassAtrium.
         '401':
           description: Sessão ausente ou inválida.
+  /authorizations/check:
+    post:
+      summary: Confere a licença vigente no servidor e emite uma concessão curta específica para a ferramenta.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccessRequest' }
+      responses:
+        '200':
+          description: Decisão de autorização em modo enforce.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccessDecision' }
+        '401': { description: Concessão do Atrium ausente, inválida ou expirada. }
   /dashboard:
     get:
       summary: Retorna os indicadores do painel administrativo.
@@ -322,6 +337,7 @@ components:
         campusId: { type: string }
         courseId: { type: string }
         requestId: { type: string }
+        resourceId: { type: string }
     AccessDecision:
       type: object
       required: [allowed, wouldAllow, reason, mode]
@@ -331,3 +347,5 @@ components:
         reason: { type: string }
         mode: { type: string, enum: [observe, enforce] }
         grantToken: { type: string, description: Concessão curta assinada quando aplicável. }
+        tokenType: { type: string, enum: [Bearer] }
+        expiresAt: { type: string, format: date-time }

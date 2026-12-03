@@ -18,7 +18,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.23.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code" }, 200, cors);
+    return json({ status: "ok", version: "0.24.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -71,6 +71,13 @@ export async function route(request, env) {
     const session = await verifyPortalGrant(bearer(request), keys.publicKey, keys.keyId);
     if (!session) return json({ error: "invalid_portal_session" }, 401, cors);
     return json(await portalForUser(env.DB, session.userId), 200, cors);
+  }
+  if (url.pathname === "/api/v1/authorizations/check" && request.method === "POST") {
+    const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
+    const session = await verifyPortalGrant(bearer(request), keys.publicKey, keys.keyId);
+    if (!session) return json({ error: "invalid_portal_session" }, 401, cors);
+    try { return json(await issueApplicationGrant(env, session.userId, await request.json().catch(() => ({})), keys), 200, cors); }
+    catch (error) { return json({ error: error.message }, 400, cors); }
   }
   if (url.pathname.startsWith("/api/v1/") && request.method === "GET") {
     if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
@@ -551,6 +558,25 @@ async function issuePortalSession(env, userId) {
   const accessToken = await signGrant({ sub: userId, aud: "classatrium", scope: ["portal:read"], jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString() }, keys.privateKey, keys.keyId);
   await audit(env.DB, { actorUserId: userId, eventType: "portal_session_issued", decision: "allowed", reason: "short_lived_grant", resourceType: "portal_session", resourceId: grantId });
   return { accessToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString(), apiBase: `${env.CLASSCLAVIS_PUBLIC_URL.replace(/\/$/, "")}/api/v1`, launchUrl: env.CLASSATRIUM_URL };
+}
+
+async function issueApplicationGrant(env, userId, body, keys) {
+  const app = String(body.app || "").trim().toLowerCase();
+  const capability = String(body.capability || "").trim().toLowerCase();
+  if (!/^[a-z][a-z0-9-]{1,63}$/.test(app)) throw new Error("invalid_application");
+  if (!/^[a-z][a-z0-9._:-]{2,79}$/.test(capability)) throw new Error("invalid_capability");
+  const portal = await portalForUser(env.DB, userId);
+  const licensed = portal.applications.some((item) => item.slug === app);
+  if (!licensed) {
+    await audit(env.DB, { actorUserId: userId, eventType: "resource_access_checked", decision: "denied", reason: "application_not_licensed", resourceType: app, resourceId: body.resourceId || null });
+    return { allowed: false, wouldAllow: false, reason: "application_not_licensed", mode: "enforce" };
+  }
+  const issuedAt = new Date();
+  const expiresAt = new Date(issuedAt.getTime() + 5 * 60 * 1000);
+  const grantId = crypto.randomUUID();
+  const grantToken = await signGrant({ sub: userId, aud: app, scope: [capability], jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString() }, keys.privateKey, keys.keyId);
+  await audit(env.DB, { actorUserId: userId, eventType: "resource_access_checked", decision: "allowed", reason: "active_application_license", resourceType: app, resourceId: body.resourceId || grantId });
+  return { allowed: true, wouldAllow: true, reason: "active_application_license", mode: "enforce", grantToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString() };
 }
 
 async function ownerDashboard(db) {
