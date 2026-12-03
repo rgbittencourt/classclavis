@@ -19,6 +19,7 @@ function environment() {
 function fakeD1() {
   const challenges = new Map();
   const sessions = new Map();
+  const activityAuthorizations = new Map();
   return {
     prepare(sql) {
       return {
@@ -27,7 +28,7 @@ function fakeD1() {
           return null;
         },
         async all() {
-          if (sql.includes("FROM applications")) return { results: [{ slug: "classatrium", name: "ClassAtrium", status: "pilot", launchUrl: "https://atrium.example/" }] };
+          if (sql.includes("FROM applications")) return { results: [{ slug: "classatrium", name: "ClassAtrium", status: "pilot", launchUrl: "https://atrium.example/" }, { slug: "classnotlibro", name: "ClassNotlibro", status: "pilot", launchUrl: "https://notlibro.example/" }] };
           return { results: [] };
         },
         bind(...values) {
@@ -37,11 +38,13 @@ function fakeD1() {
               if (sql.includes("UPDATE owner_login_challenges SET status='used'")) { const item = challenges.get(values[1]); if (item) item.status = "used"; }
               if (sql.includes("UPDATE owner_login_challenges SET attempts")) { const item = challenges.get(values[0]); if (item) item.attempts += 1; }
               if (sql.includes("INSERT INTO owner_sessions")) sessions.set(values[2], { id: values[0], status: "active", expiresAt: values[4] });
+              if (sql.includes("INSERT INTO activity_authorizations")) activityAuthorizations.set(values[0], { id: values[0], userId: values[1], app: values[2], resourceId: values[3], status: "active", expiresAt: values[6] });
               return { success: true, values };
             },
             async first() {
               if (sql.includes("FROM owner_login_challenges")) return challenges.get(values[0]) || null;
               if (sql.includes("FROM owner_sessions")) { const item = sessions.get(values[0]); return item && item.status === "active" && item.expiresAt > values[1] ? item : null; }
+              if (sql.includes("FROM activity_authorizations")) { const item = activityAuthorizations.get(values[0]); return item && item.status === "active" && item.expiresAt > values[1] ? item : null; }
               if (sql.includes("FROM access_authorizations")) return { id: "access_test", userId: "user_pilot", userStatus: "active" };
               if (sql.includes("FROM users")) return { id: values[0], displayName: "Prof. Rogério Bittencourt", status: "active", isOwner: 1 };
               return null;
@@ -74,7 +77,7 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.25.0");
+  assert.equal(health.version, "0.26.0");
   assert.equal(health.resourceAuthorizationMode, "enforce");
   assert.equal(health.ownerAuthenticationMode, "email_code");
   assert.equal(health.mode, "cloudflare-homologation");
@@ -166,7 +169,7 @@ test("Worker emite concessão curta e retorna somente catálogo licenciado", asy
   }), env);
   assert.equal(portalResponse.status, 200);
   const portal = await portalResponse.json();
-  assert.deepEqual(portal.applications.map((app) => app.slug), ["classatrium"]);
+  assert.deepEqual(portal.applications.map((app) => app.slug), ["classatrium", "classnotlibro"]);
   const allowed = await route(new Request("https://classclavis.example/api/v1/authorizations/check", {
     method: "POST", headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "application/json", Origin: "https://atrium.example" },
     body: JSON.stringify({ app: "classatrium", capability: "portal.read", resourceId: "catalog" })
@@ -189,4 +192,27 @@ test("Worker emite concessão curta e retorna somente catálogo licenciado", asy
     headers: { Authorization: `Bearer ${session.accessToken}adulterado` }
   }), env);
   assert.equal(denied.status, 401);
+});
+
+test("Worker emite e revalida concessão persistente para atividade ClassNotlibro", async () => {
+  const env = environment();
+  const ownerSession = await authenticateOwner(env);
+  const portalSession = await (await route(new Request("https://classclavis.example/api/v1/sessions/portal", { method: "POST", headers: { Authorization: `Bearer ${ownerSession.accessToken}` } }), env)).json();
+  const issuedResponse = await route(new Request("https://classclavis.example/api/v1/activity-authorizations", {
+    method: "POST", headers: { Authorization: `Bearer ${portalSession.accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ app: "classnotlibro", resourceId: "activity:test:001" })
+  }), env);
+  assert.equal(issuedResponse.status, 201);
+  const issued = await issuedResponse.json();
+  assert.equal(issued.capability, "notebook.enable");
+  const verified = await (await route(new Request("https://classclavis.example/api/v1/activity-authorizations/verify", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ grantToken: issued.grantToken, resourceId: "activity:test:001" })
+  }), env)).json();
+  assert.equal(verified.allowed, true);
+  const wrongActivity = await (await route(new Request("https://classclavis.example/api/v1/activity-authorizations/verify", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ grantToken: issued.grantToken, resourceId: "activity:test:002" })
+  }), env)).json();
+  assert.equal(wrongActivity.allowed, false);
 });

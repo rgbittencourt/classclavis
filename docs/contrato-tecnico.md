@@ -28,3 +28,5 @@ O backend recebe a concessão curta do Atrium e consulta `POST /api/v1/authoriza
 A ferramenta confere assinatura, `kid`, `aud`, `scope`, `nbf` e `exp` antes da operação sensível. O token não deve ser incluído em URL, log ou armazenamento persistente.
 
 Para o ClassNotlibro, a concessão representa a habilitação da atividade preparada por ClassAtelier, preservada por ClassAcervo e instalada por ClassPuente. ClassSaga e ClassGradus usam concessões próprias para indicadores e evidências explicitamente autorizadas. A identidade cotidiana do estudante continua sendo comprovada pelo LTI, e o conteúdo privado das anotações não é concedido automaticamente a consumidores posteriores.
+
+O ClassPuente inclui `class_activity_id` e `classclavis_grant` como parâmetros personalizados do LTI. O Moodle os entrega dentro do `id_token` assinado. No lançamento, o ClassNotlibro envia ambos pelo corpo de `POST /activity-authorizations/verify`; o ClassClavis confere assinatura, registro ativo e licença vigente. O token não integra a sessão do estudante nem o banco de anotações.

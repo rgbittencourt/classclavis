@@ -2,6 +2,19 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.26.0] - 2026-12-03
+
+### Adicionado
+
+- concessão persistente e revogável para uma atividade ClassNotlibro;
+- revalidação pública servidor-a-servidor que recalcula a licença vigente no lançamento LTI;
+- identificador estável da atividade e auditoria de emissão e verificação.
+
+### Segurança
+
+- o token da atividade é transportado no corpo da requisição e nunca em URL;
+- revogação ou vencimento da licença impede novos lançamentos mesmo antes do vencimento do token assinado.
+
 ## [0.25.0] - 2026-12-03
 
 ### Adicionado

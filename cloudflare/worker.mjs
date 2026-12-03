@@ -25,7 +25,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.25.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
+    return json({ status: "ok", version: "0.26.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -85,6 +85,18 @@ export async function route(request, env) {
     if (!session) return json({ error: "invalid_portal_session" }, 401, cors);
     try { return json(await issueApplicationGrant(env, session.userId, await request.json().catch(() => ({})), keys), 200, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
+  }
+  if (url.pathname === "/api/v1/activity-authorizations" && request.method === "POST") {
+    const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
+    const session = await verifyPortalGrant(bearer(request), keys.publicKey, keys.keyId);
+    if (!session) return json({ error: "invalid_portal_session" }, 401, cors);
+    try { return json(await issueActivityAuthorization(env, session.userId, await request.json().catch(() => ({})), keys), 201, cors); }
+    catch (error) { return json({ error: error.message }, 400, cors); }
+  }
+  if (url.pathname === "/api/v1/activity-authorizations/verify" && request.method === "POST") {
+    const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
+    try { return json(await verifyActivityAuthorization(env, await request.json().catch(() => ({})), keys), 200, cors); }
+    catch (error) { return json({ allowed: false, reason: error.message }, 200, cors); }
   }
   if (url.pathname.startsWith("/api/v1/") && request.method === "GET") {
     if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
@@ -592,6 +604,38 @@ async function issueApplicationGrant(env, userId, body, keys) {
   return { allowed: true, wouldAllow: true, reason: "active_application_license", mode: "enforce", grantToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString() };
 }
 
+async function issueActivityAuthorization(env, userId, body, keys) {
+  const app = String(body.app || "").trim().toLowerCase();
+  const resourceId = String(body.resourceId || "").trim();
+  if (app !== "classnotlibro") throw new Error("unsupported_activity_application");
+  if (!/^[A-Za-z0-9._:-]{6,160}$/.test(resourceId)) throw new Error("invalid_resource_id");
+  const portal = await portalForUser(env.DB, userId);
+  if (!portal.applications.some((item) => item.slug === app)) throw new Error("application_not_licensed");
+  const now = new Date();
+  const requested = new Date(body.expiresAt || now.getTime() + 30 * 86400000);
+  const maximum = new Date(now.getTime() + 90 * 86400000);
+  if (Number.isNaN(requested.getTime()) || requested <= now || requested > maximum) throw new Error("invalid_expiration");
+  const id = crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO activity_authorizations (id,user_id,application_slug,resource_id,capability,status,created_at,expires_at,revoked_at) VALUES (?,?,?,?,?,'active',?,?,NULL)").bind(id, userId, app, resourceId, "notebook.enable", now.toISOString(), requested.toISOString()).run();
+  const grantToken = await signGrant({ sub: userId, aud: app, scope: ["notebook.enable"], resource: resourceId, jti: id, iat: now.toISOString(), nbf: now.toISOString(), exp: requested.toISOString() }, keys.privateKey, keys.keyId);
+  await audit(env.DB, { actorUserId: userId, eventType: "activity_authorization_issued", decision: "allowed", reason: "active_application_license", resourceType: app, resourceId });
+  return { id, app, resourceId, capability: "notebook.enable", grantToken, tokenType: "Bearer", expiresAt: requested.toISOString() };
+}
+
+async function verifyActivityAuthorization(env, body, keys) {
+  const token = String(body.grantToken || "");
+  const resourceId = String(body.resourceId || "");
+  const payload = await verifySignedGrant(token, keys.publicKey, keys.keyId);
+  if (!payload || payload.aud !== "classnotlibro" || payload.resource !== resourceId || !payload.scope?.includes("notebook.enable")) throw new Error("invalid_activity_grant");
+  const now = new Date().toISOString();
+  const record = await env.DB.prepare("SELECT id,user_id userId,application_slug app,resource_id resourceId,status,expires_at expiresAt FROM activity_authorizations WHERE id=? AND status='active' AND expires_at>?").bind(payload.jti, now).first();
+  if (!record || record.resourceId !== resourceId) throw new Error("inactive_activity_authorization");
+  const portal = await portalForUser(env.DB, record.userId);
+  if (!portal.applications.some((item) => item.slug === record.app)) throw new Error("application_not_licensed");
+  await audit(env.DB, { actorUserId: record.userId, eventType: "activity_authorization_verified", decision: "allowed", reason: "active_activity_authorization", resourceType: record.app, resourceId });
+  return { allowed: true, reason: "active_activity_authorization", app: record.app, resourceId, expiresAt: record.expiresAt };
+}
+
 async function ownerDashboard(db) {
   const one = async (sql) => Number((await db.prepare(sql).first())?.value || 0);
   return {
@@ -673,6 +717,12 @@ async function signGrant(payload, privateKey, keyId) {
 }
 
 async function verifyPortalGrant(token, publicKey, keyId) {
+  const payload = await verifySignedGrant(token, publicKey, keyId);
+  if (!payload || payload.aud !== "classatrium" || !payload.scope?.includes("portal:read") || !payload.sub) return null;
+  return { userId: payload.sub, grantId: payload.jti };
+}
+
+async function verifySignedGrant(token, publicKey, keyId) {
   try {
     const parts = token.split(".");
     if (parts.length !== 3) return null;
@@ -680,10 +730,10 @@ async function verifyPortalGrant(token, publicKey, keyId) {
     const payload = JSON.parse(decoder.decode(base64UrlDecode(parts[1])));
     if (header.alg !== "EdDSA" || header.typ !== "CLASS-CLAVIS" || header.kid !== keyId) return null;
     const valid = await crypto.subtle.verify("Ed25519", publicKey, base64UrlDecode(parts[2]), encoder.encode(`${parts[0]}.${parts[1]}`));
-    if (!valid || payload.aud !== "classatrium" || !payload.scope?.includes("portal:read") || !payload.sub) return null;
+    if (!valid || !payload.sub) return null;
     const now = Date.now();
     if ((payload.nbf && now < Date.parse(payload.nbf)) || (payload.exp && now > Date.parse(payload.exp))) return null;
-    return { userId: payload.sub, grantId: payload.jti };
+    return payload;
   } catch {
     return null;
   }
