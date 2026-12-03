@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.29.0 - 2026-12-03
+
+- adiciona `GET /api/v1/retention/report`, protegido pela sessão do proprietário;
+- calcula somente totais agregados e datas-limite, sem excluir ou modificar registros;
+- distingue o prazo aprovado de auditoria dos prazos técnicos ainda recomendados;
+- publica `retentionMode: dry-run` no endpoint de saúde.
+
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
 ## [0.28.0] - 2026-12-03

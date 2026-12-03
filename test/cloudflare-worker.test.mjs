@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
-import { route } from "../cloudflare/worker.mjs";
+import { retentionReport, route } from "../cloudflare/worker.mjs";
 
 function environment() {
   const { privateKey } = generateKeyPairSync("ed25519");
@@ -85,13 +85,45 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.28.0");
+  assert.equal(health.version, "0.29.0");
+  assert.equal(health.retentionMode, "dry-run");
   assert.equal(health.resourceAuthorizationMode, "enforce");
   assert.equal(health.ownerAuthenticationMode, "email_code");
   assert.equal(health.mode, "cloudflare-homologation");
   const jwks = await (await route(new Request("https://classclavis.example/api/v1/jwks"), env)).json();
   assert.equal(jwks.keys[0].kid, health.signingKeyId);
   assert.equal(jwks.keys[0].d, undefined);
+});
+
+test("relatório de retenção é somente simulação, agregado e não altera dados", async () => {
+  const observed = [];
+  const counts = [11, 2, 3, 5, 7, 13, 17];
+  const db = {
+    prepare(sql) {
+      assert.match(sql, /^SELECT COUNT\(\*\) value FROM /);
+      return {
+        bind(cutoff) {
+          observed.push({ sql, cutoff });
+          return { async first() { return { value: counts[observed.length - 1] }; } };
+        }
+      };
+    }
+  };
+  const report = await retentionReport(db, new Date("2026-12-03T12:00:00.000Z"));
+  assert.equal(report.mode, "dry-run");
+  assert.equal(report.deletesPerformed, 0);
+  assert.deepEqual(report.categories.map((item) => item.eligibleRecords), counts);
+  assert.equal(report.categories[0].policyStatus, "approved");
+  assert.ok(report.categories.slice(1).every((item) => item.policyStatus === "recommended"));
+  assert.equal(report.categories[0].cutoff, "2025-06-03T12:00:00.000Z");
+  assert.equal(report.categories[1].cutoff, "2026-11-03T12:00:00.000Z");
+  assert.ok(observed.every(({ sql }) => !/\b(?:DELETE|UPDATE|INSERT)\b/i.test(sql)));
+  assert.doesNotMatch(JSON.stringify(report), /email|secret|hash|token/i);
+});
+
+test("rota do relatório de retenção exige sessão do proprietário", async () => {
+  const response = await route(new Request("https://classclavis.example/api/v1/retention/report"), environment());
+  assert.equal(response.status, 401);
 });
 
 test("usuário autorizado troca código pessoal por sessão curta do Atrium", async () => {

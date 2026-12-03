@@ -7,6 +7,15 @@ const APPLICATION_CAPABILITIES = Object.freeze({
   classpuente: ["app.launch", "activity.configure"], classsaga: ["app.launch", "notebook.analytics.read"],
   classgradus: ["app.launch", "notebook.evidence.read"], classclavis: ["app.launch"]
 });
+const RETENTION_POLICIES = Object.freeze([
+  { key: "auditEvents", label: "Eventos de auditoria", status: "approved", retention: "18 months", cutoff: (now) => subtractUtcMonths(now, 18), sql: "SELECT COUNT(*) value FROM audit_events WHERE occurred_at < ?" },
+  { key: "ownerLoginChallenges", label: "Desafios de login encerrados", status: "recommended", retention: "30 days", cutoff: (now) => subtractUtcDays(now, 30), sql: "SELECT COUNT(*) value FROM owner_login_challenges WHERE COALESCE(used_at,expires_at,created_at) < ?" },
+  { key: "ownerSessions", label: "Sessões administrativas encerradas", status: "recommended", retention: "90 days", cutoff: (now) => subtractUtcDays(now, 90), sql: "SELECT COUNT(*) value FROM owner_sessions WHERE COALESCE(revoked_at,expires_at,created_at) < ?" },
+  { key: "invitations", label: "Convites encerrados", status: "recommended", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM invitations WHERE COALESCE(accepted_at,expires_at,created_at) < ?" },
+  { key: "accessAuthorizations", label: "Autorizações de acesso encerradas", status: "recommended", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM access_authorizations WHERE CASE WHEN status='active' THEN expires_at ELSE updated_at END < ?" },
+  { key: "activityAuthorizations", label: "Autorizações de atividade encerradas", status: "recommended", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM activity_authorizations WHERE COALESCE(revoked_at,expires_at,created_at) < ?" },
+  { key: "revokedLicenses", label: "Licenças revogadas", status: "recommended", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM licenses WHERE status = 'revoked' AND updated_at < ? AND id <> 'lic_owner_homologation'" }
+]);
 
 export default {
   async fetch(request, env) {
@@ -25,7 +34,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.28.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
+    return json({ status: "ok", version: "0.29.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", retentionMode: "dry-run" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -109,6 +118,7 @@ export async function route(request, env) {
     if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     if (url.pathname === "/api/v1/me") return json({ id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt", email: "rogerio.bittencourt@ifsc.edu.br", role: "owner", globalAccess: true }, 200, cors);
     if (url.pathname === "/api/v1/dashboard") return json(await ownerDashboard(env.DB), 200, cors);
+    if (url.pathname === "/api/v1/retention/report") return json(await retentionReport(env.DB), 200, cors);
     if (url.pathname === "/api/v1/institutions") return json((await env.DB.prepare(`SELECT i.id,i.name,i.slug,i.status,(SELECT COUNT(*) FROM campuses c WHERE c.institution_id=i.id AND c.status<>'archived') campuses,(SELECT COUNT(DISTINCT u.id) FROM users u JOIN institution_domains dx ON dx.institution_id=i.id AND dx.status='active' WHERE u.status='active' AND u.is_owner=0 AND lower(u.primary_email_normalized) LIKE '%@' || lower(dx.domain)) members,(SELECT GROUP_CONCAT(domain,', ') FROM institution_domains d WHERE d.institution_id=i.id AND d.status='active') domains FROM institutions i WHERE i.status<>'archived' ORDER BY i.name`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/campuses") return json((await env.DB.prepare(`SELECT c.id,c.institution_id institutionId,c.slug,c.name,c.status,i.name institutionName,(SELECT COUNT(*) FROM memberships m WHERE m.campus_id=c.id AND m.status='active') members FROM campuses c JOIN institutions i ON i.id=c.institution_id WHERE c.status<>'archived' AND i.status<>'archived' ORDER BY i.name,c.name`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/applications") return json((await env.DB.prepare(`SELECT a.id,a.slug,a.name,a.version,a.description,a.capabilities_json capabilitiesJson,a.icon_url iconUrl,a.manual_url manualUrl,a.status,a.launch_url launchUrl,(SELECT COUNT(*) FROM entitlements e WHERE e.application_id=a.id AND e.status='active') grants FROM applications a ORDER BY a.name`).all()).results || [], 200, cors);
@@ -675,6 +685,41 @@ async function ownerDashboard(db) {
     pendingInvitations: await one("SELECT COUNT(*) value FROM invitations WHERE status='pending' AND expires_at > datetime('now')"),
     recentEvents: (await db.prepare(`SELECT occurred_at occurredAt,event_type eventType FROM audit_events ORDER BY occurred_at DESC LIMIT 6`).all()).results || []
   };
+}
+
+export async function retentionReport(db, now = new Date()) {
+  const generatedAt = new Date(now);
+  if (Number.isNaN(generatedAt.getTime())) throw new Error("invalid_report_date");
+  const categories = [];
+  for (const policy of RETENTION_POLICIES) {
+    const cutoff = policy.cutoff(generatedAt).toISOString();
+    const row = await db.prepare(policy.sql).bind(cutoff).first();
+    categories.push({
+      key: policy.key,
+      label: policy.label,
+      policyStatus: policy.status,
+      retention: policy.retention,
+      cutoff,
+      eligibleRecords: Number(row?.value || 0)
+    });
+  }
+  return {
+    mode: "dry-run",
+    generatedAt: generatedAt.toISOString(),
+    deletesPerformed: 0,
+    note: "This report only counts eligible records. Recommended periods are not approved policy and no data is deleted.",
+    categories
+  };
+}
+
+function subtractUtcDays(date, days) {
+  return new Date(date.getTime() - days * 86400000);
+}
+
+function subtractUtcMonths(date, months) {
+  const result = new Date(date);
+  result.setUTCMonth(result.getUTCMonth() - months);
+  return result;
 }
 
 async function portalForUser(db, userId) {
