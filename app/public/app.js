@@ -64,6 +64,11 @@ function showAccessPanel(invalid = false) {
   $("#logout").classList.add("hidden");
   $("#access-panel").classList.remove("hidden");
   if (invalid) $("#access-panel .access-card__description").textContent = "A sessão administrativa expirou ou não é válida. Abra novamente o ClassClavis pelo acesso autorizado.";
+  const linkedChallenge = new URLSearchParams(location.search).get("owner_challenge");
+  if (linkedChallenge && /^[0-9a-f-]{36}$/i.test(linkedChallenge)) {
+    sessionStorage.setItem("classclavis_owner_challenge", linkedChallenge);
+    history.replaceState(null, "", location.pathname);
+  }
   const challengeId = sessionStorage.getItem("classclavis_owner_challenge");
   if (challengeId) {
     $("#owner-access-form").dataset.challengeId = challengeId;

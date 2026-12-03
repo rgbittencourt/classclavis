@@ -2,6 +2,15 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.27.1] - 2026-12-03
+
+### Corrigido
+
+- catálogo remoto passa a abrir a interface do ClassPuente em `/classpuente/public/`;
+- botão do e-mail administrativo inclui o identificador do desafio e abre diretamente o campo do código;
+- identificador do desafio é removido do endereço assim que a página o recupera;
+- interface e servidor local exibem a mesma versão da API publicada.
+
 ## [0.27.0] - 2026-12-03
 
 ### Adicionado

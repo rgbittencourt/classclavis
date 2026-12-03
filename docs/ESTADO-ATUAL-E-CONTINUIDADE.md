@@ -8,8 +8,8 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.27.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.27.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassClavis | `0.27.1` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.27.1` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
 | ClassAtrium | `0.15.0` | <https://rgbittencourt.github.io/classatrium/> |
 | ClassPuente | `0.10.0` | <https://rgbittencourt.github.io/classpuente/public/> |
 | Extensão ClassPuente | `0.5.0` | download pelo ClassPuente |
@@ -111,7 +111,7 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 - ClassAtrium: `15/15` testes;
 - ClassPuente: `20/20` testes;
 - ClassNotlibro: `3/3` testes;
-- API pública `0.27.0`, assinatura, autenticação por e-mail e decisão de recurso configuradas;
+- API pública `0.27.1`, assinatura, autenticação por e-mail e decisão de recurso configuradas;
 - ClassAtrium público `0.15.0`, acesso protegido e abertura do ClassPuente com concessão mínima;
 - ClassPuente `0.10.0` e Extensão `0.5.0` preparam `class_activity_id` e obtêm `classclavis_grant` sem inserir tokens em URLs;
 - ClassNotlibro `0.6.0` revalida a concessão no lançamento LTI e mantém atividades antigas em `legacy_unverified`;
@@ -153,7 +153,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.27.0`, o ClassAtrium em `0.15.0`, o ClassPuente em `0.10.0`, a Extensão ClassPuente em `0.5.0` e o ClassNotlibro em `0.6.0`. O fluxo implementado usa uma concessão curta `activity.configure` para o ClassPuente; a extensão solicita a concessão persistente já no formulário Moodle, sem colocar tokens em URLs; e o ClassNotlibro revalida a atividade no lançamento LTI. O próximo passo obrigatório é instalar a extensão atualizada e validar uma nova atividade oculta no curso-laboratório. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.27.1`, o ClassAtrium em `0.15.0`, o ClassPuente em `0.10.0`, a Extensão ClassPuente em `0.5.0` e o ClassNotlibro em `0.6.0`. O fluxo implementado usa uma concessão curta `activity.configure` para o ClassPuente; a extensão solicita a concessão persistente já no formulário Moodle, sem colocar tokens em URLs; e o ClassNotlibro revalida a atividade no lançamento LTI. O próximo passo obrigatório é validar uma nova atividade oculta no curso-laboratório. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 

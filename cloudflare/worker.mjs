@@ -25,7 +25,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.27.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
+    return json({ status: "ok", version: "0.27.1", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -497,7 +497,7 @@ async function sendOwnerLoginEmail(env, { challengeId, displayName, email, code,
       to: [email],
       reply_to: env.EMAIL_REPLY_TO || undefined,
       subject: "Código de entrada no ClassClavis",
-      html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#14213d"><h1 style="font-family:Georgia,serif">Entrada no ClassClavis</h1><p>Olá, <strong>${escapeHtml(displayName)}</strong>.</p><p>Use o código abaixo para confirmar sua identidade de proprietário:</p><p style="font:700 22px monospace;letter-spacing:.08em;padding:16px;background:#fff8ed;border:1px solid #d8c9ad">${escapeHtml(code)}</p><p><a href="${escapeHtml(env.CLASSCLAVIS_PUBLIC_URL)}" style="display:inline-block;padding:12px 18px;background:#14233f;color:#fff;text-decoration:none;border-radius:8px">Abrir ClassClavis</a></p><p>O código é de uso único e expira em ${escapeHtml(new Date(expiresAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }))}.</p><p>Se você não solicitou esta entrada, ignore a mensagem.</p></div>`
+      html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#14213d"><h1 style="font-family:Georgia,serif">Entrada no ClassClavis</h1><p>Olá, <strong>${escapeHtml(displayName)}</strong>.</p><p>Use o código abaixo para confirmar sua identidade de proprietário:</p><p style="font:700 22px monospace;letter-spacing:.08em;padding:16px;background:#fff8ed;border:1px solid #d8c9ad">${escapeHtml(code)}</p><p><a href="${escapeHtml(`${env.CLASSCLAVIS_PUBLIC_URL.replace(/\/$/, "")}/?owner_challenge=${encodeURIComponent(challengeId)}`)}" style="display:inline-block;padding:12px 18px;background:#14233f;color:#fff;text-decoration:none;border-radius:8px">Abrir ClassClavis e inserir o código</a></p><p>O código é de uso único e expira em ${escapeHtml(new Date(expiresAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }))}.</p><p>Se você não solicitou esta entrada, ignore a mensagem.</p></div>`
     })
   });
   const result = await response.json().catch(() => ({}));
