@@ -69,24 +69,28 @@ Após a validação, `/api/v1/me/apps` retorna somente ferramentas abrangidas po
 - exclusão administrativa revoga concessões e preserva trilha mínima;
 - proprietário protegido contra exclusão.
 
-## 5. Envio de e-mail: implementado, ainda não ativado
+## 5. Envio de e-mail: ativado em homologação
 
-> O único item ainda pendente é ativar o envio efetivo de e-mails. A integração já está implementada, mas precisa de uma chave de um provedor transacional. Preparei para o Resend, que possui integração oficial com Cloudflare Workers. [Documentação oficial do Resend para Cloudflare](https://resend.com/cloudflare).
->
-> Precisaremos criar uma conta no Resend e gerar uma API Key. Não envie essa chave na conversa. Depois de criada, configuraremos como segredo protegido na Cloudflare e faremos o primeiro teste real de usuário. Até lá, o ClassClavis identifica honestamente o envio como “configuração pendente” e apresenta o código apenas em modo de prévia administrativa.
+O envio transacional pelo Resend foi ativado em 3 de dezembro de 2026. A chave está armazenada somente como segredo protegido `RESEND_API_KEY` no Worker de produção da homologação, com permissão limitada a envio. O endpoint de saúde confirmou `emailDeliveryMode: "configured"`.
+
+Durante a homologação, o remetente autorizado é `ClassClavis <onboarding@resend.dev>` e a entrega é obrigatória (`EMAIL_DELIVERY_REQUIRED=true`). Antes da produção, verificar um domínio próprio e substituir esse remetente. Nunca registrar a chave em conversas, arquivos locais ou Git.
 
 A migração `0013_transactional_email.sql` já foi aplicada e registra e-mail de entrega, situação (`pending`, `preview`, `sent` ou `failed`), data de envio e identificador da mensagem. Variáveis: segredo `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` e `EMAIL_DELIVERY_REQUIRED`.
 
-Ativação planejada:
+Ativação concluída:
 
-1. criar conta no Resend e gerar API Key de envio;
-2. configurar `RESEND_API_KEY` com `wrangler secret put RESEND_API_KEY`;
-3. usar temporariamente `onboarding@resend.dev` ou verificar domínio próprio;
-4. definir remetente autorizado e mudar `EMAIL_DELIVERY_REQUIRED` para `true`;
-5. publicar o Worker;
-6. criar pessoa de teste entregando o código em `rogerio.bittencourt@ifsc.edu.br`;
-7. validar o código no Atrium e confirmar que aparecem somente ferramentas licenciadas;
-8. confirmar auditoria e estado `sent`.
+1. conta Resend criada com a identidade IFSC;
+2. chave com permissão somente de envio configurada como segredo protegido `RESEND_API_KEY`;
+3. remetente temporário `onboarding@resend.dev` configurado;
+4. `EMAIL_DELIVERY_REQUIRED=true` implantado;
+5. endpoint de saúde confirmou o provedor configurado.
+
+Validação ponta a ponta ainda pendente:
+
+1. criar pessoa de teste entregando o código em `rogerio.bittencourt@ifsc.edu.br`;
+2. validar o código no Atrium e confirmar que aparecem somente ferramentas licenciadas;
+3. confirmar auditoria e estado `sent`;
+4. repetir com outra identidade e permissões diferentes usando o mesmo e-mail de entrega.
 
 ## 6. Verificações concluídas
 
@@ -99,16 +103,15 @@ Ativação planejada:
 
 ## 7. Próximos passos
 
-1. ativar Resend;
-2. testar uma pessoa com uma ferramenta;
-3. testar outra identidade e permissões diferentes, usando o mesmo e-mail de entrega;
-4. cadastrar instituição sem licença e comprovar acesso zero;
-5. emitir licença institucional e comprovar herança por domínio;
-6. revogar licença e comprovar retirada imediata;
-7. testar licença de câmpus por CSV;
-8. substituir homologação por autenticação real de e-mail/SSO;
-9. proteger internamente recursos sensíveis de cada ferramenta;
-10. sincronizar versões no Atrium, Manual Completo e inventário.
+1. testar uma pessoa com uma ferramenta;
+2. testar outra identidade e permissões diferentes, usando o mesmo e-mail de entrega;
+3. cadastrar instituição sem licença e comprovar acesso zero;
+4. emitir licença institucional e comprovar herança por domínio;
+5. revogar licença e comprovar retirada imediata;
+6. testar licença de câmpus por CSV;
+7. substituir homologação por autenticação real de e-mail/SSO;
+8. proteger internamente recursos sensíveis de cada ferramenta;
+9. sincronizar versões no Atrium, Manual Completo e inventário.
 
 ## 8. Comandos de operação
 
