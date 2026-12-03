@@ -2,6 +2,18 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.25.0] - 2026-12-03
+
+### Adicionado
+
+- concessões vinculadas ao identificador da atividade para recursos do ClassNotlibro;
+- capacidades separadas para habilitação do caderno, indicadores do ClassSaga e evidências do ClassGradus;
+- ClassGradus incluído no catálogo remoto como piloto.
+
+### Segurança
+
+- operações `notebook.*` exigem `resourceId` e não concedem acesso automático ao conteúdo privado do estudante.
+
 ## [0.24.1] - 2026-12-03
 
 ### Segurança

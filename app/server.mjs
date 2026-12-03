@@ -9,7 +9,7 @@ import { createSigningMaterial, signingKeyFromEnvironment } from "../src/signing
 
 const APP_DIR = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = resolve(APP_DIR, "public");
-const APPLICATION_CAPABILITIES = Object.freeze({ classatrium:["portal.read"],classnotlibro:["state.read","annotation.own"],classauthor:["app.launch"],classatelier:["app.launch"],classacervo:["app.launch"],classpuente:["app.launch"],classsaga:["app.launch"],classclavis:["app.launch"] });
+const APPLICATION_CAPABILITIES = Object.freeze({ classatrium:["portal.read"],classnotlibro:["notebook.enable"],classauthor:["app.launch"],classatelier:["app.launch"],classacervo:["app.launch"],classpuente:["app.launch"],classsaga:["app.launch","notebook.analytics.read"],classgradus:["app.launch","notebook.evidence.read"],classclavis:["app.launch"] });
 
 export function createClassClavisServer({
   dbPath,
@@ -44,7 +44,7 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   const cors = corsHeaders(request, allowedOrigins);
   if (request.method === "OPTIONS") return sendEmpty(response, cors ? 204 : 403, cors || {});
   if (url.pathname === "/api/v1/health") return sendJson(response, 200, {
-    status: "ok", version: "0.24.1", mode: "local-homologation",
+    status: "ok", version: "0.25.0", mode: "local-homologation",
     signingKeyMode: portalConfig.mode, signingKeyId: portalConfig.keyId
   }, cors);
   if (request.method === "GET" && url.pathname === "/api/v1/jwks") {
@@ -96,8 +96,9 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
     const licensed = repository.portalForUser(session.userId).applications.some((item) => item.slug === app);
     if (!licensed) return sendJson(response, 200, { allowed: false, wouldAllow: false, reason: "application_not_licensed", mode: "enforce" }, cors);
     if (!(APPLICATION_CAPABILITIES[app] || []).includes(capability)) return sendJson(response, 200, { allowed: false, wouldAllow: false, reason: "capability_not_allowed", mode: "enforce" }, cors);
+    const resourceId=String(body.resourceId||'').trim();if(capability.startsWith('notebook.')&&!resourceId)return sendJson(response,400,{error:'resource_id_required'},cors);
     const issuedAt = new Date(); const expiresAt = new Date(issuedAt.getTime() + 5 * 60 * 1000); const grantId = randomUUID();
-    const grantToken = signGrant({ sub: session.userId, aud: app, scope: [capability], jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString() }, portalConfig.privateKeyPem, { keyId: portalConfig.keyId });
+    const grantToken = signGrant({ sub: session.userId, aud: app, scope: [capability], ...(resourceId?{resource:resourceId}:{}), jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString() }, portalConfig.privateKeyPem, { keyId: portalConfig.keyId });
     return sendJson(response, 200, { allowed: true, wouldAllow: true, reason: "active_application_license", mode: "enforce", grantToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString() }, cors);
   }
   if (!authorized(request, token)) return sendJson(response, 401, { error: "unauthorized" }, cors);
@@ -272,7 +273,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const host = process.env.HOST || "127.0.0.1";
   const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
   server.listen(port, host, () => {
-    console.log(`ClassClavis v0.24.1 em http://${host}:${port}/#token=${token}`);
+    console.log(`ClassClavis v0.25.0 em http://${host}:${port}/#token=${token}`);
     console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
   });
 }

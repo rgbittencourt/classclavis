@@ -26,3 +26,5 @@
 O backend recebe a concessão curta do Atrium e consulta `POST /api/v1/authorizations/check` com `app`, `capability` e, opcionalmente, `resourceId`. O ClassClavis recalcula a licença vigente. Uma decisão permitida inclui uma nova concessão Ed25519 de cinco minutos cujo `aud` é somente a ferramenta solicitada e cujo `scope` contém somente a capacidade solicitada. Uma negativa nunca inclui token.
 
 A ferramenta confere assinatura, `kid`, `aud`, `scope`, `nbf` e `exp` antes da operação sensível. O token não deve ser incluído em URL, log ou armazenamento persistente.
+
+Para o ClassNotlibro, a concessão representa a habilitação da atividade preparada por ClassAtelier, preservada por ClassAcervo e instalada por ClassPuente. ClassSaga e ClassGradus usam concessões próprias para indicadores e evidências explicitamente autorizadas. A identidade cotidiana do estudante continua sendo comprovada pelo LTI, e o conteúdo privado das anotações não é concedido automaticamente a consumidores posteriores.

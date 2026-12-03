@@ -2,9 +2,10 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const APPLICATION_CAPABILITIES = Object.freeze({
   classatrium: ["portal.read"],
-  classnotlibro: ["state.read", "annotation.own"],
+  classnotlibro: ["notebook.enable"],
   classauthor: ["app.launch"], classatelier: ["app.launch"], classacervo: ["app.launch"],
-  classpuente: ["app.launch"], classsaga: ["app.launch"], classclavis: ["app.launch"]
+  classpuente: ["app.launch"], classsaga: ["app.launch", "notebook.analytics.read"],
+  classgradus: ["app.launch", "notebook.evidence.read"], classclavis: ["app.launch"]
 });
 
 export default {
@@ -24,7 +25,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.24.1", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
+    return json({ status: "ok", version: "0.25.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -581,10 +582,12 @@ async function issueApplicationGrant(env, userId, body, keys) {
     await audit(env.DB, { actorUserId: userId, eventType: "resource_access_checked", decision: "denied", reason: "capability_not_allowed", resourceType: app, resourceId: body.resourceId || null });
     return { allowed: false, wouldAllow: false, reason: "capability_not_allowed", mode: "enforce" };
   }
+  const resourceId = String(body.resourceId || "").trim();
+  if (capability.startsWith("notebook.") && !resourceId) throw new Error("resource_id_required");
   const issuedAt = new Date();
   const expiresAt = new Date(issuedAt.getTime() + 5 * 60 * 1000);
   const grantId = crypto.randomUUID();
-  const grantToken = await signGrant({ sub: userId, aud: app, scope: [capability], jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString() }, keys.privateKey, keys.keyId);
+  const grantToken = await signGrant({ sub: userId, aud: app, scope: [capability], ...(resourceId ? { resource: resourceId } : {}), jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString() }, keys.privateKey, keys.keyId);
   await audit(env.DB, { actorUserId: userId, eventType: "resource_access_checked", decision: "allowed", reason: "active_application_license", resourceType: app, resourceId: body.resourceId || grantId });
   return { allowed: true, wouldAllow: true, reason: "active_application_license", mode: "enforce", grantToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString() };
 }
