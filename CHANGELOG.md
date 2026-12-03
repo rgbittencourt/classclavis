@@ -1,10 +1,16 @@
 # Changelog
 
+## 0.29.1 - 2026-12-03
+
+- registra como aprovados para homologação os prazos técnicos exibidos pelo relatório de retenção;
+- mantém o relatório em `dry-run`, sem rotina de exclusão automática;
+- mantém identificadores do provedor de e-mail, cópias locais e compactação fora desta aprovação.
+
 ## 0.29.0 - 2026-12-03
 
 - adiciona `GET /api/v1/retention/report`, protegido pela sessão do proprietário;
 - calcula somente totais agregados e datas-limite, sem excluir ou modificar registros;
-- distingue o prazo aprovado de auditoria dos prazos técnicos ainda recomendados;
+- distingue os prazos aprovados das categorias que não fazem parte do relatório;
 - publica `retentionMode: dry-run` no endpoint de saúde.
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.

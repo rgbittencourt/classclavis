@@ -22,6 +22,8 @@ Repositórios oficiais: `rgbittencourt/classclavis`, `rgbittencourt/classatrium`
 
 O ClassClavis `0.29.0` está publicado e acrescenta o endpoint administrativo `GET /api/v1/retention/report` em modo `dry-run`: o relatório informa somente datas-limite e totais agregados, não devolve registros individuais e não executa exclusões. O prazo de auditoria de 18 meses aparece como aprovado; os prazos de desafios, sessões, convites, autorizações e licenças revogadas continuam explicitamente marcados como recomendações até decisão do responsável.
 
+O candidato local `0.29.1` registra a decisão posterior do responsável: desafios de login por 30 dias, sessões administrativas por 90 dias e convites, autorizações de acesso, autorizações de atividade e licenças revogadas por 180 dias. Todos passam a aparecer como aprovados para homologação. O relatório continua em `dry-run`; esta aprovação não ativa exclusão automática.
+
 ## 2. Banco remoto e dados de homologação
 
 O D1 `classclavis-homologacao` foi limpo depois de uma exportação de segurança. A base mínima preservada foi:
@@ -147,10 +149,11 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 ## 7. Próximos passos
 
-1. revisar o relatório de retenção em simulação e decidir os prazos técnicos ainda propostos para desafios, sessões, convites, identificadores de entrega, licenças revogadas, cópias locais e compactação;
-2. somente depois dessa decisão explícita, implementar o expurgo real em etapas, começando por desafios e sessões vencidos, com cópia de segurança e sem apagar a auditoria mínima;
-3. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
-4. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
+1. publicar o candidato `0.29.1`, que registra os seis prazos técnicos aprovados e mantém o relatório em simulação;
+2. decidir separadamente o prazo dos identificadores de entrega de e-mail, das cópias locais e da compactação de versões antigas;
+3. somente após autorização explícita adicional, implementar o expurgo real em etapas, começando por desafios e sessões vencidos, com cópia de segurança e sem apagar a auditoria mínima;
+4. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
+5. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
 
 ## 8. Comandos de operação
 
@@ -165,7 +168,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente`, o Manual Completo e a minuta `docs/POLITICA-DE-PRIVACIDADE-RETENCAO-E-RECUPERACAO.md` em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis `0.29.0` está publicado com relatório de retenção em `dry-run`, sem excluir dados, o ClassAtrium em `0.15.1`, o ClassPuente em `0.10.5`, a Extensão ClassPuente em `0.5.5`, o ClassNotlibro em `0.6.1` e o Manual Completo em `1.11.1`. O fluxo completo foi validado na atividade oculta `144396` do curso-laboratório, inclusive criação, lançamento LTI, escrita, persistência e limpeza de post-it. Concessões inválidas, vencidas e revogadas bloquearam novos lançamentos, e a atividade voltou a funcionar após a restauração controlada. A atividade legada oculta `141901` também foi migrada no curso-laboratório: recebeu somente os parâmetros de autorização, permaneceu oculta, abriu o ClassNotlibro e gerou os eventos de emissão e verificação no ClassClavis. O curso de produção `PCT0111` não foi acessado. ClassPuente `0.10.5`, Extensão `0.5.5` e os documentos correspondentes já foram publicados. O envio real pelo Resend permanece com `onboarding@resend.dev` porque o projeto ainda não possui domínio próprio sob controle. Para homologação, foram aprovados: cadernos e eventos por período letivo mais 365 dias, auditoria por 18 meses, backups por 90 dias, `RPO` de 24 horas, `RTO` de até dois dias úteis e permanência somente de agregados efetivamente anonimizados. Nenhuma exclusão automática foi ativada. O próximo passo é decidir os prazos técnicos ainda propostos para desafios, sessões, convites, identificadores de entrega, licenças revogadas, cópias locais e compactação. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente`, o Manual Completo e a minuta `docs/POLITICA-DE-PRIVACIDADE-RETENCAO-E-RECUPERACAO.md` em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis `0.29.0` está publicado com relatório de retenção em `dry-run`, sem excluir dados, o ClassAtrium em `0.15.1`, o ClassPuente em `0.10.5`, a Extensão ClassPuente em `0.5.5`, o ClassNotlibro em `0.6.1` e o Manual Completo candidato em `1.11.2`. O fluxo completo foi validado na atividade oculta `144396` do curso-laboratório, inclusive criação, lançamento LTI, escrita, persistência e limpeza de post-it. Concessões inválidas, vencidas e revogadas bloquearam novos lançamentos, e a atividade voltou a funcionar após a restauração controlada. A atividade legada oculta `141901` também foi migrada no curso-laboratório: recebeu somente os parâmetros de autorização, permaneceu oculta, abriu o ClassNotlibro e gerou os eventos de emissão e verificação no ClassClavis. O curso de produção `PCT0111` não foi acessado. ClassPuente `0.10.5`, Extensão `0.5.5` e os documentos correspondentes já foram publicados. O envio real pelo Resend permanece com `onboarding@resend.dev` porque o projeto ainda não possui domínio próprio sob controle. Para homologação, foram aprovados: cadernos e eventos por período letivo mais 365 dias, auditoria por 18 meses, backups por 90 dias, `RPO` de 24 horas, `RTO` de até dois dias úteis e permanência somente de agregados efetivamente anonimizados. Nenhuma exclusão automática foi ativada. Os seis prazos técnicos do relatório foram aprovados; identificadores de entrega, cópias locais e compactação continuam pendentes. Nenhuma exclusão automática foi ativada. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 

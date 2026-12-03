@@ -9,12 +9,12 @@ const APPLICATION_CAPABILITIES = Object.freeze({
 });
 const RETENTION_POLICIES = Object.freeze([
   { key: "auditEvents", label: "Eventos de auditoria", status: "approved", retention: "18 months", cutoff: (now) => subtractUtcMonths(now, 18), sql: "SELECT COUNT(*) value FROM audit_events WHERE occurred_at < ?" },
-  { key: "ownerLoginChallenges", label: "Desafios de login encerrados", status: "recommended", retention: "30 days", cutoff: (now) => subtractUtcDays(now, 30), sql: "SELECT COUNT(*) value FROM owner_login_challenges WHERE COALESCE(used_at,expires_at,created_at) < ?" },
-  { key: "ownerSessions", label: "Sessões administrativas encerradas", status: "recommended", retention: "90 days", cutoff: (now) => subtractUtcDays(now, 90), sql: "SELECT COUNT(*) value FROM owner_sessions WHERE COALESCE(revoked_at,expires_at,created_at) < ?" },
-  { key: "invitations", label: "Convites encerrados", status: "recommended", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM invitations WHERE COALESCE(accepted_at,expires_at,created_at) < ?" },
-  { key: "accessAuthorizations", label: "Autorizações de acesso encerradas", status: "recommended", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM access_authorizations WHERE CASE WHEN status='active' THEN expires_at ELSE updated_at END < ?" },
-  { key: "activityAuthorizations", label: "Autorizações de atividade encerradas", status: "recommended", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM activity_authorizations WHERE COALESCE(revoked_at,expires_at,created_at) < ?" },
-  { key: "revokedLicenses", label: "Licenças revogadas", status: "recommended", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM licenses WHERE status = 'revoked' AND updated_at < ? AND id <> 'lic_owner_homologation'" }
+  { key: "ownerLoginChallenges", label: "Desafios de login encerrados", status: "approved", retention: "30 days", cutoff: (now) => subtractUtcDays(now, 30), sql: "SELECT COUNT(*) value FROM owner_login_challenges WHERE COALESCE(used_at,expires_at,created_at) < ?" },
+  { key: "ownerSessions", label: "Sessões administrativas encerradas", status: "approved", retention: "90 days", cutoff: (now) => subtractUtcDays(now, 90), sql: "SELECT COUNT(*) value FROM owner_sessions WHERE COALESCE(revoked_at,expires_at,created_at) < ?" },
+  { key: "invitations", label: "Convites encerrados", status: "approved", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM invitations WHERE COALESCE(accepted_at,expires_at,created_at) < ?" },
+  { key: "accessAuthorizations", label: "Autorizações de acesso encerradas", status: "approved", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM access_authorizations WHERE CASE WHEN status='active' THEN expires_at ELSE updated_at END < ?" },
+  { key: "activityAuthorizations", label: "Autorizações de atividade encerradas", status: "approved", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM activity_authorizations WHERE COALESCE(revoked_at,expires_at,created_at) < ?" },
+  { key: "revokedLicenses", label: "Licenças revogadas", status: "approved", retention: "180 days", cutoff: (now) => subtractUtcDays(now, 180), sql: "SELECT COUNT(*) value FROM licenses WHERE status = 'revoked' AND updated_at < ? AND id <> 'lic_owner_homologation'" }
 ]);
 
 export default {
@@ -34,7 +34,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.29.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", retentionMode: "dry-run" }, 200, cors);
+    return json({ status: "ok", version: "0.29.1", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", retentionMode: "dry-run" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -707,7 +707,7 @@ export async function retentionReport(db, now = new Date()) {
     mode: "dry-run",
     generatedAt: generatedAt.toISOString(),
     deletesPerformed: 0,
-    note: "This report only counts eligible records. Recommended periods are not approved policy and no data is deleted.",
+    note: "This report only counts records eligible under the approved homologation periods. No data is deleted.",
     categories
   };
 }

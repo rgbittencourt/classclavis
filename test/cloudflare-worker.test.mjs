@@ -85,7 +85,7 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.29.0");
+  assert.equal(health.version, "0.29.1");
   assert.equal(health.retentionMode, "dry-run");
   assert.equal(health.resourceAuthorizationMode, "enforce");
   assert.equal(health.ownerAuthenticationMode, "email_code");
@@ -114,7 +114,7 @@ test("relatório de retenção é somente simulação, agregado e não altera da
   assert.equal(report.deletesPerformed, 0);
   assert.deepEqual(report.categories.map((item) => item.eligibleRecords), counts);
   assert.equal(report.categories[0].policyStatus, "approved");
-  assert.ok(report.categories.slice(1).every((item) => item.policyStatus === "recommended"));
+  assert.ok(report.categories.every((item) => item.policyStatus === "approved"));
   assert.equal(report.categories[0].cutoff, "2025-06-03T12:00:00.000Z");
   assert.equal(report.categories[1].cutoff, "2026-11-03T12:00:00.000Z");
   assert.ok(observed.every(({ sql }) => !/\b(?:DELETE|UPDATE|INSERT)\b/i.test(sql)));
