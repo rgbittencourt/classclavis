@@ -2,6 +2,20 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.22.1] - 2026-12-03
+
+### Validado
+
+- cadastro do Câmpus Sintético CSV na instituição controlada de homologação;
+- importação CSV de um membro já existente, com `0` pessoas criadas, `1` atualizada e `0` rejeitadas;
+- licença de câmpus comprovada no ClassAtrium com somente o ClassNotlibro;
+- revogação da licença comprovada em nova sessão, mantendo a identidade e retornando zero ferramentas;
+- trilha de auditoria confirmada para cadastro do câmpus, importação, emissão da licença, sessão e revogação.
+
+### Documentado
+
+- continuidade atualizada para autenticação real por e-mail ou SSO e proteção interna das ferramentas.
+
 ## [0.22.0] - 2026-12-03
 
 ### Adicionado
