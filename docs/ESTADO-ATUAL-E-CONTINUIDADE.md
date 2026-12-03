@@ -14,7 +14,7 @@
 | ClassPuente | `0.10.5` | <https://rgbittencourt.github.io/classpuente/public/> |
 | Extensão ClassPuente | `0.5.5` | download pelo ClassPuente |
 | ClassNotlibro | `0.6.1` | <https://caderno-aula-lti-homologacao.vercel.app/> |
-| Manual completo | `1.11.0` | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
+| Manual completo | `1.11.1` | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
 
 Repositórios oficiais: `rgbittencourt/classclavis`, `rgbittencourt/classatrium` e `rgbittencourt/ecossistema-class-marcas`. Todas as publicações usam Versionamento Semântico e possuem etiqueta Git correspondente.
 
@@ -143,8 +143,8 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 ## 7. Próximos passos
 
-1. revisar e aprovar a minuta central de privacidade, retenção e recuperação publicada no repositório `ecossistema-class-marcas`;
-2. depois da aprovação, implementar primeiro o expurgo de desafios e sessões vencidos no ClassClavis, com testes sintéticos e sem apagar a auditoria mínima;
+1. decidir os prazos técnicos ainda propostos para desafios, sessões, convites, identificadores de entrega, licenças revogadas, cópias locais e compactação;
+2. depois dessa decisão, implementar primeiro o expurgo de desafios e sessões vencidos no ClassClavis, com testes sintéticos e sem apagar a auditoria mínima;
 3. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
 4. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
 
@@ -161,7 +161,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente`, o Manual Completo e a minuta `docs/POLITICA-DE-PRIVACIDADE-RETENCAO-E-RECUPERACAO.md` em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.28.0`, o ClassAtrium em `0.15.1`, o ClassPuente em `0.10.5`, a Extensão ClassPuente em `0.5.5`, o ClassNotlibro em `0.6.1` e o Manual Completo em `1.11.0`. O fluxo completo foi validado na atividade oculta `144396` do curso-laboratório, inclusive criação, lançamento LTI, escrita, persistência e limpeza de post-it. Concessões inválidas, vencidas e revogadas bloquearam novos lançamentos, e a atividade voltou a funcionar após a restauração controlada. A atividade legada oculta `141901` também foi migrada no curso-laboratório: recebeu somente os parâmetros de autorização, permaneceu oculta, abriu o ClassNotlibro e gerou os eventos de emissão e verificação no ClassClavis. O curso de produção `PCT0111` não foi acessado. ClassPuente `0.10.5`, Extensão `0.5.5` e os documentos correspondentes já foram publicados. O envio real pelo Resend permanece com `onboarding@resend.dev` porque o projeto ainda não possui domínio próprio sob controle. A minuta central propõe prazos para homologação, mas não está aprovada e não autoriza exclusão automática. O próximo passo é revisar seus prazos e, somente depois da aprovação, implementar o expurgo de desafios e sessões vencidos no ClassClavis com dados sintéticos. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente`, o Manual Completo e a minuta `docs/POLITICA-DE-PRIVACIDADE-RETENCAO-E-RECUPERACAO.md` em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.28.0`, o ClassAtrium em `0.15.1`, o ClassPuente em `0.10.5`, a Extensão ClassPuente em `0.5.5`, o ClassNotlibro em `0.6.1` e o Manual Completo em `1.11.1`. O fluxo completo foi validado na atividade oculta `144396` do curso-laboratório, inclusive criação, lançamento LTI, escrita, persistência e limpeza de post-it. Concessões inválidas, vencidas e revogadas bloquearam novos lançamentos, e a atividade voltou a funcionar após a restauração controlada. A atividade legada oculta `141901` também foi migrada no curso-laboratório: recebeu somente os parâmetros de autorização, permaneceu oculta, abriu o ClassNotlibro e gerou os eventos de emissão e verificação no ClassClavis. O curso de produção `PCT0111` não foi acessado. ClassPuente `0.10.5`, Extensão `0.5.5` e os documentos correspondentes já foram publicados. O envio real pelo Resend permanece com `onboarding@resend.dev` porque o projeto ainda não possui domínio próprio sob controle. Para homologação, foram aprovados: cadernos e eventos por período letivo mais 365 dias, auditoria por 18 meses, backups por 90 dias, `RPO` de 24 horas, `RTO` de até dois dias úteis e permanência somente de agregados efetivamente anonimizados. Nenhuma exclusão automática foi ativada. O próximo passo é decidir os prazos técnicos ainda propostos para desafios, sessões, convites, identificadores de entrega, licenças revogadas, cópias locais e compactação. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 
