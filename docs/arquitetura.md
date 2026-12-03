@@ -16,6 +16,10 @@ uma concessão Ed25519 com público `classatrium`, escopo `portal:read` e valida
 de dez minutos. O serviço valida novamente assinatura, público, escopo e prazo
 antes de retornar o catálogo licenciado.
 
+## Sessão administrativa
+
+O proprietário solicita um código no e-mail cadastrado. O código é armazenado somente como hash, expira em dez minutos e funciona uma única vez. Depois da validação, o ClassClavis emite um segredo aleatório de sessão com validade de oito horas; no D1 permanece somente o hash. O logout revoga a sessão no servidor e a remove do `sessionStorage` do navegador.
+
 ## Limite de uma aplicação estática
 
 Uma verificação executada apenas em JavaScript no navegador é uma conveniência, não uma barreira definitiva. A proteção forte depende de manter chaves privadas e operações valiosas fora do cliente.

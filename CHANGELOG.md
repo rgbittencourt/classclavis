@@ -2,6 +2,22 @@
 
 Todas as mudanças relevantes seguem o Versionamento Semântico.
 
+## [0.23.0] - 2026-12-03
+
+### Adicionado
+
+- solicitação de código administrativo pelo e-mail cadastrado do proprietário;
+- e-mail administrativo com botão direto para abrir o ClassClavis e inserir o código;
+- desafios de uso único com validade de dez minutos, limite de cinco tentativas e intervalo mínimo entre envios;
+- sessões administrativas aleatórias de oito horas, persistidas somente como hash e revogadas no logout;
+- auditoria de solicitação, envio, recusa, emissão e encerramento da sessão administrativa.
+
+### Segurança
+
+- a chave fixa da Cloudflare deixa de ser aceita pelo painel e deixa de ser devolvida como token de sessão;
+- respostas para e-mails não reconhecidos não revelam se uma identidade existe;
+- códigos anteriores pendentes são invalidados quando um novo desafio é criado.
+
 ## [0.22.1] - 2026-12-03
 
 ### Validado

@@ -1,6 +1,6 @@
 {
   "name": "@ecossistema-class/classclavis",
-  "version": "0.22.1",
+  "version": "0.23.0",
   "description": "Contrato técnico e verificação de licenças do Ecossistema Class.",
   "type": "module",
   "scripts": {

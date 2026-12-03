@@ -6,7 +6,7 @@
 
 O ClassClavis centraliza a emissão, a verificação e a auditoria das licenças técnicas do Ecossistema Digital de Aprendizagem Class.
 
-**Versão:** 0.22.1
+**Versão:** 0.23.0
 **Estado:** aplicação local e API Cloudflare em homologação isolada
 **Licença:** código-fonte disponível para consulta e uso autorizado, não comercial, sem modificações e sem redistribuição.
 
@@ -48,7 +48,7 @@ npm test
 npm start
 ```
 
-O servidor de homologação escuta somente em `127.0.0.1`. A cada inicialização sem `CLASSCLAVIS_OWNER_TOKEN`, ele gera um token administrativo temporário e imprime uma URL local com o token no fragmento. O navegador guarda esse token apenas em `sessionStorage`.
+O servidor local continua restrito a `127.0.0.1`. Na homologação Cloudflare, o proprietário solicita um código de uso único enviado ao e-mail cadastrado; após a validação, recebe uma sessão administrativa aleatória de oito horas, armazenada no banco somente como hash e mantida no navegador apenas em `sessionStorage`.
 
 Consulte o [guia de homologação local](docs/homologacao-local.md) para iniciar, encerrar e preservar o ambiente de testes.
 

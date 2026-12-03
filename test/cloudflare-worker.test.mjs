@@ -17,17 +17,31 @@ function environment() {
 }
 
 function fakeD1() {
+  const challenges = new Map();
+  const sessions = new Map();
   return {
     prepare(sql) {
       return {
+        async first() {
+          if (sql.includes("FROM users WHERE is_owner=1")) return { id: "user_owner_rogerio", displayName: "Prof. Rogério Bittencourt", email: "rogerio.bittencourt@ifsc.edu.br", status: "active" };
+          return null;
+        },
         async all() {
           if (sql.includes("FROM applications")) return { results: [{ slug: "classatrium", name: "ClassAtrium", status: "pilot", launchUrl: "https://atrium.example/" }] };
           return { results: [] };
         },
         bind(...values) {
           return {
-            async run() { return { success: true, values }; },
+            async run() {
+              if (sql.includes("INSERT INTO owner_login_challenges")) challenges.set(values[0], { id: values[0], ownerUserId: values[1], secretHash: values[3], status: "pending", attempts: 0, expiresAt: values[4] });
+              if (sql.includes("UPDATE owner_login_challenges SET status='used'")) { const item = challenges.get(values[1]); if (item) item.status = "used"; }
+              if (sql.includes("UPDATE owner_login_challenges SET attempts")) { const item = challenges.get(values[0]); if (item) item.attempts += 1; }
+              if (sql.includes("INSERT INTO owner_sessions")) sessions.set(values[2], { id: values[0], status: "active", expiresAt: values[4] });
+              return { success: true, values };
+            },
             async first() {
+              if (sql.includes("FROM owner_login_challenges")) return challenges.get(values[0]) || null;
+              if (sql.includes("FROM owner_sessions")) { const item = sessions.get(values[0]); return item && item.status === "active" && item.expiresAt > values[1] ? item : null; }
               if (sql.includes("FROM access_authorizations")) return { id: "access_test", userId: "user_pilot", userStatus: "active" };
               if (sql.includes("FROM users")) return { id: values[0], displayName: "Prof. Rogério Bittencourt", status: "active", isOwner: 1 };
               return null;
@@ -44,10 +58,24 @@ function fakeD1() {
   };
 }
 
+async function authenticateOwner(env) {
+  const requestResponse = await route(new Request("https://classclavis.example/api/v1/sessions/owner/request", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "rogerio.bittencourt@ifsc.edu.br" })
+  }), env);
+  const challenge = await requestResponse.json();
+  const verifyResponse = await route(new Request("https://classclavis.example/api/v1/sessions/owner", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ challengeId: challenge.challengeId, code: challenge.previewCode })
+  }), env);
+  return verifyResponse.json();
+}
+
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.22.1");
+  assert.equal(health.version, "0.23.0");
+  assert.equal(health.ownerAuthenticationMode, "email_code");
   assert.equal(health.mode, "cloudflare-homologation");
   const jwks = await (await route(new Request("https://classclavis.example/api/v1/jwks"), env)).json();
   assert.equal(jwks.keys[0].kid, health.signingKeyId);
@@ -72,9 +100,10 @@ test("usuário autorizado troca código pessoal por sessão curta do Atrium", as
 
 test("identidade existente recebe código sem licença pessoal", async () => {
   const env = environment();
+  const ownerSession = await authenticateOwner(env);
   const response = await route(new Request("https://classclavis.example/api/v1/access-authorizations", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer owner-test-token" },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerSession.accessToken}` },
     body: JSON.stringify({
       displayName: "Membro Institucional Sintético",
       email: "membro@instituicao.example",
@@ -92,22 +121,41 @@ test("identidade existente recebe código sem licença pessoal", async () => {
 
 test("Worker autentica a sessão administrativa sem expor a chave no endereço", async () => {
   const env = environment();
+  const requestResponse = await route(new Request("https://classclavis.example/api/v1/sessions/owner/request", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "rogerio.bittencourt@ifsc.edu.br" })
+  }), env);
+  assert.equal(requestResponse.status, 202);
+  const challenge = await requestResponse.json();
+  assert.equal(challenge.emailDeliveryStatus, "preview");
+  assert.ok(challenge.previewCode);
   const response = await route(new Request("https://classclavis.example/api/v1/sessions/owner", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ accessCode: "owner-test-token" })
+    body: JSON.stringify({ challengeId: challenge.challengeId, code: challenge.previewCode })
   }), env);
   assert.equal(response.status, 201);
   const session = await response.json();
   assert.equal(session.owner.id, "user_owner_rogerio");
-  assert.equal(session.accessToken, "owner-test-token");
+  assert.notEqual(session.accessToken, env.CLASSCLAVIS_OWNER_TOKEN);
+  const reused = await route(new Request("https://classclavis.example/api/v1/sessions/owner", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ challengeId: challenge.challengeId, code: challenge.previewCode })
+  }), env);
+  assert.equal(reused.status, 401);
+  const me = await route(new Request("https://classclavis.example/api/v1/me", { headers: { Authorization: `Bearer ${session.accessToken}` } }), env);
+  assert.equal(me.status, 200);
+  const logout = await route(new Request("https://classclavis.example/api/v1/sessions/owner/revoke", { method: "POST", headers: { Authorization: `Bearer ${session.accessToken}` } }), env);
+  assert.equal(logout.status, 200);
 });
 
 test("Worker emite concessão curta e retorna somente catálogo licenciado", async () => {
   const env = environment();
+  const ownerSession = await authenticateOwner(env);
   const sessionResponse = await route(new Request("https://classclavis.example/api/v1/sessions/portal", {
     method: "POST",
-    headers: { Authorization: "Bearer owner-test-token", Origin: "https://atrium.example" }
+    headers: { Authorization: `Bearer ${ownerSession.accessToken}`, Origin: "https://atrium.example" }
   }), env);
   assert.equal(sessionResponse.status, 201);
   assert.equal(sessionResponse.headers.get("access-control-allow-origin"), "https://atrium.example");

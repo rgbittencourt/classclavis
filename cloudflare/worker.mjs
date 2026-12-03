@@ -14,22 +14,35 @@ export default {
 export async function route(request, env) {
   const url = new URL(request.url);
   const cors = corsHeaders(request, env.ALLOWED_ORIGINS || "");
+  const ownerAuthorized = await isOwnerAuthorized(request, env);
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.22.1", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration" }, 200, cors);
+    return json({ status: "ok", version: "0.23.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
     return json({ keys: [keys.publicJwk] }, 200, cors);
   }
+  if (url.pathname === "/api/v1/sessions/owner/request" && request.method === "POST") {
+    const body = await request.json().catch(() => ({}));
+    try { return json(await requestOwnerLogin(env, body), 202, cors); }
+    catch (error) { return json({ error: error.message }, 400, cors); }
+  }
   if (url.pathname === "/api/v1/sessions/owner" && request.method === "POST") {
     const body = await request.json().catch(() => ({}));
-    if (!constantTimeEqual(String(body.accessCode || ""), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
-    return json({ accessToken: env.CLASSCLAVIS_OWNER_TOKEN, owner: { id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt" } }, 201, cors);
+    try { return json(await verifyOwnerLogin(env, body), 201, cors); }
+    catch (error) { return json({ error: error.message }, 401, cors); }
+  }
+  if (url.pathname === "/api/v1/sessions/owner/revoke" && request.method === "POST") {
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
+    const now = new Date().toISOString();
+    await env.DB.prepare("UPDATE owner_sessions SET status='revoked',revoked_at=?,last_used_at=? WHERE secret_hash=? AND status='active'").bind(now, now, await sha256Hex(bearer(request))).run();
+    await audit(env.DB, { actorUserId: "user_owner_rogerio", eventType: "owner_session_revoked", decision: "allowed", reason: "owner_logout", resourceType: "owner_session", resourceId: null });
+    return json({ status: "revoked" }, 200, cors);
   }
   if (url.pathname === "/api/v1/sessions/portal" && request.method === "POST") {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     return json(await issuePortalSession(env, "user_owner_rogerio"), 201, cors);
   }
   if (url.pathname === "/api/v1/sessions/user" && request.method === "POST") {
@@ -60,7 +73,7 @@ export async function route(request, env) {
     return json(await portalForUser(env.DB, session.userId), 200, cors);
   }
   if (url.pathname.startsWith("/api/v1/") && request.method === "GET") {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     if (url.pathname === "/api/v1/me") return json({ id: "user_owner_rogerio", name: "Prof. Rogério Bittencourt", email: "rogerio.bittencourt@ifsc.edu.br", role: "owner", globalAccess: true }, 200, cors);
     if (url.pathname === "/api/v1/dashboard") return json(await ownerDashboard(env.DB), 200, cors);
     if (url.pathname === "/api/v1/institutions") return json((await env.DB.prepare(`SELECT i.id,i.name,i.slug,i.status,(SELECT COUNT(*) FROM campuses c WHERE c.institution_id=i.id AND c.status<>'archived') campuses,(SELECT COUNT(DISTINCT u.id) FROM users u JOIN institution_domains dx ON dx.institution_id=i.id AND dx.status='active' WHERE u.status='active' AND u.is_owner=0 AND lower(u.primary_email_normalized) LIKE '%@' || lower(dx.domain)) members,(SELECT GROUP_CONCAT(domain,', ') FROM institution_domains d WHERE d.institution_id=i.id AND d.status='active') domains FROM institutions i WHERE i.status<>'archived' ORDER BY i.name`).all()).results || [], 200, cors);
@@ -75,62 +88,62 @@ export async function route(request, env) {
     if (url.pathname === "/api/v1/external-identities") return json((await env.DB.prepare(`SELECT ei.id,ei.user_id userId,u.display_name displayName,ei.provider,ip.name providerName,substr(ei.subject_hash,1,12) subjectFingerprint,ei.last_seen_at lastSeenAt,ei.created_at createdAt FROM external_identities ei JOIN users u ON u.id=ei.user_id LEFT JOIN identity_providers ip ON ip.slug=ei.provider ORDER BY ei.created_at DESC`).all()).results || [], 200, cors);
   }
   if (url.pathname === "/api/v1/institutions" && request.method === "POST") {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     try { return json(await createInstitution(env, await request.json().catch(() => ({}))), 201, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
   if (url.pathname === "/api/v1/campuses" && request.method === "POST") {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     try { return json(await createCampus(env, await request.json().catch(() => ({}))), 201, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
   const importCampusMembers = request.method === "POST" && url.pathname.match(/^\/api\/v1\/campuses\/([^/]+)\/members\/import$/);
   if (importCampusMembers) {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     try { return json(await importMembers(env, decodeURIComponent(importCampusMembers[1]), await request.json().catch(() => ({}))), 200, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
   const managedUpdate = request.method === "POST" && url.pathname.match(/^\/api\/v1\/(institutions|campuses|users|access-authorizations|licenses)\/([^/]+)\/update$/);
   if (managedUpdate) {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     try { return json(await updateManagedResource(env, managedUpdate[1], decodeURIComponent(managedUpdate[2]), await request.json().catch(() => ({}))), 200, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
   const managedDelete = request.method === "POST" && url.pathname.match(/^\/api\/v1\/(institutions|campuses|users)\/([^/]+)\/delete$/);
   if (managedDelete) {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     try { const type=({institutions:"institution",campuses:"campus",users:"user"})[managedDelete[1]];return json(await deleteManagedResource(env,type,decodeURIComponent(managedDelete[2])),200,cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
   if (url.pathname === "/api/v1/licenses" && request.method === "POST") {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     try { return json(await createLicense(env, await request.json().catch(() => ({}))), 201, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
   if (url.pathname === "/api/v1/invitations" && request.method === "POST") {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     try { return json(await createInvitation(env, await request.json().catch(() => ({}))), 201, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
   if (url.pathname === "/api/v1/external-identities" && request.method === "POST") {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     try { return json(await linkExternalIdentity(env, await request.json().catch(() => ({}))), 201, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
   if (url.pathname === "/api/v1/external-identities/resolve" && request.method === "POST") {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     try { return json(await resolveExternalIdentity(env, await request.json().catch(() => ({}))), 200, cors); }
     catch (error) { return json({ error: error.message }, 404, cors); }
   }
   if (url.pathname === "/api/v1/access-authorizations" && request.method === "POST") {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     const body = await request.json().catch(() => ({}));
     try { return json(await createAccessAuthorization(env, body), 201, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
   const revokeAuthorization = request.method === "POST" && url.pathname.match(/^\/api\/v1\/access-authorizations\/([^/]+)\/revoke$/);
   if (revokeAuthorization) {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     const id = decodeURIComponent(revokeAuthorization[1]);
     const now = new Date().toISOString();
     const authorization = await env.DB.prepare("SELECT license_id licenseId FROM access_authorizations WHERE id=?").bind(id).first();
@@ -144,7 +157,7 @@ export async function route(request, env) {
   }
   const revokeInvitation = request.method === "POST" && url.pathname.match(/^\/api\/v1\/invitations\/([^/]+)\/revoke$/);
   if (revokeInvitation) {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     const id = decodeURIComponent(revokeInvitation[1]);
     const result = await env.DB.prepare("UPDATE invitations SET status='revoked' WHERE id=? AND status='pending'").bind(id).run();
     if (!result.meta?.changes) return json({ error: "pending_invitation_not_found" }, 404, cors);
@@ -153,7 +166,7 @@ export async function route(request, env) {
   }
   const revokeLicense = request.method === "POST" && url.pathname.match(/^\/api\/v1\/licenses\/([^/]+)\/revoke$/);
   if (revokeLicense) {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     const id = decodeURIComponent(revokeLicense[1]);
     const now = new Date().toISOString();
     const result = await env.DB.prepare("UPDATE licenses SET status='revoked',updated_at=? WHERE id=? AND status='active'").bind(now, id).run();
@@ -164,7 +177,7 @@ export async function route(request, env) {
   }
   const unlinkIdentity = request.method === "POST" && url.pathname.match(/^\/api\/v1\/external-identities\/([^/]+)\/revoke$/);
   if (unlinkIdentity) {
-    if (!constantTimeEqual(bearer(request), env.CLASSCLAVIS_OWNER_TOKEN || "")) return json({ error: "unauthorized" }, 401, cors);
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
     const id=decodeURIComponent(unlinkIdentity[1]);
     const result=await env.DB.prepare("DELETE FROM external_identities WHERE id=?").bind(id).run();
     if(!result.meta?.changes) return json({error:"external_identity_not_found"},404,cors);
@@ -422,6 +435,85 @@ async function createAccessAuthorization(env, body) {
   await audit(env.DB, { actorUserId: "user_owner_rogerio", eventType: "access_authorized", decision: "allowed", reason: "owner_action", resourceType: "access_authorization", resourceId: authorizationId });
   const delivery = await sendAccessCodeEmail(env, { authorizationId, displayName, deliveryEmail, accessCode, appSlugs, expiresAt: expiresAt.toISOString() });
   return { id: authorizationId, userId, displayName, email, deliveryEmail, appSlugs, expiresAt: expiresAt.toISOString(), emailDeliveryStatus: delivery.status, ...(delivery.status === "preview" ? { accessCode } : {}) };
+}
+
+async function requestOwnerLogin(env, body) {
+  const email = String(body.email || "").trim().toLowerCase();
+  if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error("invalid_email");
+  const owner = await env.DB.prepare("SELECT id,display_name displayName,primary_email_normalized email,status FROM users WHERE is_owner=1 LIMIT 1").first();
+  if (!owner || owner.status !== "active" || email !== owner.email) {
+    await audit(env.DB, { actorUserId: null, eventType: "owner_login_requested", decision: "denied", reason: "unknown_owner_email", resourceType: "owner_login_challenge", resourceId: null });
+    return { accepted: true, challengeId: crypto.randomUUID(), expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(), emailDeliveryStatus: "sent" };
+  }
+  const now = new Date();
+  const recent = await env.DB.prepare("SELECT id,expires_at expiresAt,email_delivery_status emailDeliveryStatus FROM owner_login_challenges WHERE owner_user_id=? AND status='pending' AND expires_at>? ORDER BY created_at DESC LIMIT 1").bind(owner.id, now.toISOString()).first();
+  if (recent) return { accepted: true, challengeId: recent.id, expiresAt: recent.expiresAt, emailDeliveryStatus: recent.emailDeliveryStatus, rateLimited: true };
+  const challengeId = crypto.randomUUID();
+  const code = randomSecret().slice(0, 12);
+  const expiresAt = new Date(now.getTime() + 10 * 60 * 1000).toISOString();
+  await env.DB.prepare("UPDATE owner_login_challenges SET status='superseded',used_at=? WHERE owner_user_id=? AND status='pending'").bind(now.toISOString(), owner.id).run();
+  await env.DB.prepare("INSERT INTO owner_login_challenges (id,owner_user_id,email_normalized,secret_hash,status,attempts,expires_at,created_at,used_at,email_delivery_status,email_sent_at,email_provider_message_id) VALUES (?,?,?,?,'pending',0,?,?,NULL,'pending',NULL,NULL)").bind(challengeId, owner.id, email, await sha256Hex(`${challengeId}:${code}`), expiresAt, now.toISOString()).run();
+  const delivery = await sendOwnerLoginEmail(env, { challengeId, displayName: owner.displayName, email, code, expiresAt });
+  await audit(env.DB, { actorUserId: owner.id, eventType: "owner_login_requested", decision: "allowed", reason: "verified_owner_email", resourceType: "owner_login_challenge", resourceId: challengeId });
+  return { accepted: true, challengeId, expiresAt, emailDeliveryStatus: delivery.status, ...(delivery.status === "preview" ? { previewCode: code } : {}) };
+}
+
+async function sendOwnerLoginEmail(env, { challengeId, displayName, email, code, expiresAt }) {
+  if (!env.RESEND_API_KEY) {
+    await env.DB.prepare("UPDATE owner_login_challenges SET email_delivery_status='preview' WHERE id=?").bind(challengeId).run();
+    return { status: "preview" };
+  }
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: env.EMAIL_FROM,
+      to: [email],
+      reply_to: env.EMAIL_REPLY_TO || undefined,
+      subject: "Código de entrada no ClassClavis",
+      html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#14213d"><h1 style="font-family:Georgia,serif">Entrada no ClassClavis</h1><p>Olá, <strong>${escapeHtml(displayName)}</strong>.</p><p>Use o código abaixo para confirmar sua identidade de proprietário:</p><p style="font:700 22px monospace;letter-spacing:.08em;padding:16px;background:#fff8ed;border:1px solid #d8c9ad">${escapeHtml(code)}</p><p><a href="${escapeHtml(env.CLASSCLAVIS_PUBLIC_URL)}" style="display:inline-block;padding:12px 18px;background:#14233f;color:#fff;text-decoration:none;border-radius:8px">Abrir ClassClavis</a></p><p>O código é de uso único e expira em ${escapeHtml(new Date(expiresAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }))}.</p><p>Se você não solicitou esta entrada, ignore a mensagem.</p></div>`
+    })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    await env.DB.prepare("UPDATE owner_login_challenges SET email_delivery_status='failed' WHERE id=?").bind(challengeId).run();
+    throw new Error(`email_delivery_failed:${result.message || response.status}`);
+  }
+  const sentAt = new Date().toISOString();
+  await env.DB.prepare("UPDATE owner_login_challenges SET email_delivery_status='sent',email_sent_at=?,email_provider_message_id=? WHERE id=?").bind(sentAt, result.id || null, challengeId).run();
+  await audit(env.DB, { actorUserId: "user_owner_rogerio", eventType: "owner_login_email_sent", decision: "allowed", reason: "transactional_email", resourceType: "owner_login_challenge", resourceId: challengeId });
+  return { status: "sent", providerMessageId: result.id || null };
+}
+
+async function verifyOwnerLogin(env, body) {
+  const challengeId = String(body.challengeId || "");
+  const code = String(body.code || "").trim();
+  if (!challengeId || code.length < 10) throw new Error("invalid_or_expired_code");
+  const now = new Date();
+  const challenge = await env.DB.prepare("SELECT id,owner_user_id ownerUserId,secret_hash secretHash,status,attempts,expires_at expiresAt FROM owner_login_challenges WHERE id=?").bind(challengeId).first();
+  const valid = challenge && challenge.status === "pending" && challenge.attempts < 5 && Date.parse(challenge.expiresAt) > now.getTime() && constantTimeEqual(await sha256Hex(`${challengeId}:${code}`), challenge.secretHash);
+  if (!valid) {
+    if (challenge?.status === "pending") await env.DB.prepare("UPDATE owner_login_challenges SET attempts=attempts+1 WHERE id=?").bind(challengeId).run();
+    await audit(env.DB, { actorUserId: challenge?.ownerUserId || null, eventType: "owner_login_denied", decision: "denied", reason: "invalid_or_expired_code", resourceType: "owner_login_challenge", resourceId: challengeId || null });
+    throw new Error("invalid_or_expired_code");
+  }
+  const accessToken = randomSecret();
+  const sessionId = crypto.randomUUID();
+  const expiresAt = new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString();
+  await env.DB.prepare("UPDATE owner_login_challenges SET status='used',used_at=? WHERE id=?").bind(now.toISOString(), challengeId).run();
+  await env.DB.prepare("INSERT INTO owner_sessions (id,owner_user_id,secret_hash,status,created_at,expires_at,last_used_at,revoked_at) VALUES (?,?,?,'active',?,?,?,NULL)").bind(sessionId, challenge.ownerUserId, await sha256Hex(accessToken), now.toISOString(), expiresAt, now.toISOString()).run();
+  await audit(env.DB, { actorUserId: challenge.ownerUserId, eventType: "owner_session_issued", decision: "allowed", reason: "single_use_email_code", resourceType: "owner_session", resourceId: sessionId });
+  return { accessToken, tokenType: "Bearer", expiresAt, owner: { id: challenge.ownerUserId, name: "Prof. Rogério Bittencourt" } };
+}
+
+async function isOwnerAuthorized(request, env) {
+  const token = bearer(request);
+  if (!token) return false;
+  const now = new Date().toISOString();
+  const session = await env.DB.prepare("SELECT id FROM owner_sessions WHERE secret_hash=? AND status='active' AND expires_at>?").bind(await sha256Hex(token), now).first();
+  if (!session) return false;
+  await env.DB.prepare("UPDATE owner_sessions SET last_used_at=? WHERE id=?").bind(now, session.id).run();
+  return true;
 }
 
 async function sendAccessCodeEmail(env, { authorizationId, displayName, deliveryEmail, accessCode, appSlugs, expiresAt }) {

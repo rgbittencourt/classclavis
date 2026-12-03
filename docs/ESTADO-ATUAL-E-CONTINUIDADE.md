@@ -8,8 +8,8 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.22.1` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.22.1` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassClavis | `0.23.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.23.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
 | ClassAtrium | `0.14.1` | <https://rgbittencourt.github.io/classatrium/> |
 | Manual completo | `1.8.0` | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
 
@@ -32,7 +32,7 @@ A cópia anterior ao saneamento está somente na máquina de desenvolvimento, fo
 
 ### Proprietário
 
-O Prof. Rogério Bittencourt é o único proprietário global. Seu cadastro não pode ser editado, suspenso ou excluído pela interface. A licença preservada garante todas as oito ferramentas e não possui vencimento prático. O código administrativo é um segredo da Cloudflare (`CLASSCLAVIS_OWNER_TOKEN`), nunca é armazenado no GitHub e deve ser rotacionado se houver exposição.
+O Prof. Rogério Bittencourt é o único proprietário global. Seu cadastro não pode ser editado, suspenso ou excluído pela interface. A licença preservada garante todas as oito ferramentas e não possui vencimento prático. Desde a versão `0.23.0`, o painel publicado não aceita chave administrativa fixa: envia um código de uso único ao e-mail cadastrado do proprietário e emite uma sessão aleatória de oito horas, persistida somente como hash.
 
 ### Instituições e câmpus
 
@@ -65,6 +65,9 @@ Após a validação, `/api/v1/me/apps` retorna somente ferramentas abrangidas po
 
 ## 4. Segurança implementada
 
+- login do proprietário por código de e-mail de uso único, válido por dez minutos;
+- limite de cinco tentativas, resposta sem enumeração de e-mail e recuperação do desafio pendente sem novo envio;
+- sessão administrativa aleatória de oito horas, armazenada somente como hash e revogada no logout;
 - códigos armazenados somente como hash SHA-256;
 - sessão do Atrium assinada com Ed25519 e válida por dez minutos;
 - segredos fora do Git;
@@ -101,7 +104,7 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 - ClassClavis: `29/29` testes;
 - ClassAtrium: `14/14` testes;
-- API pública `0.22.1`, assinatura configurada;
+- API pública `0.23.0`, assinatura e autenticação por e-mail configuradas;
 - ClassAtrium público `0.14.1`, acesso protegido;
 - envio real pelo Resend observado em duas identidades diferentes com a mesma caixa de entrega;
 - filtragem do Atrium comprovada com conjuntos de uma e duas ferramentas;
@@ -112,16 +115,19 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 - CSV de câmpus comprovado com `0` pessoas criadas, `1` atualizada e `0` rejeitadas;
 - licença de câmpus comprovada com somente ClassNotlibro para o membro importado;
 - revogação da licença de câmpus comprovada em nova sessão com catálogo vazio;
+- login real do proprietário comprovado com código recebido no e-mail IFSC;
+- mensagem administrativa contém o código e um botão direto para abrir o ClassClavis;
+- painel rejeitou a antiga chave fixa e a auditoria registrou solicitação, envio e sessão administrativa;
 - D1 remoto limpo e migrações aplicadas;
 - código, changelogs, documentação e etiquetas publicados.
 
 ## 7. Próximos passos
 
-1. substituir o código administrativo de homologação por autenticação real de e-mail ou SSO;
-2. proteger internamente recursos sensíveis de cada ferramenta com validação da concessão no servidor;
-3. verificar domínio próprio no Resend e substituir `onboarding@resend.dev`;
-4. sincronizar versões no Atrium, Manual Completo e inventário;
-5. definir políticas de privacidade, retenção e recuperação antes da produção.
+1. proteger internamente recursos sensíveis de cada ferramenta com validação da concessão no servidor;
+2. verificar domínio próprio no Resend e substituir `onboarding@resend.dev`;
+3. sincronizar versões no Atrium, Manual Completo e inventário;
+4. definir políticas de privacidade, retenção e recuperação antes da produção;
+5. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
 
 ## 8. Comandos de operação
 
@@ -132,11 +138,11 @@ wrangler deploy
 wrangler secret put RESEND_API_KEY
 ```
 
-Nunca imprimir ou versionar `CLASSCLAVIS_OWNER_TOKEN`, `CLASSCLAVIS_SIGNING_KEY_B64` ou `RESEND_API_KEY`.
+O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolvimento. O Worker publicado não lê esse segredo. Nunca imprimir ou versionar `CLASSCLAVIS_SIGNING_KEY_B64`, `RESEND_API_KEY` ou qualquer segredo local.
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.22.1` e o ClassAtrium em `0.14.1`. O envio real pelo Resend, os acessos pessoais, o ciclo institucional e o ciclo de câmpus por CSV foram comprovados ponta a ponta, inclusive após revogação. O próximo passo obrigatório é substituir a autenticação administrativa de homologação por e-mail ou SSO e iniciar a proteção interna das ferramentas com validação de concessões no servidor. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.23.0` e o ClassAtrium em `0.14.1`. O envio real pelo Resend, o login administrativo por código de e-mail, os acessos pessoais, o ciclo institucional e o ciclo de câmpus por CSV foram comprovados ponta a ponta, inclusive após revogação. O próximo passo obrigatório é iniciar a proteção interna das ferramentas com validação de concessões no servidor. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 

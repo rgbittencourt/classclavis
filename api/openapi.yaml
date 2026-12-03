@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.22.1
+  version: 0.23.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -9,6 +9,24 @@ servers:
 security:
   - bearerAuth: []
 paths:
+  /sessions/owner/request:
+    post:
+      security: []
+      summary: Envia um código de uso único ao e-mail cadastrado do proprietário.
+      responses:
+        '202': { description: Solicitação recebida sem revelar outras identidades. }
+  /sessions/owner:
+    post:
+      security: []
+      summary: Troca o código de e-mail de uso único por uma sessão administrativa de oito horas.
+      responses:
+        '201': { description: Sessão administrativa emitida. }
+        '401': { description: Código inválido, usado ou expirado. }
+  /sessions/owner/revoke:
+    post:
+      summary: Revoga a sessão administrativa atual.
+      responses:
+        '200': { description: Sessão revogada. }
   /sessions/user:
     post:
       summary: Troca um código pessoal ativo por uma sessão curta do ClassAtrium.
