@@ -11,8 +11,8 @@
 | ClassClavis | `0.28.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
 | API ClassClavis | `0.28.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
 | ClassAtrium | `0.15.1` | <https://rgbittencourt.github.io/classatrium/> |
-| ClassPuente | `0.10.4` | <https://rgbittencourt.github.io/classpuente/public/> |
-| Extensão ClassPuente | `0.5.4` | download pelo ClassPuente |
+| ClassPuente | `0.10.5` | <https://rgbittencourt.github.io/classpuente/public/> |
+| Extensão ClassPuente | `0.5.5` | download pelo ClassPuente |
 | ClassNotlibro | `0.6.1` | <https://caderno-aula-lti-homologacao.vercel.app/> |
 | Manual completo | `1.8.0` | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
 
@@ -113,7 +113,7 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 - ClassNotlibro: `4/4` testes;
 - API pública `0.28.0`, assinatura, autenticação por e-mail e decisão de recurso configuradas;
 - ClassAtrium público `0.15.1`, acesso protegido e abertura do ClassPuente com concessão mínima;
-- ClassPuente `0.10.4` e Extensão `0.5.4` duplicam com segurança uma atividade-modelo LTI oculta, preparam `class_activity_id` e obtêm `classclavis_grant` sem inserir tokens em URLs;
+- ClassPuente `0.10.5` e Extensão `0.5.5` duplicam com segurança uma atividade-modelo LTI oculta e também migram atividades legadas sem substituir parâmetros existentes ou inserir tokens em URLs;
 - atividade `144396` criada oculta no curso-laboratório, lançada como professor e vinculada à aula atual do ClassAtelier sobre fundamentos de radar;
 - escrita, recarga, persistência e exclusão de um post-it do ClassNotlibro comprovadas; o caderno voltou ao contador zero após a limpeza;
 - autorização persistente de atividade idempotente: solicitações repetidas reutilizam o mesmo identificador e token ativos;
@@ -121,6 +121,8 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 - token deliberadamente inválido recusado pela API pública com `invalid_activity_grant`;
 - vencimento temporário e reversível da autorização usada pela atividade `144396` bloqueou um novo lançamento LTI no Moodle;
 - revogação temporária e reversível da mesma autorização também bloqueou o lançamento; após a restauração, a atividade voltou a carregar normalmente em `0.6.1`;
+- atividade legada oculta `141901` migrada no curso-laboratório com o identificador estável `classnotlibro:moodle-ifsc-edu-br:cm-141901`; o ClassPuente acrescentou somente `class_activity_id` e `classclavis_grant`, o Moodle preservou a atividade oculta, o ClassNotlibro abriu incorporado e a auditoria registrou `activity authorization issued` e `activity authorization verified`;
+- o curso de produção `PCT0111` não foi acessado durante a migração da atividade legada;
 - dois registros duplicados históricos, emitidos antes da idempotência, foram revogados; somente a autorização realmente usada pela atividade `144396` permanece ativa;
 - envio real pelo Resend observado em duas identidades diferentes com a mesma caixa de entrega;
 - filtragem do Atrium comprovada com conjuntos de uma e duas ferramentas;
@@ -139,7 +141,7 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 ## 7. Próximos passos
 
-1. planejar e validar a migração de uma atividade `legacy_unverified` somente no curso-laboratório, sem alterar o curso de produção;
+1. publicar ClassPuente `0.10.5` e Extensão `0.5.5`, já validados na atividade legada do curso-laboratório;
 2. verificar domínio próprio no Resend e substituir `onboarding@resend.dev`;
 3. sincronizar o Manual Completo e o inventário de marcas;
 4. definir políticas de privacidade, retenção e recuperação antes da produção;
@@ -158,7 +160,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.28.0`, o ClassAtrium em `0.15.1`, o ClassPuente em `0.10.4`, a Extensão ClassPuente em `0.5.4` e o ClassNotlibro em `0.6.1`. O fluxo completo foi validado na atividade oculta `144396` do curso-laboratório, inclusive criação, lançamento LTI, escrita, persistência e limpeza de post-it. Concessões inválidas, vencidas e revogadas bloquearam novos lançamentos, e a atividade voltou a funcionar após a restauração controlada. O próximo passo é planejar e validar a migração de uma atividade `legacy_unverified` somente no curso-laboratório, sem alterar o curso de produção. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente` e o Manual Completo em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis está em `0.28.0`, o ClassAtrium em `0.15.1`, o ClassPuente em `0.10.5`, a Extensão ClassPuente em `0.5.5` e o ClassNotlibro em `0.6.1`. O fluxo completo foi validado na atividade oculta `144396` do curso-laboratório, inclusive criação, lançamento LTI, escrita, persistência e limpeza de post-it. Concessões inválidas, vencidas e revogadas bloquearam novos lançamentos, e a atividade voltou a funcionar após a restauração controlada. A atividade legada oculta `141901` também foi migrada no curso-laboratório: recebeu somente os parâmetros de autorização, permaneceu oculta, abriu o ClassNotlibro e gerou os eventos de emissão e verificação no ClassClavis. O curso de produção `PCT0111` não foi acessado. O próximo passo é publicar ClassPuente `0.10.5` e Extensão `0.5.5`, verificar domínio próprio no Resend e sincronizar o Manual Completo. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 
