@@ -129,6 +129,8 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 - versões ClassClavis `0.32.0`, ClassAtrium `0.16.3`, ClassPuente `0.12.0` e Manual `1.21.0` publicadas em 4 de dezembro de 2026; migração `0031_classpuente_protected_cover.sql` aplicada e Worker implantado com o identificador `1d860009-4db8-495b-9b75-505f4ecd7024`;
 - versões ClassClavis `0.33.0`, ClassAtrium `0.16.4`, ClassAcervo `1.8.0` e Manual `1.22.0` publicadas em 4 de dezembro de 2026; migração `0032_classacervo_protected_cover.sql` aplicada e Worker implantado com o identificador `bcf54227-8eb9-4a12-9cd5-3b5c27ac545b`;
 - novo código permanente do proprietário validado no ClassAtrium com as nove ferramentas; abertura do ClassAcervo pelo card criou sessão própria e removeu a concessão do endereço; link direto mostrou somente a portaria protegida;
+- revogação do ClassAcervo validada de ponta a ponta com a identidade controlada **Pessoa Teste Revogação ClassAcervo**: antes da revogação, o Atrium mostrou exclusivamente o ClassAcervo e a CAPA abriu; depois, o acesso ficou `REVOGADO` e a recarga da sessão já emitida mostrou “Sua licença do ClassAcervo foi revogada ou encerrada”, sem alterar o código permanente do proprietário;
+- preservação das páginas públicas confirmada com resposta HTTP `200` no índice real <https://rgbittencourt.github.io/Oceanografia_por_Satelites/Professor/> e na aula <https://rgbittencourt.github.io/Oceanografia_por_Satelites/Professor/aula-01.html>; a raiz do repositório responde `404` e não deve ser usada como endereço de curso;
 - validação pública confirmou a saúde `0.32.0`, a portaria visível do ClassPuente `0.12.0`, o catálogo `0.16.3`, o Manual `1.21.0` e resposta `401 invalid_application_grant` para uma concessão inválida;
 - validação positiva no navegador concluída com o acesso permanente do proprietário: o ClassAtrium exibiu o catálogo global, lançou uma concessão `activity.configure` e o ClassPuente liberou a interface completa; uma nova aba aberta pelo endereço direto exibiu somente a portaria e não liberou as funções de integração;
 - revogação validada de ponta a ponta com a identidade controlada **Pessoa Teste Revogação ClassPuente**: antes da revogação, o ClassAtrium mostrou exclusivamente o ClassPuente e a CAPA foi liberada; depois da revogação, o acesso e sua licença ficaram `REVOGADO`, o ClassAtrium abriu sem ferramentas e o ClassPuente voltou à portaria; a auditoria registrou `access_revoked` às 11:26 de 4 de dezembro de 2026, sem alterar o acesso permanente do proprietário;
@@ -185,20 +187,18 @@ O critério “cada ferramenta validando autorização no servidor” acompanha 
 | ClassGradus | **início da implementação**; projeto definido, sem coleta neste fluxo | definir contrato de evidências antes de implementar autorização |
 | ClassAuthor | **em produção**; validação servidor ainda não evidenciada neste roteiro | mapear operações sensíveis; qualquer alteração exige autorização específica |
 | ClassAtelier | **em produção**; validação servidor ainda não evidenciada neste roteiro | mapear publicação e oferta do ClassNotlibro; qualquer alteração exige autorização específica |
-| ClassAcervo | **em produção**; CAPA `1.8.0` protegida e sessão de aplicação de até oito horas publicada | validar revogação controlada e preservar as páginas públicas de cursos e aulas |
+| ClassAcervo | **em produção**; CAPA `1.8.0`, sessão de até oito horas, revogação e separação das páginas públicas validadas | manter a revalidação nas operações e não colocar páginas pedagógicas públicas atrás da portaria administrativa |
 | ClassElenchos | **em produção**; integração servidor ainda não evidenciada neste roteiro | mapear a fronteira atual e a futura integração com ClassGradus |
 
 A conclusão da retenção no curso-laboratório não encerra o Ecossistema Class. Ela encerra somente essa etapa do ClassNotlibro. Oito ferramentas já estão em produção; ClassSaga e ClassGradus permanecem no início da implementação. A evolução segue ferramenta por ferramenta, sem declarar como operacional o que ainda é contrato, preparação local ou conceito.
 
 ### Próximos passos imediatos
 
-1. executar revogação controlada do ClassAcervo com identidade sintética, sem alterar o proprietário;
-2. comprovar que os endereços públicos de cursos e aulas permanecem abertos, sem tocar o curso de produção;
-3. escolher a próxima CAPA administrativa para integração gradual;
-4. manter a tabela canônica de prazos sincronizada com código, testes e manuais;
-5. manter convites, autorizações, licenças revogadas, identificadores de entrega e eventos de auditoria somente em `dry-run`; qualquer nova categoria de expurgo exige outra autorização explícita e novo backup;
-6. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
-7. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
+1. escolher a próxima CAPA administrativa para integração gradual;
+2. manter a tabela canônica de prazos sincronizada com código, testes e manuais;
+3. manter convites, autorizações, licenças revogadas, identificadores de entrega e eventos de auditoria somente em `dry-run`; qualquer nova categoria de expurgo exige outra autorização explícita e novo backup;
+4. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
+5. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
 
 ## 8. Comandos de operação
 
@@ -213,7 +213,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md`, `docs/FLUXO-OPERACIONAL.md` e `docs/PRAZOS-E-VALIDADES.md` no repositório `rgbittencourt/classclavis`, depois o Manual Completo e a política em `rgbittencourt/ecossistema-class-marcas`. Estão publicados ClassClavis `0.33.0`, ClassAtrium `0.16.4`, ClassAcervo `1.8.0`, ClassPuente `0.12.0`, Extensão ClassPuente `0.6.2`, ClassNotlibro `0.12.2` e Manual `1.22.0`. ClassPuente e ClassAcervo possuem CAPAS protegidas. O ClassAcervo troca a concessão curta por sessão própria de até oito horas, revalida a licença antes de alterações e mantém páginas públicas de cursos e aulas fora da portaria. A migração `0032_classacervo_protected_cover.sql` foi aplicada e a validação pública confirmou o código permanente do proprietário, as nove ferramentas, a abertura autorizada do Acervo e o bloqueio do link direto. As suítes aprovam `37/37`, `16/16`, `26/26` e `4/4` testes. O estudante não acessa ferramentas do Ecossistema Class: assiste à aula no Moodle e, quando o professor habilita, usa somente o caderno incorporado, sem relatórios nem exportação. O curso de produção `PCT0111` não foi acessado. O próximo passo é executar revogação controlada do ClassAcervo com identidade sintética e confirmar separadamente uma página pública de curso e aula. Preserve Versionamento Semântico, documentação, testes, GitHub, a tabela canônica de prazos e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md`, `docs/FLUXO-OPERACIONAL.md` e `docs/PRAZOS-E-VALIDADES.md` no repositório `rgbittencourt/classclavis`, depois o Manual Completo e a política em `rgbittencourt/ecossistema-class-marcas`. Estão publicados ClassClavis `0.33.0`, ClassAtrium `0.16.4`, ClassAcervo `1.8.0`, ClassPuente `0.12.0`, Extensão ClassPuente `0.6.2`, ClassNotlibro `0.12.2` e Manual `1.22.0`. ClassPuente e ClassAcervo possuem CAPAS protegidas. O ClassAcervo troca a concessão curta por sessão própria de até oito horas, revalida a licença antes de alterações e mantém páginas públicas de cursos e aulas fora da portaria. A migração `0032_classacervo_protected_cover.sql` foi aplicada. A validação pública confirmou o código permanente do proprietário, as nove ferramentas, a abertura autorizada, o bloqueio do link direto, a revogação de uma sessão já emitida e a preservação do índice e da aula pública de Oceanografia. As suítes aprovam `37/37`, `16/16`, `26/26` e `4/4` testes. O estudante não acessa ferramentas do Ecossistema Class: assiste à aula no Moodle e, quando o professor habilita, usa somente o caderno incorporado, sem relatórios nem exportação. O curso de produção `PCT0111` não foi acessado. O próximo passo é escolher a próxima CAPA administrativa para integração gradual. Preserve Versionamento Semântico, documentação, testes, GitHub, a tabela canônica de prazos e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 
