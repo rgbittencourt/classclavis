@@ -68,6 +68,19 @@ O convite cria um vínculo entre e-mail, instituição e papel. O código é de 
 
 Exclusivamente para a identidade marcada como proprietária, o código pessoal não vence por data. A administração mostra **Sem vencimento**. O código permanece armazenado somente como hash e pode ser revogado a qualquer momento. Professores e todas as demais pessoas continuam obrigatoriamente sujeitos à data de validade.
 
+### Se o proprietário perder o código permanente
+
+1. abra o ClassClavis e solicite o código administrativo de uso único por e-mail;
+2. confirme esse código dentro de dez minutos para abrir uma sessão administrativa de oito horas;
+3. em **Acessos ao Atrium**, gere um novo código para o mesmo e-mail do proprietário;
+4. selecione todas as ferramentas; a data exibida no formulário é ignorada para a identidade proprietária;
+5. confirme que o novo registro aparece como **Sem vencimento**;
+6. teste o novo código no ClassAtrium e somente depois revogue o registro antigo.
+
+O ClassClavis não consegue recuperar o texto de um código perdido, porque guarda apenas seu hash. A recuperação é, portanto, uma substituição controlada. O novo código também é permanente, mas as sessões de dez minutos geradas a partir dele continuam temporárias.
+
+Os tempos deste fluxo — código administrativo de 10 minutos, sessão administrativa de 8 horas, sessão do Atrium de 10 minutos, concessão de abertura de 5 minutos e sessões próprias de até 8 horas — estão explicados, com início da contagem e efeito do vencimento, em [Prazos, validades e janelas de segurança](PRAZOS-E-VALIDADES.md).
+
 Ao informar o código no ClassAtrium:
 
 1. o código e a validade são verificados;

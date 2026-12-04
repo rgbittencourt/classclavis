@@ -12,9 +12,13 @@
 
 O código pessoal do usuário proprietário é a única exceção: a autorização é marcada como permanente e não vence por data. O segredo continua armazenado apenas como hash e pode ser revogado. Todos os demais usuários exigem `expiresAt` futuro.
 
+Os valores atuais, a semântica de `expiresAt` e a diferença entre validade de licença, concessão e sessão estão em [Prazos, validades e janelas de segurança](PRAZOS-E-VALIDADES.md).
+
 ### Validação na CAPA da aplicação
 
 `POST /api/v1/application-grants/verify` recebe a concessão curta no cabeçalho `Authorization: Bearer`. O ClassClavis confere assinatura Ed25519, prazo, público, capacidades reconhecidas e se a licença da pessoa continua vigente. A resposta nunca devolve o token. Uma CAPA deve liberar a interface somente após `valid: true`; operações sensíveis continuam obrigadas a validar sua autorização específica no servidor.
+
+Aplicações com uma jornada de trabalho maior podem trocar a concessão curta por uma sessão própria em `POST /api/v1/application-sessions`. A sessão dura no máximo oito horas, conserva o mesmo público e capacidades e fica somente em `sessionStorage`. `POST /api/v1/application-sessions/verify` revalida assinatura, prazo e licença vigente. O ClassAcervo exige essa verificação periodicamente e sempre antes de uma alteração no GitHub.
 | `graceUntil` | Tolerância operacional opcional. |
 | `status` | `active`, `suspended` ou `revoked`. |
 | `issuer` | Emissor confiável. |
@@ -35,7 +39,7 @@ A ferramenta confere assinatura, `kid`, `aud`, `scope`, `nbf` e `exp` antes da o
 
 ### Lançamento pelo ClassAtrium
 
-`POST /api/v1/app-launches` recebe a sessão curta do Atrium e o par aplicação/capacidade. A resposta permitida contém a URL oficial cadastrada, uma concessão de cinco minutos e `gatewayMode: application-grant`. Uma aplicação não licenciada não recebe URL nem token. O fragmento usado na transição deve ser removido imediatamente pela ferramenta de destino e mantido no máximo em `sessionStorage`.
+`POST /api/v1/app-launches` recebe a sessão curta do Atrium e o par aplicação/capacidade. A resposta permitida contém a URL oficial cadastrada, uma concessão de cinco minutos e `gatewayMode: application-grant`. Uma aplicação não licenciada não recebe URL nem token. O fragmento usado na transição deve ser removido imediatamente pela ferramenta de destino. A concessão curta não deve ser persistida; somente a sessão própria derivada pode ficar em `sessionStorage`.
 
 Para o ClassNotlibro, a concessão representa a habilitação da atividade preparada por ClassAtelier, preservada por ClassAcervo e instalada por ClassPuente. ClassSaga e ClassGradus usam concessões próprias para indicadores e evidências explicitamente autorizadas. A identidade cotidiana do estudante continua sendo comprovada pelo LTI, e o conteúdo privado das anotações não é concedido automaticamente a consumidores posteriores.
 

@@ -260,8 +260,8 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     });
     assert.equal(deniedPreflight.status, 403);
     const health = await (await fetch(`${base}/api/v1/health`)).json();
-    assert.equal(health.version, "0.32.0");
-    assert.equal(health.launchGatewayMode, "application-grant");
+    assert.equal(health.version, "0.33.0");
+    assert.equal(health.launchGatewayMode, "application-session");
     assert.equal(health.signingKeyMode, "ephemeral");
     const jwks = await (await fetch(`${base}/api/v1/jwks`)).json();
     assert.equal(jwks.keys.length, 1);
@@ -316,6 +316,17 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     assert.equal(verified.valid, true);
     assert.equal(verified.app, "classnotlibro");
     assert.deepEqual(verified.capabilities, ["app.launch"]);
+    const applicationSession = await (await fetch(`${base}/api/v1/application-sessions`, {
+      method: "POST", headers: { Authorization: `Bearer ${launch.grantToken}` }
+    })).json();
+    assert.equal(applicationSession.app, "classnotlibro");
+    const sessionPayload = JSON.parse(Buffer.from(applicationSession.sessionToken.split(".")[1], "base64url"));
+    assert.equal(sessionPayload.kind, "application_session");
+    const sessionVerified = await (await fetch(`${base}/api/v1/application-sessions/verify`, {
+      method: "POST", headers: { Authorization: `Bearer ${applicationSession.sessionToken}` }
+    })).json();
+    assert.equal(sessionVerified.valid, true);
+    assert.equal(sessionVerified.app, "classnotlibro");
     const events = await (await fetch(`${base}/api/v1/audit-events`, { headers })).json();
     assert.equal(events[0].eventType, "portal_session_issued");
     assert.equal(events.some((event) => event.eventType === "license_issued"), true);

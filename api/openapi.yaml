@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.32.0
+  version: 0.33.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -148,6 +148,23 @@ paths:
       responses:
         '200': { description: Concessão válida e licença ainda ativa. }
         '401': { description: Concessão ausente, inválida ou expirada. }
+        '403': { description: Licença revogada ou encerrada. }
+  /application-sessions:
+    post:
+      security: []
+      summary: Troca uma concessão curta por uma sessão de aplicação.
+      description: Emite sessão assinada de até oito horas, restrita ao mesmo público e capacidades. A concessão curta deve ser enviada no cabeçalho Authorization.
+      responses:
+        '201': { description: Sessão da aplicação emitida. }
+        '401': { description: Concessão curta ausente, inválida ou expirada. }
+        '403': { description: Licença revogada ou encerrada. }
+  /application-sessions/verify:
+    post:
+      security: []
+      summary: Revalida uma sessão de aplicação contra a licença vigente.
+      responses:
+        '200': { description: Sessão válida e licença ainda ativa. }
+        '401': { description: Sessão ausente, inválida ou expirada. }
         '403': { description: Licença revogada ou encerrada. }
   /activity-authorizations:
     post:

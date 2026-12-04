@@ -20,6 +20,8 @@ antes de retornar o catálogo licenciado.
 
 O proprietário solicita um código no e-mail cadastrado. O código é armazenado somente como hash, expira em dez minutos e funciona uma única vez. Depois da validação, o ClassClavis emite um segredo aleatório de sessão com validade de oito horas; no D1 permanece somente o hash. O logout revoga a sessão no servidor e a remove do `sessionStorage` do navegador.
 
+A finalidade e o término de cada janela estão consolidados em [Prazos, validades e janelas de segurança](PRAZOS-E-VALIDADES.md). A chave pessoal permanente do proprietário não deve ser confundida com essas sessões temporárias derivadas.
+
 ## Limite de uma aplicação estática
 
 Uma verificação executada apenas em JavaScript no navegador é uma conveniência, não uma barreira definitiva. A proteção forte depende de manter chaves privadas e operações valiosas fora do cliente.

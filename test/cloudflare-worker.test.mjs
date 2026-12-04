@@ -86,8 +86,8 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.32.0");
-  assert.equal(health.launchGatewayMode, "application-grant");
+  assert.equal(health.version, "0.33.0");
+  assert.equal(health.launchGatewayMode, "application-session");
   assert.equal(health.retentionMode, "manual-stage-1");
   assert.equal(health.resourceAuthorizationMode, "enforce");
   assert.equal(health.ownerAuthenticationMode, "email_code");
@@ -305,6 +305,20 @@ test("Worker emite concessão curta e retorna somente catálogo licenciado", asy
   }), env);
   assert.equal(verified.status, 200);
   assert.deepEqual(await verified.json(), { valid: true, app: "classpuente", capabilities: ["activity.configure"], expiresAt: JSON.parse(Buffer.from(puente.grantToken.split(".")[1], "base64url")).exp });
+  const applicationSessionResponse = await route(new Request("https://classclavis.example/api/v1/application-sessions", {
+    method: "POST", headers: { Authorization: `Bearer ${puente.grantToken}`, Origin: "https://atrium.example" }
+  }), env);
+  assert.equal(applicationSessionResponse.status, 201);
+  const applicationSession = await applicationSessionResponse.json();
+  assert.equal(applicationSession.app, "classpuente");
+  assert.deepEqual(applicationSession.capabilities, ["activity.configure"]);
+  const sessionPayload = JSON.parse(Buffer.from(applicationSession.sessionToken.split(".")[1], "base64url"));
+  assert.equal(sessionPayload.kind, "application_session");
+  const sessionVerified = await route(new Request("https://classclavis.example/api/v1/application-sessions/verify", {
+    method: "POST", headers: { Authorization: `Bearer ${applicationSession.sessionToken}`, Origin: "https://atrium.example" }
+  }), env);
+  assert.equal(sessionVerified.status, 200);
+  assert.deepEqual(await sessionVerified.json(), { valid: true, app: "classpuente", capabilities: ["activity.configure"], expiresAt: sessionPayload.exp });
   const deniedApp = await route(new Request("https://classclavis.example/api/v1/authorizations/check", {
     method: "POST", headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ app: "classsaga", capability: "report.read" })

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.33.0 - 2026-12-04
+
+- troca a concessão curta de lançamento por uma sessão de aplicação de até oito horas;
+- revalida a sessão contra a licença vigente antes de operações protegidas;
+- prepara o ClassAcervo 1.8.0 como segunda CAPA administrativa protegida;
+- mantém páginas públicas de cursos e aulas fora da portaria administrativa.
+- cria a referência canônica que explica duração, início, finalidade e término de códigos, sessões, concessões, licenças, retenção, RPO e RTO.
+
 ## 0.32.0 - 2026-12-04
 
 - adiciona `POST /api/v1/application-grants/verify` para as CAPAS das ferramentas;

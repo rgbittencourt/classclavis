@@ -1,6 +1,6 @@
 # Estado atual e continuidade do Ecossistema Class
 
-**Registro de passagem:** 3 de dezembro de 2026
+**Registro de passagem:** 4 de dezembro de 2026
 **Responsável:** Prof. Rogério Bittencourt · INOVALAB — IFSC
 **Objetivo:** permitir a retomada integral do trabalho em uma nova conversa, máquina ou ambiente, sem depender do histórico anterior.
 
@@ -8,13 +8,14 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.32.0` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.32.0` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
-| ClassAtrium | `0.16.3` publicado | <https://rgbittencourt.github.io/classatrium/> |
+| ClassClavis | `0.32.0` publicado; `0.33.0` em preparação local | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.32.0` publicado; `0.33.0` em preparação local | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassAtrium | `0.16.3` publicado; `0.16.4` em preparação local | <https://rgbittencourt.github.io/classatrium/> |
+| ClassAcervo | `1.7.3` publicado; `1.8.0` em preparação local | <https://rgbittencourt.github.io/classacervo/> |
 | ClassPuente | `0.12.0` publicado | <https://rgbittencourt.github.io/classpuente/public/> |
 | Extensão ClassPuente | `0.6.2` | download pelo ClassPuente |
 | ClassNotlibro | `0.12.2` | <https://caderno-aula-lti-homologacao.vercel.app/> |
-| Manual completo | `1.21.0` publicado | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
+| Manual completo | `1.21.0` publicado; `1.22.0` em preparação local | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
 
 Repositórios oficiais: `rgbittencourt/classclavis`, `rgbittencourt/classatrium` e `rgbittencourt/ecossistema-class-marcas`. Todas as publicações usam Versionamento Semântico e possuem etiqueta Git correspondente.
 
@@ -181,16 +182,16 @@ O critério “cada ferramenta validando autorização no servidor” acompanha 
 | ClassGradus | **início da implementação**; projeto definido, sem coleta neste fluxo | definir contrato de evidências antes de implementar autorização |
 | ClassAuthor | **em produção**; validação servidor ainda não evidenciada neste roteiro | mapear operações sensíveis; qualquer alteração exige autorização específica |
 | ClassAtelier | **em produção**; validação servidor ainda não evidenciada neste roteiro | mapear publicação e oferta do ClassNotlibro; qualquer alteração exige autorização específica |
-| ClassAcervo | **em produção**; validação servidor ainda não evidenciada neste roteiro | mapear preservação/publicação e oferta do ClassNotlibro; qualquer alteração exige autorização específica |
+| ClassAcervo | **em produção**; CAPA `1.8.0` e sessão de aplicação de oito horas preparadas localmente | publicar, implantar o ClassClavis `0.33.0` e validar acesso, revogação e preservação das páginas públicas |
 | ClassElenchos | **em produção**; integração servidor ainda não evidenciada neste roteiro | mapear a fronteira atual e a futura integração com ClassGradus |
 
 A conclusão da retenção no curso-laboratório não encerra o Ecossistema Class. Ela encerra somente essa etapa do ClassNotlibro. Oito ferramentas já estão em produção; ClassSaga e ClassGradus permanecem no início da implementação. A evolução segue ferramenta por ferramenta, sem declarar como operacional o que ainda é contrato, preparação local ou conceito.
 
 ### Próximos passos imediatos
 
-1. implementar os testes sintéticos aprovados do ClassSaga, ainda sem coleta real;
-2. homologar a fundação autenticada do ClassSaga antes de qualquer ingestão;
-3. mapear, sem alterar código, as operações sensíveis de ClassAuthor, ClassAtelier, ClassAcervo e ClassElenchos;
+1. publicar e validar ClassClavis `0.33.0`, ClassAtrium `0.16.4`, ClassAcervo `1.8.0` e Manual `1.22.0`;
+2. comprovar que o acesso direto ao ClassAcervo fica na portaria, que a sessão autorizada funciona e que a revogação bloqueia alterações;
+3. comprovar que os endereços públicos de cursos e aulas permanecem abertos, sem tocar o curso de produção;
 4. manter convites, autorizações, licenças revogadas, identificadores de entrega e eventos de auditoria somente em `dry-run`; qualquer nova categoria de expurgo exige outra autorização explícita e novo backup;
 5. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
 6. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.

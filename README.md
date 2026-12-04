@@ -6,7 +6,7 @@
 
 O ClassClavis centraliza a emissão, a verificação e a auditoria das licenças técnicas do Ecossistema Digital de Aprendizagem Class.
 
-**Versão:** 0.32.0
+**Versão:** 0.33.0
 **Estado:** aplicação local e API Cloudflare em homologação isolada
 **Licença:** código-fonte disponível para consulta e uso autorizado, não comercial, sem modificações e sem redistribuição.
 
@@ -59,6 +59,7 @@ As chaves privadas nunca devem ser armazenadas no repositório, no navegador nem
 
 - [Arquitetura](docs/arquitetura.md)
 - [Contrato técnico](docs/contrato-tecnico.md)
+- [Prazos, validades e janelas de segurança](docs/PRAZOS-E-VALIDADES.md)
 - [Integração](docs/integracao.md)
 - [Privacidade e auditoria](docs/privacidade.md)
 - [Administração e papéis](docs/administracao.md)
