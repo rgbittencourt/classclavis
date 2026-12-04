@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.37.0 - 2026-12-04
+
+- ativa a CAPA protegida do ClassAtelier `1.39.0`, com “Validando seu acesso…” antes do editor e portaria somente após uma negativa real;
+- registra a retirada da exceção temporária no ClassAuthor `1.24.0`: figuras, slides, legendas e resumo de vídeo agora exigem a sessão licenciada do Atelier;
+- sincroniza o catálogo do ClassAtrium `0.17.3` e acrescenta a migração `0034_classatelier_protected_cover.sql`.
+
 ## 0.36.0 - 2026-12-04
 
 - torna permanentes as sessões do proprietário no ClassAtrium, ClassClavis e nas aplicações que trocam a concessão de abertura por sessão própria;
