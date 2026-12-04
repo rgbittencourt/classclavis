@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.31.2 - 2026-12-03
+
+- corrige o catálogo central para marcar ClassAtrium e ClassNotlibro como disponíveis;
+- cadastra para o ClassAtrium o ícone, a versão, a descrição e o manual oficiais;
+- remove os estados `pilot` que haviam ficado desatualizados nessas duas ferramentas.
+
 ## 0.31.1 - 2026-12-03
 
 - torna permanente, sem vencimento por data, o código pessoal vinculado exclusivamente ao usuário proprietário;

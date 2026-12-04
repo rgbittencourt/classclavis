@@ -18,6 +18,8 @@ test("seed administrativo cria IFSC, campus, proprietário e catálogo", () => {
   assert.equal(dashboard.applications, 10);
   assert.equal(dashboard.activeLicenses, 0);
   assert.equal(repo.applications().some((app) => app.slug === "classatrium"), true);
+  assert.equal(repo.applications().find((app) => app.slug === "classatrium").status, "active");
+  assert.equal(repo.applications().find((app) => app.slug === "classnotlibro").status, "active");
   assert.equal(repo.applications().find((app) => app.slug === "classauthor").launchUrl, "https://classauthor.vercel.app/");
   assert.equal(repo.applications().find((app) => app.slug === "classpuente").launchUrl, "https://rgbittencourt.github.io/classpuente/public/");
   assert.equal(repo.licenses().some((license) => license.id === "lic_owner_homologation"), false);
@@ -258,7 +260,7 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     });
     assert.equal(deniedPreflight.status, 403);
     const health = await (await fetch(`${base}/api/v1/health`)).json();
-    assert.equal(health.version, "0.31.1");
+    assert.equal(health.version, "0.31.2");
     assert.equal(health.launchGatewayMode, "application-grant");
     assert.equal(health.signingKeyMode, "ephemeral");
     const jwks = await (await fetch(`${base}/api/v1/jwks`)).json();

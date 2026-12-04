@@ -8,9 +8,9 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.31.0` publicado; `0.31.1` em preparação local | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.31.0` publicado; `0.31.1` em preparação local | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
-| ClassAtrium | `0.16.0` publicado; `0.16.1` em preparação local | <https://rgbittencourt.github.io/classatrium/> |
+| ClassClavis | `0.31.1` publicado; `0.31.2` em preparação local | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.31.1` publicado; `0.31.2` em preparação local | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassAtrium | `0.16.1` publicado; `0.16.2` em preparação local | <https://rgbittencourt.github.io/classatrium/> |
 | ClassPuente | `0.11.2` | <https://rgbittencourt.github.io/classpuente/public/> |
 | Extensão ClassPuente | `0.6.2` | download pelo ClassPuente |
 | ClassNotlibro | `0.12.1` | <https://caderno-aula-lti-homologacao.vercel.app/> |
@@ -117,8 +117,8 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 ## 6. Verificações concluídas
 
-- ClassClavis `0.31.1`: `37/37` testes aprovados, inclusive o teste HTTP local;
-- ClassAtrium `0.16.0`: `16/16` testes;
+- ClassClavis `0.31.2`: `37/37` testes aprovados, inclusive o teste HTTP local;
+- ClassAtrium `0.16.2`: `16/16` testes;
 - ClassPuente: `22/22` testes;
 - ClassNotlibro `0.12.2`: `22/22` testes;
 - API `0.31.1` preparada localmente com corretor de lançamento comum e código pessoal permanente exclusivo do proprietário;

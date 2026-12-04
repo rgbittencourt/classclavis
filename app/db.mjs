@@ -49,11 +49,11 @@ function seed(db) {
     ["app_classatelier", "classatelier", "ClassAtelier", "https://rgbittencourt.github.io/classatelier/", "active"],
     ["app_classacervo", "classacervo", "ClassAcervo", "https://rgbittencourt.github.io/classacervo/", "active"],
     ["app_classpuente", "classpuente", "ClassPuente", "https://rgbittencourt.github.io/classpuente/public/", "active"],
-    ["app_classnotlibro", "classnotlibro", "ClassNotlibro", "https://caderno-aula-lti-homologacao.vercel.app/", "pilot"],
+    ["app_classnotlibro", "classnotlibro", "ClassNotlibro", "https://caderno-aula-lti-homologacao.vercel.app/", "active"],
     ["app_classsaga", "classsaga", "ClassSaga", "https://rgbittencourt.github.io/classsaga/", "active"],
     ["app_classgradus", "classgradus", "ClassGradus", null, "pilot"],
     ["app_classelenchos", "classelenchos", "ClassElenchos", null, "pilot"],
-    ["app_classatrium", "classatrium", "ClassAtrium", "https://rgbittencourt.github.io/classatrium/", "pilot"],
+    ["app_classatrium", "classatrium", "ClassAtrium", "https://rgbittencourt.github.io/classatrium/", "active"],
     ["app_classclavis", "classclavis", "ClassClavis", "https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/", "active"]
   ];
   const insertApp = db.prepare(`INSERT OR IGNORE INTO applications
@@ -65,7 +65,7 @@ function seed(db) {
     updateLaunchUrl.run(app[3], now, app[0]);
   }
   const catalog = {
-    classauthor:["1.22.1","Planejamento e autoria pedagógica assistida."],classatelier:["1.38.2","Edição visual, composição e acabamento de aulas interativas."],classacervo:["1.7.3","Organização, publicação e preservação de cursos e materiais."],classpuente:["0.9.3","Integração assistida entre o Ecossistema Class e ambientes Moodle."],classnotlibro:["0.4.2","Anotações pessoais, destaques, post-its e escrita sobre a aula."],classsaga:["0.6.3","Relatórios pedagógicos e trajetórias de aprendizagem."],classatrium:["0.14.1","Portal de entrada para ferramentas autorizadas."],classclavis:["0.26.0","Administração de pessoas, escopos, licenças e auditoria de acesso."]
+    classauthor:["1.22.1","Planejamento e autoria pedagógica assistida."],classatelier:["1.38.2","Edição visual, composição e acabamento de aulas interativas."],classacervo:["1.7.3","Organização, publicação e preservação de cursos e materiais."],classpuente:["0.11.2","Integração assistida entre o Ecossistema Class e ambientes Moodle."],classnotlibro:["0.12.2","Anotações pessoais, destaques, post-its e escrita sobre a aula."],classsaga:["0.6.3","Relatórios pedagógicos e trajetórias de aprendizagem."],classatrium:["0.16.2","Portal de entrada para ferramentas autorizadas."],classclavis:["0.31.2","Administração de pessoas, escopos, licenças e auditoria de acesso."]
   };
   for(const [slug,[version,description]] of Object.entries(catalog)) db.prepare("UPDATE applications SET version=?,description=?,icon_url=?,updated_at=? WHERE slug=?").run(version,description,`https://rgbittencourt.github.io/classatrium/assets/apps/${slug}-icone.svg`,now,slug);
 
