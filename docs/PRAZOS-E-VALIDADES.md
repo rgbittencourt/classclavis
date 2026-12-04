@@ -19,9 +19,11 @@ Este documento é a referência canônica dos tempos usados pelo ClassClavis e p
 
 ## O que é permanente e o que não é
 
-O código pessoal do proprietário é a única credencial de entrada do Atrium que não vence por data. Isso não significa manter todas as telas abertas para sempre. Ao usar o código permanente, o ClassClavis emite uma sessão curta do Atrium. Quando essa sessão termina, o mesmo código permanente pode ser usado outra vez. A separação limita o impacto de uma aba abandonada, de um computador compartilhado ou de uma concessão capturada.
+A credencial pessoal do proprietário é emitida e administrada exclusivamente pelo ClassClavis e é a única credencial humana do Ecossistema Class que não vence por data. O ClassAtrium não cria outra credencial: ele apenas recebe essa mesma credencial na porta de entrada e consulta o ClassClavis. Isso não significa manter todas as telas abertas para sempre. Ao usar a credencial permanente, o ClassClavis emite uma sessão curta do Atrium. Quando essa sessão termina, a mesma credencial permanente pode ser usada outra vez. A separação limita o impacto de uma aba abandonada, de um computador compartilhado ou de uma concessão capturada.
 
-“Sem vencimento” também não significa “irrevogável”. O ClassClavis armazena somente o hash do código. Se o código for perdido, o proprietário autenticado pelo e-mail administrativo pode emitir um substituto; o código anterior deve ser revogado. Se houver suspeita de exposição, a substituição deve ser imediata.
+Uma tentativa comum de emitir novamente a credencial do proprietário é recusada e não altera a existente. Se a credencial for realmente perdida, a substituição exige uma marcação explícita e uma confirmação administrativa no ClassClavis. A nova credencial somente revoga as anteriores depois de sua entrega; depois disso ela permanece a única credencial permanente ativa.
+
+“Sem vencimento” também não significa “irrevogável”. O ClassClavis armazena somente o hash da credencial. Se ela for perdida, o proprietário autenticado pelo e-mail administrativo pode executar a substituição excepcional; depois da entrega da nova credencial, o sistema revoga automaticamente todas as anteriores. Se houver suspeita de exposição, a substituição deve ser imediata.
 
 ## Por que existem 5, 10 e 60 minutos
 

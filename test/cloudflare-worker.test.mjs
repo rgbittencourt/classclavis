@@ -20,6 +20,7 @@ function fakeD1() {
   const challenges = new Map();
   const sessions = new Map();
   const activityAuthorizations = new Map();
+  const accessAuthorizations = new Map();
   return {
     expireActivityAuthorization(id) {
       const item = activityAuthorizations.get(id);
@@ -43,7 +44,9 @@ function fakeD1() {
               if (sql.includes("UPDATE owner_login_challenges SET attempts")) { const item = challenges.get(values[0]); if (item) item.attempts += 1; }
               if (sql.includes("INSERT INTO owner_sessions")) sessions.set(values[2], { id: values[0], status: "active", expiresAt: values[4] });
               if (sql.includes("INSERT INTO activity_authorizations")) activityAuthorizations.set(values[0], { id: values[0], userId: values[1], app: values[2], resourceId: values[3], capability: values[4], status: "active", createdAt: values[5], expiresAt: values[6] });
+              if (sql.includes("INSERT INTO access_authorizations")) accessAuthorizations.set(values[0], { id: values[0], userId: values[1], licenseId: values[6], status: "active", isPermanent: Boolean(values[9]) });
               if (sql.includes("UPDATE activity_authorizations SET status='revoked'")) { const item = activityAuthorizations.get(values[1]); if (item) item.status = "revoked"; }
+              if (sql.includes("UPDATE access_authorizations SET status='revoked'")) { const item = accessAuthorizations.get(values[1]); if (item) item.status = "revoked"; }
               return { success: true, values };
             },
             async first() {
@@ -54,11 +57,12 @@ function fakeD1() {
               if (sql.includes("FROM activity_authorizations") && sql.endsWith("WHERE id=?")) return activityAuthorizations.get(values[0]) || null;
               if (sql.includes("FROM activity_authorizations")) { const item = activityAuthorizations.get(values[0]); return item && item.status === "active" && item.expiresAt > values[1] ? item : null; }
               if (sql.includes("FROM access_authorizations")) return { id: "access_test", userId: "user_pilot", userStatus: "active" };
-              if (sql.includes("primary_email_normalized=? AND display_name=?")) return { id: "user_pilot", displayName: values[1], status: "active", isOwner: values[0] === "rogerio.bittencourt@ifsc.edu.br" ? 1 : 0 };
+              if (sql.includes("SELECT id,status,is_owner isOwner FROM users WHERE primary_email_normalized=?")) return { id: values[0] === "rogerio.bittencourt@ifsc.edu.br" ? "user_owner_rogerio" : "user_pilot", status: "active", isOwner: values[0] === "rogerio.bittencourt@ifsc.edu.br" ? 1 : 0 };
               if (sql.includes("FROM users")) return { id: values[0], displayName: "Prof. Rogério Bittencourt", status: "active", isOwner: 1 };
               return null;
             },
             async all() {
+              if (sql.includes("FROM access_authorizations WHERE user_id=?") && sql.includes("is_permanent=1")) return { results: [...accessAuthorizations.values()].filter((item) => item.userId === values[0] && item.status === "active" && item.isPermanent) };
               if (sql.includes("SELECT DISTINCT a.slug")) return { results: [{ slug: "classatrium", name: "ClassAtrium", status: "pilot", launchUrl: "https://atrium.example/" }] };
               if (sql.includes("FROM memberships")) return { results: [] };
               return { results: [] };
@@ -86,7 +90,7 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.34.0");
+  assert.equal(health.version, "0.34.1");
   assert.equal(health.launchGatewayMode, "application-session");
   assert.equal(health.retentionMode, "manual-stage-1");
   assert.equal(health.resourceAuthorizationMode, "enforce");
@@ -226,6 +230,22 @@ test("proprietário recebe código pessoal permanente", async () => {
   assert.equal(created.isPermanent, true);
   assert.equal(created.expiresAt, null);
   assert.ok(created.accessCode);
+
+  const duplicate = await route(new Request("https://classclavis.example/api/v1/access-authorizations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerSession.accessToken}` },
+    body: JSON.stringify({ displayName: "Prof. Rogério Bittencourt", email: "rogerio.bittencourt@ifsc.edu.br", deliveryEmail: "rogerio.bittencourt@ifsc.edu.br", appSlugs: [], expiresAt: new Date(Date.now() + 86_400_000).toISOString() })
+  }), env);
+  assert.equal(duplicate.status, 400);
+  assert.equal((await duplicate.json()).error, "permanent_owner_access_already_exists");
+
+  const replacement = await route(new Request("https://classclavis.example/api/v1/access-authorizations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerSession.accessToken}` },
+    body: JSON.stringify({ displayName: "Prof. Rogério Bittencourt", email: "rogerio.bittencourt@ifsc.edu.br", deliveryEmail: "rogerio.bittencourt@ifsc.edu.br", appSlugs: [], expiresAt: new Date(Date.now() + 86_400_000).toISOString(), replacePermanentOwnerAccess: true })
+  }), env);
+  assert.equal(replacement.status, 201);
+  assert.equal((await replacement.json()).isPermanent, true);
 });
 
 test("Worker autentica a sessão administrativa sem expor a chave no endereço", async () => {

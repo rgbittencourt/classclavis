@@ -35,7 +35,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.34.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "application-session", retentionMode: "manual-stage-1" }, 200, cors);
+    return json({ status: "ok", version: "0.34.1", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "application-session", retentionMode: "manual-stage-1" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -514,12 +514,14 @@ async function createAccessAuthorization(env, body) {
   if (env.EMAIL_DELIVERY_REQUIRED === "true" && !env.RESEND_API_KEY) throw new Error("email_delivery_not_configured");
   if (!Number.isFinite(expiresAt.getTime()) || expiresAt <= new Date()) throw new Error("invalid_expiration");
   const now = new Date().toISOString();
-  const existingUser = await env.DB.prepare("SELECT id,status,is_owner isOwner FROM users WHERE primary_email_normalized=? AND display_name=?").bind(email, displayName).first();
+  const existingUser = await env.DB.prepare("SELECT id,status,is_owner isOwner FROM users WHERE primary_email_normalized=?").bind(email).first();
   if (existingUser && existingUser.status !== "active") throw new Error("existing_user_inactive");
   if (!appSlugs.length && !existingUser) throw new Error("identity_not_found");
   const userId = existingUser?.id || crypto.randomUUID();
   const permanent = Boolean(existingUser?.isOwner);
   const effectiveExpiry = permanent ? new Date("9999-12-31T23:59:59.999Z") : expiresAt;
+  const activePermanent = permanent ? ((await env.DB.prepare("SELECT id,license_id licenseId FROM access_authorizations WHERE user_id=? AND status='active' AND is_permanent=1 ORDER BY created_at DESC").bind(userId).all()).results || []) : [];
+  if (activePermanent.length && body.replacePermanentOwnerAccess !== true) throw new Error("permanent_owner_access_already_exists");
   const authorizationId = crypto.randomUUID();
   const licenseId = appSlugs.length ? crypto.randomUUID() : null;
   const accessCode = randomSecret();
@@ -541,6 +543,13 @@ async function createAccessAuthorization(env, body) {
   await env.DB.prepare("INSERT INTO access_authorizations (id,user_id,secret_hash,status,expires_at,last_used_at,created_by_user_id,created_at,updated_at,license_id,delivery_email_normalized,email_delivery_status,is_permanent) VALUES (?,?,?,'active',?,NULL,'user_owner_rogerio',?,?,?,?,?,?)").bind(authorizationId, userId, secretHash, effectiveExpiry.toISOString(), now, now, licenseId, deliveryEmail, "pending", permanent?1:0).run();
   await audit(env.DB, { actorUserId: "user_owner_rogerio", eventType: "access_authorized", decision: "allowed", reason: "owner_action", resourceType: "access_authorization", resourceId: authorizationId });
   const delivery = await sendAccessCodeEmail(env, { authorizationId, displayName, deliveryEmail, accessCode, appSlugs, expiresAt: permanent?null:effectiveExpiry.toISOString(), permanent });
+  for (const previous of activePermanent) {
+    await env.DB.prepare("UPDATE access_authorizations SET status='revoked',updated_at=? WHERE id=?").bind(now, previous.id).run();
+    if (previous.licenseId) {
+      await env.DB.prepare("UPDATE licenses SET status='revoked',updated_at=? WHERE id=?").bind(now, previous.licenseId).run();
+      await env.DB.prepare("UPDATE entitlements SET status='revoked',updated_at=? WHERE license_id=?").bind(now, previous.licenseId).run();
+    }
+  }
   return { id: authorizationId, userId, displayName, email, deliveryEmail, appSlugs, expiresAt: permanent?null:effectiveExpiry.toISOString(), isPermanent: permanent, emailDeliveryStatus: delivery.status, ...(delivery.status === "preview" ? { accessCode } : {}) };
 }
 
@@ -635,8 +644,8 @@ async function sendAccessCodeEmail(env, { authorizationId, displayName, delivery
       from: env.EMAIL_FROM,
       to: [deliveryEmail],
       reply_to: env.EMAIL_REPLY_TO || undefined,
-      subject: "Seu código de acesso ao Ecossistema Class",
-      html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#14213d"><h1 style="font-family:Georgia,serif">Acesso ao Ecossistema Class</h1><p>Olá, <strong>${escapeHtml(displayName)}</strong>.</p><p>${appSlugs.length ? `Seu acesso pessoal foi liberado para: ${appSlugs.map(escapeHtml).join(", ")}.` : "Este código identifica você no ClassAtrium. As ferramentas disponíveis serão definidas pelas suas licenças vigentes."}</p><p>Use este código no ClassAtrium:</p><p style="font:700 20px monospace;padding:16px;background:#fff8ed;border:1px solid #d8c9ad">${escapeHtml(accessCode)}</p><p>${permanent ? "Acesso permanente do proprietário, sem vencimento; continua revogável no ClassClavis." : `Válido até ${escapeHtml(new Date(expiresAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }))}.`}</p><p><a href="${escapeHtml(env.CLASSATRIUM_URL)}">Abrir ClassAtrium</a></p><p>Se você não esperava esta mensagem, ignore-a.</p></div>`
+      subject: permanent ? "Sua credencial permanente do Ecossistema Class" : "Sua credencial de acesso ao Ecossistema Class",
+      html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#14213d"><h1 style="font-family:Georgia,serif">Credencial pessoal do Ecossistema Class</h1><p>Olá, <strong>${escapeHtml(displayName)}</strong>.</p><p>${appSlugs.length ? `Seu acesso pessoal foi liberado para: ${appSlugs.map(escapeHtml).join(", ")}.` : "Esta credencial identifica você no Ecossistema Class. O ClassAtrium consulta o ClassClavis e apresenta somente as ferramentas autorizadas."}</p><p>Use esta credencial na porta de entrada do ClassAtrium:</p><p style="font:700 20px monospace;padding:16px;background:#fff8ed;border:1px solid #d8c9ad">${escapeHtml(accessCode)}</p><p>${permanent ? "Esta é a credencial permanente do proprietário: não vence e não muda a cada acesso. Guarde-a com segurança. Ela só será substituída por uma ação administrativa excepcional e deliberada no ClassClavis." : `Válida até ${escapeHtml(new Date(expiresAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }))}.`}</p><p><a href="${escapeHtml(env.CLASSATRIUM_URL)}">Abrir ClassAtrium</a></p><p>Os códigos temporários de confirmação administrativa e as sessões técnicas internas não substituem esta credencial.</p><p>Se você não esperava esta mensagem, ignore-a.</p></div>`
     })
   });
   const result = await response.json().catch(() => ({}));

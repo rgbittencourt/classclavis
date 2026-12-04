@@ -303,12 +303,15 @@ async function createAccessAuthorization(event) {
   const appSlugs = $$('input[name="access-application"]:checked').map((input) => input.value);
   $("#access-error").textContent = "";
   try {
+    const replacePermanentOwnerAccess = $("#replace-permanent-owner-access").checked;
+    if (replacePermanentOwnerAccess && !confirm("Esta substituição revogará todos os códigos permanentes anteriores do proprietário. Gerar o último código definitivo agora?")) return;
     const created = await api("/access-authorizations", { method: "POST", body: JSON.stringify({
       displayName: $("#access-display-name").value,
       email: $("#access-email").value,
       deliveryEmail: $("#access-delivery-email").value,
       appSlugs,
-      expiresAt: new Date(`${$("#access-expiration").value}T23:59:59`).toISOString()
+      expiresAt: new Date(`${$("#access-expiration").value}T23:59:59`).toISOString(),
+      replacePermanentOwnerAccess
     }) });
     state.accessAuthorizations = await api("/access-authorizations");
     $("#access-dialog").close();
@@ -316,7 +319,7 @@ async function createAccessAuthorization(event) {
     $("#access-code").textContent = created.accessCode || `Código enviado para ${created.deliveryEmail}.${created.isPermanent ? " Acesso permanente do proprietário, sem vencimento." : ""}`;
     renderAll(); selectView("accesses");
     $("#access-code-dialog").showModal();
-  } catch (error) { $("#access-error").textContent = `Não foi possível liberar o acesso: ${error.message}.`; }
+  } catch (error) { $("#access-error").textContent = error.message === "permanent_owner_access_already_exists" ? "Já existe um código permanente ativo para o proprietário. Ele continua válido e não foi alterado. Marque a substituição excepcional somente se o código tiver sido perdido." : `Não foi possível liberar o acesso: ${error.message}.`; }
 }
 
 async function revokeAccess(id) {

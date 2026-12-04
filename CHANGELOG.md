@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.34.1 - 2026-12-04
+
+- impede a emissão repetida de credenciais permanentes para o proprietário;
+- exige confirmação explícita para uma substituição excepcional e revoga as credenciais permanentes anteriores somente após a entrega da nova;
+- esclarece que existe uma única credencial pessoal do Ecossistema Class, emitida pelo ClassClavis e utilizada na porta de entrada do ClassAtrium;
+- diferencia a credencial permanente dos códigos temporários de confirmação administrativa e das sessões técnicas internas.
+
 ## 0.34.0 - 2026-12-04
 
 - integra o ClassAuthor 1.23.0 ao lançamento protegido pelo ClassAtrium;

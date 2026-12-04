@@ -72,12 +72,13 @@ Exclusivamente para a identidade marcada como proprietária, o código pessoal n
 
 1. abra o ClassClavis e solicite o código administrativo de uso único por e-mail;
 2. confirme esse código dentro de dez minutos para abrir uma sessão administrativa de oito horas;
-3. em **Acessos ao Atrium**, gere um novo código para o mesmo e-mail do proprietário;
+3. em **Acessos ao Atrium**, prepare uma nova credencial para o mesmo e-mail do proprietário;
 4. selecione todas as ferramentas; a data exibida no formulário é ignorada para a identidade proprietária;
-5. confirme que o novo registro aparece como **Sem vencimento**;
-6. teste o novo código no ClassAtrium e somente depois revogue o registro antigo.
+5. marque a opção excepcional de substituição e confirme conscientemente a operação; o ClassClavis entrega a nova credencial e revoga automaticamente todas as credenciais permanentes anteriores somente depois da entrega bem-sucedida;
+6. confirme que o novo registro aparece como **Sem vencimento**;
+7. guarde a nova credencial: tentativas comuns de gerar outra serão recusadas e não a modificarão.
 
-O ClassClavis não consegue recuperar o texto de um código perdido, porque guarda apenas seu hash. A recuperação é, portanto, uma substituição controlada. O novo código também é permanente, mas as sessões de dez minutos geradas a partir dele continuam temporárias.
+O ClassClavis não consegue recuperar o texto de uma credencial perdida, porque guarda apenas seu hash. A recuperação é, portanto, uma substituição controlada e excepcional. A nova credencial também é permanente, mas as sessões de dez minutos geradas a partir dela continuam temporárias. O ClassAtrium nunca emite uma segunda credencial: ele utiliza a credencial do ClassClavis para consultar o catálogo autorizado.
 
 Os tempos deste fluxo — código administrativo de 10 minutos, sessão administrativa de 8 horas, sessão do Atrium de 10 minutos, concessão de abertura de 5 minutos e sessões próprias de até 8 horas — estão explicados, com início da contagem e efeito do vencimento, em [Prazos, validades e janelas de segurança](PRAZOS-E-VALIDADES.md).
 

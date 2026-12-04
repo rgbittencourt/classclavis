@@ -236,8 +236,22 @@ test("código pessoal do proprietário é permanente e continua revogável", () 
   assert.equal(access.expiresAt, null);
   assert.equal(repo.accessAuthorizations()[0].isPermanent, 1);
   assert.equal(repo.resolveAccessCode(access.accessCode).userId, "user_owner_rogerio");
-  assert.equal(repo.revokeAccessAuthorization(access.id).status, "revoked");
+  assert.throws(() => repo.createAccessAuthorization({
+    displayName: "Prof. Rogério Bittencourt",
+    email: "rogerio.bittencourt@ifsc.edu.br",
+    appSlugs: ["classatrium"],
+    expiresAt: new Date(Date.now() + 86_400_000).toISOString()
+  }), /permanent_owner_access_already_exists/);
+  const replacement = repo.createAccessAuthorization({
+    displayName: "Prof. Rogério Bittencourt",
+    email: "rogerio.bittencourt@ifsc.edu.br",
+    appSlugs: ["classatrium"],
+    expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+    replacePermanentOwnerAccess: true
+  });
+  assert.equal(repo.resolveAccessCode(replacement.accessCode).userId, "user_owner_rogerio");
   assert.throws(() => repo.resolveAccessCode(access.accessCode), /invalid_or_expired_access/);
+  assert.equal(repo.revokeAccessAuthorization(replacement.id).status, "revoked");
   db.close();
 });
 
@@ -260,7 +274,7 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     });
     assert.equal(deniedPreflight.status, 403);
     const health = await (await fetch(`${base}/api/v1/health`)).json();
-    assert.equal(health.version, "0.34.0");
+    assert.equal(health.version, "0.34.1");
     assert.equal(health.launchGatewayMode, "application-session");
     assert.equal(health.signingKeyMode, "ephemeral");
     const jwks = await (await fetch(`${base}/api/v1/jwks`)).json();

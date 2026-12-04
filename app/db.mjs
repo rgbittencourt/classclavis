@@ -306,11 +306,21 @@ export function createRepository(db) {
       else db.prepare("UPDATE users SET display_name=?,updated_at=? WHERE id=?").run(displayName, now, userId);
       const permanent = Boolean(user?.isOwner);
       const effectiveExpiry = permanent ? new Date("9999-12-31T23:59:59.999Z") : expiresAt;
+      const activePermanent = permanent ? db.prepare("SELECT id FROM access_authorizations WHERE user_id=? AND status='active' AND is_permanent=1 ORDER BY created_at DESC").all(userId) : [];
+      if (activePermanent.length && input.replacePermanentOwnerAccess !== true) throw new Error("permanent_owner_access_already_exists");
       const license = issueLicense(db, { subjectType: "user", subjectId: userId, scopeType: "user", scopeId: userId, appSlugs: input.appSlugs, expiresAt: effectiveExpiry.toISOString() });
       const accessCode = randomBytes(32).toString("base64url");
       const id = randomUUID();
       db.prepare(`INSERT INTO access_authorizations (id,user_id,secret_hash,status,expires_at,last_used_at,created_by_user_id,created_at,updated_at,license_id,is_permanent)
         VALUES (?,?,?,'active',?,NULL,'user_owner_rogerio',?,?,?,?)`).run(id,userId,createHash("sha256").update(accessCode).digest("hex"),effectiveExpiry.toISOString(),now,now,license.id,permanent?1:0);
+      for (const previous of activePermanent) {
+        const linked = db.prepare("SELECT license_id AS licenseId FROM access_authorizations WHERE id=?").get(previous.id);
+        db.prepare("UPDATE access_authorizations SET status='revoked',updated_at=? WHERE id=?").run(now,previous.id);
+        if (linked?.licenseId) {
+          db.prepare("UPDATE licenses SET status='revoked',updated_at=? WHERE id=?").run(now,linked.licenseId);
+          db.prepare("UPDATE entitlements SET status='revoked',updated_at=? WHERE license_id=?").run(now,linked.licenseId);
+        }
+      }
       audit(db,{ actorUserId:"user_owner_rogerio",eventType:"access_authorized",decision:"allowed",reason:"owner_action",resourceType:"access_authorization",resourceId:id });
       return { id,userId,displayName,email,appSlugs:input.appSlugs,expiresAt:permanent?null:effectiveExpiry.toISOString(),isPermanent:permanent,accessCode };
     },
