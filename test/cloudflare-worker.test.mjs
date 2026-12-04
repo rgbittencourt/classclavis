@@ -91,8 +91,8 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.37.0");
-  assert.equal(health.launchGatewayMode, "application-session");
+  assert.equal(health.version, "0.38.1");
+  assert.equal(health.launchGatewayMode, "cross-application-session");
   assert.equal(health.retentionMode, "manual-stage-1");
   assert.equal(health.resourceAuthorizationMode, "enforce");
   assert.equal(health.ownerAuthenticationMode, "email_code");

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.1 - 2026-12-04
+
+- sincroniza a versão exibida pela saúde pública, pela interface administrativa e pelo catálogo local com a rota de navegação entre ferramentas publicada na `0.38.0`.
+
 ## 0.38.0 - 2026-12-04
 
 - acrescenta `POST /api/v1/application-launches`, que aceita a sessão válida de uma ferramenta de origem e revalida no servidor as licenças da origem e do destino;
