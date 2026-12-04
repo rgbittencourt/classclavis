@@ -10,8 +10,8 @@
 |---|---:|---|
 | ClassClavis | `0.36.0` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
 | API ClassClavis | `0.36.0` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
-| ClassAtrium | `0.17.0` publicado | <https://rgbittencourt.github.io/classatrium/> |
-| ClassAuthor | `1.23.0` publicado | <https://classauthor.vercel.app/> |
+| ClassAtrium | `0.17.1` publicado | <https://rgbittencourt.github.io/classatrium/> |
+| ClassAuthor | `1.23.1` publicado | <https://classauthor.vercel.app/> |
 | ClassAcervo | `1.8.0` publicado | <https://rgbittencourt.github.io/classacervo/> |
 | ClassPuente | `0.12.0` publicado | <https://rgbittencourt.github.io/classpuente/public/> |
 | Extensão ClassPuente | `0.6.2` | download pelo ClassPuente |
@@ -25,6 +25,7 @@
 - ClassAtrium `0.17.0`: preserva a sessão do proprietário no navegador sem guardar o texto da credencial humana e mostra “Proprietário · acesso global permanente”; `17/17` testes aprovados;
 - Worker `0.36.0` implantado com o identificador `1b692619-98fb-46eb-b660-79e70d06e8a7`.
 - GitHub Pages do ClassAtrium `0.17.0` publicado e versão pública confirmada no navegador.
+- ClassAuthor `1.23.1` devolve a rolagem global de segurança sem remover a rolagem independente das três colunas; produção Vercel confirmada e `377/377` testes aprovados. ClassAtrium `0.17.1` sincroniza o card corrigido.
 
 Ao abrir qualquer ferramenta pelo ClassAtrium, a concessão assinada `app.launch` vale somente cinco minutos para realizar a passagem entre os dois aplicativos e é descartada logo depois. Para o Prof. Rogério Bittencourt, único proprietário, o Clavis troca essa mensagem técnica por uma sessão permanente: não existe encerramento automático no Atrium, no Clavis ou nas aplicações que já adotaram a sessão protegida. Os cinco minutos não são prazo de acesso. Todas as demais pessoas continuam sujeitas a licenças, revogação e sessões temporárias.
 
