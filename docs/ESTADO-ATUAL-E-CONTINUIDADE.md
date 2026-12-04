@@ -172,7 +172,7 @@ O critério “cada ferramenta validando autorização no servidor” acompanha 
 | ClassAtrium | **em produção**; catálogo e sessão recalculados no ClassClavis | manter a entrega apenas das ferramentas autorizadas |
 | ClassPuente | **em produção**; concessão curta `activity.configure` e autorização persistente de atividade implantadas | ampliar somente quando outra integração Moodle exigir |
 | ClassNotlibro | **em produção**; autorização de atividade revalidada no servidor em cada lançamento LTI | manter retenção e expurgo nos limites aprovados |
-| ClassSaga | **início da implementação**; fundação autenticada `0.7.0` no repositório e contrato minimizado `0.8.0` preparado localmente, sem coleta real | aprovar o contrato e homologar o backend antes de definir qualquer ingestão |
+| ClassSaga | **início da implementação**; contrato `0.8.1` aprovado para piloto exclusivamente docente, sem coleta real | implementar testes sintéticos e homologar o backend antes de definir qualquer ingestão |
 | ClassGradus | **início da implementação**; projeto definido, sem coleta neste fluxo | definir contrato de evidências antes de implementar autorização |
 | ClassAuthor | **em produção**; validação servidor ainda não evidenciada neste roteiro | mapear operações sensíveis; qualquer alteração exige autorização específica |
 | ClassAtelier | **em produção**; validação servidor ainda não evidenciada neste roteiro | mapear publicação e oferta do ClassNotlibro; qualquer alteração exige autorização específica |
@@ -183,7 +183,7 @@ A conclusão da retenção no curso-laboratório não encerra o Ecossistema Clas
 
 ### Próximos passos imediatos
 
-1. aprovar e publicar o contrato específico de indicadores e retenção do ClassSaga, ainda sem coleta real;
+1. implementar os testes sintéticos aprovados do ClassSaga, ainda sem coleta real;
 2. homologar a fundação autenticada do ClassSaga antes de qualquer ingestão;
 3. mapear, sem alterar código, as operações sensíveis de ClassAuthor, ClassAtelier, ClassAcervo e ClassElenchos;
 4. manter convites, autorizações, licenças revogadas, identificadores de entrega e eventos de auditoria somente em `dry-run`; qualquer nova categoria de expurgo exige outra autorização explícita e novo backup;
