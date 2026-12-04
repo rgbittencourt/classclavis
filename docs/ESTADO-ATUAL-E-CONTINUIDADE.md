@@ -162,11 +162,33 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 - D1 remoto limpo e migrações aplicadas;
 - código, changelogs, documentação e etiquetas publicados.
 
-## 7. Próximos passos
+## 7. Matriz das dez ferramentas e próximos passos
 
-1. manter convites, autorizações, licenças revogadas, identificadores de entrega e eventos de auditoria somente em `dry-run`; qualquer nova categoria de expurgo exige outra autorização explícita e novo backup;
-2. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
-3. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
+O critério “cada ferramenta validando autorização no servidor” acompanha as dez ferramentas do Ecossistema Class, respeitando o estágio real de cada uma:
+
+| Ferramenta | Situação da autorização | Continuidade |
+| --- | --- | --- |
+| ClassClavis | núcleo servidor de identidade, licença, concessão e auditoria | manter como fonte única da decisão |
+| ClassAtrium | catálogo e sessão recalculados no ClassClavis | manter a entrega apenas das ferramentas autorizadas |
+| ClassPuente | concessão curta `activity.configure` e autorização persistente de atividade implantadas | ampliar somente quando outra integração Moodle exigir |
+| ClassNotlibro | autorização de atividade revalidada no servidor em cada lançamento LTI | manter retenção e expurgo nos limites aprovados |
+| ClassSaga | interface pública ainda fictícia; fundação autenticada `0.7.0` preparada localmente, sem coleta real | publicar e homologar o backend antes de definir qualquer ingestão |
+| ClassGradus | projeto definido, sem coleta neste fluxo | definir contrato de evidências antes de implementar autorização |
+| ClassAuthor | aplicação existente, ainda sem validação servidor evidenciada neste roteiro | mapear operações sensíveis; qualquer alteração exige autorização específica |
+| ClassAtelier | aplicação existente, ainda sem validação servidor evidenciada neste roteiro | mapear publicação e oferta do ClassNotlibro; qualquer alteração exige autorização específica |
+| ClassAcervo | aplicação existente, ainda sem validação servidor evidenciada neste roteiro | mapear preservação/publicação e oferta do ClassNotlibro; qualquer alteração exige autorização específica |
+| ClassElenchos | componente de criação de avaliações, sem integração servidor evidenciada neste roteiro | definir fronteira com ClassGradus antes de implementar |
+
+A conclusão da retenção no curso-laboratório não encerra o Ecossistema Class. Ela encerra somente essa etapa do ClassNotlibro. A evolução segue ferramenta por ferramenta, sem declarar como implementado o que ainda é contrato, preparação local ou conceito.
+
+### Próximos passos imediatos
+
+1. concluir testes, publicação e homologação da fundação autenticada do ClassSaga, ainda sem coleta real;
+2. preparar o contrato específico de indicadores e retenção do ClassSaga para aprovação antes de qualquer ingestão;
+3. mapear, sem alterar código, as operações sensíveis de ClassAuthor, ClassAtelier, ClassAcervo e ClassElenchos;
+4. manter convites, autorizações, licenças revogadas, identificadores de entrega e eventos de auditoria somente em `dry-run`; qualquer nova categoria de expurgo exige outra autorização explícita e novo backup;
+5. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
+6. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
 
 ## 8. Comandos de operação
 
