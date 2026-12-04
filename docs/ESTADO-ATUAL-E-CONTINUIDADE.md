@@ -168,23 +168,23 @@ O critério “cada ferramenta validando autorização no servidor” acompanha 
 
 | Ferramenta | Situação da autorização | Continuidade |
 | --- | --- | --- |
-| ClassClavis | núcleo servidor de identidade, licença, concessão e auditoria | manter como fonte única da decisão |
-| ClassAtrium | catálogo e sessão recalculados no ClassClavis | manter a entrega apenas das ferramentas autorizadas |
-| ClassPuente | concessão curta `activity.configure` e autorização persistente de atividade implantadas | ampliar somente quando outra integração Moodle exigir |
-| ClassNotlibro | autorização de atividade revalidada no servidor em cada lançamento LTI | manter retenção e expurgo nos limites aprovados |
-| ClassSaga | interface pública ainda fictícia; fundação autenticada `0.7.0` preparada localmente, sem coleta real | publicar e homologar o backend antes de definir qualquer ingestão |
-| ClassGradus | projeto definido, sem coleta neste fluxo | definir contrato de evidências antes de implementar autorização |
-| ClassAuthor | aplicação existente, ainda sem validação servidor evidenciada neste roteiro | mapear operações sensíveis; qualquer alteração exige autorização específica |
-| ClassAtelier | aplicação existente, ainda sem validação servidor evidenciada neste roteiro | mapear publicação e oferta do ClassNotlibro; qualquer alteração exige autorização específica |
-| ClassAcervo | aplicação existente, ainda sem validação servidor evidenciada neste roteiro | mapear preservação/publicação e oferta do ClassNotlibro; qualquer alteração exige autorização específica |
-| ClassElenchos | componente de criação de avaliações, sem integração servidor evidenciada neste roteiro | definir fronteira com ClassGradus antes de implementar |
+| ClassClavis | **em produção**; núcleo servidor de identidade, licença, concessão e auditoria | manter como fonte única da decisão |
+| ClassAtrium | **em produção**; catálogo e sessão recalculados no ClassClavis | manter a entrega apenas das ferramentas autorizadas |
+| ClassPuente | **em produção**; concessão curta `activity.configure` e autorização persistente de atividade implantadas | ampliar somente quando outra integração Moodle exigir |
+| ClassNotlibro | **em produção**; autorização de atividade revalidada no servidor em cada lançamento LTI | manter retenção e expurgo nos limites aprovados |
+| ClassSaga | **início da implementação**; fundação autenticada `0.7.0` no repositório e contrato minimizado `0.8.0` preparado localmente, sem coleta real | aprovar o contrato e homologar o backend antes de definir qualquer ingestão |
+| ClassGradus | **início da implementação**; projeto definido, sem coleta neste fluxo | definir contrato de evidências antes de implementar autorização |
+| ClassAuthor | **em produção**; validação servidor ainda não evidenciada neste roteiro | mapear operações sensíveis; qualquer alteração exige autorização específica |
+| ClassAtelier | **em produção**; validação servidor ainda não evidenciada neste roteiro | mapear publicação e oferta do ClassNotlibro; qualquer alteração exige autorização específica |
+| ClassAcervo | **em produção**; validação servidor ainda não evidenciada neste roteiro | mapear preservação/publicação e oferta do ClassNotlibro; qualquer alteração exige autorização específica |
+| ClassElenchos | **em produção**; integração servidor ainda não evidenciada neste roteiro | mapear a fronteira atual e a futura integração com ClassGradus |
 
-A conclusão da retenção no curso-laboratório não encerra o Ecossistema Class. Ela encerra somente essa etapa do ClassNotlibro. A evolução segue ferramenta por ferramenta, sem declarar como implementado o que ainda é contrato, preparação local ou conceito.
+A conclusão da retenção no curso-laboratório não encerra o Ecossistema Class. Ela encerra somente essa etapa do ClassNotlibro. Oito ferramentas já estão em produção; ClassSaga e ClassGradus permanecem no início da implementação. A evolução segue ferramenta por ferramenta, sem declarar como operacional o que ainda é contrato, preparação local ou conceito.
 
 ### Próximos passos imediatos
 
-1. concluir testes, publicação e homologação da fundação autenticada do ClassSaga, ainda sem coleta real;
-2. preparar o contrato específico de indicadores e retenção do ClassSaga para aprovação antes de qualquer ingestão;
+1. aprovar e publicar o contrato específico de indicadores e retenção do ClassSaga, ainda sem coleta real;
+2. homologar a fundação autenticada do ClassSaga antes de qualquer ingestão;
 3. mapear, sem alterar código, as operações sensíveis de ClassAuthor, ClassAtelier, ClassAcervo e ClassElenchos;
 4. manter convites, autorizações, licenças revogadas, identificadores de entrega e eventos de auditoria somente em `dry-run`; qualquer nova categoria de expurgo exige outra autorização explícita e novo backup;
 5. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
