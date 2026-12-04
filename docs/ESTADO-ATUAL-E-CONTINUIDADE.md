@@ -8,9 +8,9 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.34.1` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.34.1` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
-| ClassAtrium | `0.16.6` publicado | <https://rgbittencourt.github.io/classatrium/> |
+| ClassClavis | `0.34.2` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.34.2` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassAtrium | `0.16.7` publicado | <https://rgbittencourt.github.io/classatrium/> |
 | ClassAuthor | `1.23.0` publicado | <https://classauthor.vercel.app/> |
 | ClassAcervo | `1.8.0` publicado | <https://rgbittencourt.github.io/classacervo/> |
 | ClassPuente | `0.12.0` publicado | <https://rgbittencourt.github.io/classpuente/public/> |
@@ -21,9 +21,9 @@
 ### Publicação protegida mais recente
 
 - ClassAuthor `1.23.0`: portaria pelo ClassAtrium, sessão própria na aba e validação da licença pelo servidor nas operações do estúdio, inclusive com chave própria de IA; rejeita servidores de autorização indicados por terceiros e preserva temporariamente somente quatro ações legadas do ClassAtelier até a CAPA dele receber sessão própria; `376/376` testes aprovados;
-- ClassClavis `0.34.1`: catálogo e migração `0033_classauthor_protected_cover.sql` publicados; a correção `0.34.1` impede emissões repetidas da credencial permanente do proprietário e exige substituição excepcional deliberada; `37/37` testes aprovados;
-- ClassAtrium `0.16.6`: catálogo sincronizado e linguagem corrigida para deixar explícito que a credencial é única, emitida pelo ClassClavis; `16/16` testes aprovados;
-- Worker `0.34.1` implantado com o identificador `47c9fdce-c523-405b-b7ed-b34f5e25e9b1`; saúde pública e GitHub Pages confirmados.
+- ClassClavis `0.34.2`: catálogo e migração `0033_classauthor_protected_cover.sql` publicados; impede emissões repetidas da credencial permanente e autoriza explicitamente a origem oficial do ClassAuthor a criar sessão própria; `38/38` testes aprovados;
+- ClassAtrium `0.16.7`: catálogo sincronizado e linguagem corrigida para deixar explícito que a credencial é única, emitida pelo ClassClavis; `16/16` testes aprovados;
+- Worker `0.34.2` implantado com o identificador `29fa0fc8-88fe-4534-b8c6-71e83afba330`; saúde pública, preflight CORS e GitHub Pages confirmados.
 
 Repositórios oficiais: `rgbittencourt/classclavis`, `rgbittencourt/classatrium` e `rgbittencourt/ecossistema-class-marcas`. Todas as publicações usam Versionamento Semântico e possuem etiqueta Git correspondente.
 
@@ -126,8 +126,8 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 ## 6. Verificações concluídas
 
-- ClassClavis `0.34.1`: `37/37` testes aprovados, inclusive o teste HTTP local;
-- ClassAtrium `0.16.6`: `16/16` testes;
+- ClassClavis `0.34.2`: `38/38` testes aprovados, inclusive o teste HTTP local e a política CORS do ClassAuthor;
+- ClassAtrium `0.16.7`: `16/16` testes;
 - ClassAcervo `1.8.0`: `4/4` testes da sessão protegida;
 - ClassPuente `0.12.0`: `26/26` testes;
 - ClassNotlibro `0.12.2`: `22/22` testes;
@@ -138,6 +138,7 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 - versões ClassClavis `0.33.0`, ClassAtrium `0.16.4`, ClassAcervo `1.8.0` e Manual `1.22.0` publicadas em 4 de dezembro de 2026; migração `0032_classacervo_protected_cover.sql` aplicada e Worker implantado com o identificador `bcf54227-8eb9-4a12-9cd5-3b5c27ac545b`;
 - versões ClassAuthor `1.23.0`, ClassClavis `0.34.0` e ClassAtrium `0.16.5` publicadas em 4 de dezembro de 2026; migração `0033_classauthor_protected_cover.sql` aplicada e Worker implantado com o identificador `6f1d3941-611e-4ffe-b9fa-3c106db59583`;
 - correção ClassClavis `0.34.1` e ClassAtrium `0.16.6` publicada em 4 de dezembro de 2026: existe uma única credencial humana permanente do proprietário, emitida pelo ClassClavis e usada na porta do Atrium; emissões comuns posteriores são recusadas, a substituição exige confirmação excepcional e as credenciais anteriores são revogadas somente após a entrega da nova;
+- correção ClassClavis `0.34.2` e ClassAtrium `0.16.7` publicada em 4 de dezembro de 2026: a origem oficial `classauthor.vercel.app` pode trocar a concessão curta por sessão própria, enquanto origens desconhecidas continuam bloqueadas; a validação positiva confirmou a identificação do proprietário, as nove ferramentas, a remoção da concessão do endereço e a abertura da tela funcional do ClassAuthor `1.23.0`;
 - novo código permanente do proprietário validado no ClassAtrium com as nove ferramentas; abertura do ClassAcervo pelo card criou sessão própria e removeu a concessão do endereço; link direto mostrou somente a portaria protegida;
 - revogação do ClassAcervo validada de ponta a ponta com a identidade controlada **Pessoa Teste Revogação ClassAcervo**: antes da revogação, o Atrium mostrou exclusivamente o ClassAcervo e a CAPA abriu; depois, o acesso ficou `REVOGADO` e a recarga da sessão já emitida mostrou “Sua licença do ClassAcervo foi revogada ou encerrada”, sem alterar o código permanente do proprietário;
 - preservação das páginas públicas confirmada com resposta HTTP `200` no índice real <https://rgbittencourt.github.io/Oceanografia_por_Satelites/Professor/> e na aula <https://rgbittencourt.github.io/Oceanografia_por_Satelites/Professor/aula-01.html>; a raiz do repositório responde `404` e não deve ser usada como endereço de curso;
@@ -195,7 +196,7 @@ O critério “cada ferramenta validando autorização no servidor” acompanha 
 | ClassNotlibro | **em produção**; autorização de atividade revalidada no servidor em cada lançamento LTI | manter retenção e expurgo nos limites aprovados |
 | ClassSaga | **início da implementação**; contrato `0.8.1` aprovado para piloto exclusivamente docente, sem coleta real | implementar testes sintéticos e homologar o backend antes de definir qualquer ingestão |
 | ClassGradus | **início da implementação**; projeto definido, sem coleta neste fluxo | definir contrato de evidências antes de implementar autorização |
-| ClassAuthor | **em produção**; proteção `1.23.0` publicada com CAPA e validação servidor nas APIs do estúdio | validar a abertura positiva pelo Atrium; quatro ações legadas do ClassAtelier continuam como exceção até a próxima CAPA |
+| ClassAuthor | **em produção**; proteção `1.23.0` publicada, abertura positiva pelo Atrium validada e sessão própria confirmada | quatro ações legadas do ClassAtelier continuam como exceção até a próxima CAPA |
 | ClassAtelier | **em produção**; validação servidor ainda não evidenciada neste roteiro | mapear publicação e oferta do ClassNotlibro; qualquer alteração exige autorização específica |
 | ClassAcervo | **em produção**; CAPA `1.8.0`, sessão de até oito horas, revogação e separação das páginas públicas validadas | manter a revalidação nas operações e não colocar páginas pedagógicas públicas atrás da portaria administrativa |
 | ClassElenchos | **em produção**; integração servidor ainda não evidenciada neste roteiro | mapear a fronteira atual e a futura integração com ClassGradus |
@@ -204,12 +205,11 @@ A conclusão da retenção no curso-laboratório não encerra o Ecossistema Clas
 
 ### Próximos passos imediatos
 
-1. concluir a validação positiva do ClassAuthor pelo ClassAtrium usando a credencial permanente definitiva do proprietário;
-2. integrar a CAPA do ClassAtelier ao gateway, eliminando a exceção temporária das quatro ações legadas do editor;
-3. manter a tabela canônica de prazos sincronizada com código, testes e manuais;
-4. manter convites, autorizações, licenças revogadas, identificadores de entrega e eventos de auditoria somente em `dry-run`; qualquer nova categoria de expurgo exige outra autorização explícita e novo backup;
-5. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
-6. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
+1. integrar a CAPA do ClassAtelier ao gateway, eliminando a exceção temporária das quatro ações legadas do editor;
+2. manter a tabela canônica de prazos sincronizada com código, testes e manuais;
+3. manter convites, autorizações, licenças revogadas, identificadores de entrega e eventos de auditoria somente em `dry-run`; qualquer nova categoria de expurgo exige outra autorização explícita e novo backup;
+4. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
+5. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
 
 ## 8. Comandos de operação
 
@@ -224,7 +224,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md`, `docs/FLUXO-OPERACIONAL.md` e `docs/PRAZOS-E-VALIDADES.md` no repositório `rgbittencourt/classclavis`, depois o Manual Completo e a política em `rgbittencourt/ecossistema-class-marcas`. Estão publicados ClassClavis `0.34.1`, ClassAtrium `0.16.6`, ClassAuthor `1.23.0`, ClassAcervo `1.8.0`, ClassPuente `0.12.0`, Extensão ClassPuente `0.6.2`, ClassNotlibro `0.12.2` e Manual `1.22.0`. ClassPuente, ClassAcervo e ClassAuthor possuem CAPAS protegidas. Existe uma única credencial humana permanente do proprietário, emitida pelo ClassClavis e informada no ClassAtrium; sessões técnicas curtas não a substituem. Emissões comuns posteriores são recusadas e qualquer substituição exige confirmação excepcional. A migração `0033_classauthor_protected_cover.sql` foi aplicada. As suítes do Clavis e Atrium aprovam `37/37` e `16/16` testes. O estudante não acessa ferramentas do Ecossistema Class: assiste à aula no Moodle e, quando o professor habilita, usa somente o caderno incorporado, sem relatórios nem exportação. O curso de produção `PCT0111` não foi acessado. O próximo passo é validar positivamente o ClassAuthor e depois integrar a CAPA do ClassAtelier, removendo a exceção legada. Preserve Versionamento Semântico, documentação, testes, GitHub, a tabela canônica de prazos e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md`, `docs/FLUXO-OPERACIONAL.md` e `docs/PRAZOS-E-VALIDADES.md` no repositório `rgbittencourt/classclavis`, depois o Manual Completo e a política em `rgbittencourt/ecossistema-class-marcas`. Estão publicados ClassClavis `0.34.2`, ClassAtrium `0.16.7`, ClassAuthor `1.23.0`, ClassAcervo `1.8.0`, ClassPuente `0.12.0`, Extensão ClassPuente `0.6.2`, ClassNotlibro `0.12.2` e Manual `1.22.0`. ClassPuente, ClassAcervo e ClassAuthor possuem CAPAS protegidas. Existe uma única credencial humana permanente do proprietário, emitida pelo ClassClavis e informada no ClassAtrium; sessões técnicas curtas não a substituem. Emissões comuns posteriores são recusadas e qualquer substituição exige confirmação excepcional. A migração `0033_classauthor_protected_cover.sql` foi aplicada. As suítes do Clavis e Atrium aprovam `38/38` e `16/16` testes. A validação pública confirmou a abertura positiva do ClassAuthor pelo Atrium, a sessão própria e a remoção da concessão do endereço. O estudante não acessa ferramentas do Ecossistema Class: assiste à aula no Moodle e, quando o professor habilita, usa somente o caderno incorporado, sem relatórios nem exportação. O curso de produção `PCT0111` não foi acessado. O próximo passo é integrar a CAPA do ClassAtelier, removendo a exceção legada. Preserve Versionamento Semântico, documentação, testes, GitHub, a tabela canônica de prazos e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 
