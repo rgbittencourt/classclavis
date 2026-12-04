@@ -17,6 +17,13 @@
 | ClassNotlibro | `0.12.2` | <https://caderno-aula-lti-homologacao.vercel.app/> |
 | Manual completo | `1.22.0` publicado | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
 
+### Próxima publicação preparada e testada localmente
+
+- ClassAuthor `1.23.0`: portaria pelo ClassAtrium, sessão própria na aba e validação da licença pelo servidor nas operações do estúdio, inclusive com chave própria de IA; rejeita servidores de autorização indicados por terceiros e preserva temporariamente somente quatro ações legadas do ClassAtelier até a CAPA dele receber sessão própria; `376/376` testes aprovados;
+- ClassClavis `0.34.0`: catálogo e migração `0033_classauthor_protected_cover.sql` preparados; `37/37` testes aprovados;
+- ClassAtrium `0.16.5`: catálogo sincronizado com ClassAuthor `1.23.0` e ClassClavis `0.34.0`;
+- estes números ainda não devem ser descritos como publicados até a conclusão do `push`, da migração remota, do deploy e da validação pública.
+
 Repositórios oficiais: `rgbittencourt/classclavis`, `rgbittencourt/classatrium` e `rgbittencourt/ecossistema-class-marcas`. Todas as publicações usam Versionamento Semântico e possuem etiqueta Git correspondente.
 
 ### Relatório de retenção em simulação
@@ -185,7 +192,7 @@ O critério “cada ferramenta validando autorização no servidor” acompanha 
 | ClassNotlibro | **em produção**; autorização de atividade revalidada no servidor em cada lançamento LTI | manter retenção e expurgo nos limites aprovados |
 | ClassSaga | **início da implementação**; contrato `0.8.1` aprovado para piloto exclusivamente docente, sem coleta real | implementar testes sintéticos e homologar o backend antes de definir qualquer ingestão |
 | ClassGradus | **início da implementação**; projeto definido, sem coleta neste fluxo | definir contrato de evidências antes de implementar autorização |
-| ClassAuthor | **em produção**; validação servidor ainda não evidenciada neste roteiro | mapear operações sensíveis; qualquer alteração exige autorização específica |
+| ClassAuthor | **em produção**; proteção `1.23.0` preparada localmente com CAPA e validação servidor nas APIs do estúdio | publicar, aplicar a migração e validar; quatro ações legadas do ClassAtelier continuam como exceção até a próxima CAPA |
 | ClassAtelier | **em produção**; validação servidor ainda não evidenciada neste roteiro | mapear publicação e oferta do ClassNotlibro; qualquer alteração exige autorização específica |
 | ClassAcervo | **em produção**; CAPA `1.8.0`, sessão de até oito horas, revogação e separação das páginas públicas validadas | manter a revalidação nas operações e não colocar páginas pedagógicas públicas atrás da portaria administrativa |
 | ClassElenchos | **em produção**; integração servidor ainda não evidenciada neste roteiro | mapear a fronteira atual e a futura integração com ClassGradus |
@@ -194,7 +201,7 @@ A conclusão da retenção no curso-laboratório não encerra o Ecossistema Clas
 
 ### Próximos passos imediatos
 
-1. escolher a próxima CAPA administrativa para integração gradual;
+1. publicar e validar a CAPA protegida do ClassAuthor já preparada localmente;
 2. manter a tabela canônica de prazos sincronizada com código, testes e manuais;
 3. manter convites, autorizações, licenças revogadas, identificadores de entrega e eventos de auditoria somente em `dry-run`; qualquer nova categoria de expurgo exige outra autorização explícita e novo backup;
 4. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;

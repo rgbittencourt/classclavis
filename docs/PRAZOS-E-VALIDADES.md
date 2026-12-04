@@ -13,7 +13,7 @@ Este documento é a referência canônica dos tempos usados pelo ClassClavis e p
 | Sessão do ClassAtrium | 10 minutos | quando um código pessoal válido é trocado por uma concessão do portal | carregar o perfil e o catálogo e solicitar aberturas de ferramentas | o Atrium pede nova identificação; o código permanente continua válido |
 | Concessão de abertura de uma ferramenta | 5 minutos | quando o usuário clica no card do Atrium | transportar com segurança a identidade, a ferramenta e a capacidade autorizada até a aplicação correta | a ferramenta recusa a concessão e exige nova abertura pelo Atrium |
 | Handoff pendente do ClassPuente | até 10 minutos | quando uma abertura precisa passar pelo Atrium e depois retornar ao Puente | preservar apenas o destino pendente durante o redirecionamento | o destino pendente é apagado e o fluxo deve recomeçar |
-| Sessão própria de uma aplicação protegida | até 8 horas | quando a aplicação troca a concessão de 5 minutos por sua sessão | permitir trabalho prolongado sem reutilizar a concessão curta | a aplicação bloqueia operações e deve ser aberta novamente pelo Atrium |
+| Sessão própria de uma aplicação protegida (ClassAcervo e ClassAuthor) | até 8 horas | quando a aplicação troca a concessão de 5 minutos por sua sessão | permitir trabalho prolongado sem reutilizar a concessão curta | a aplicação bloqueia operações e deve ser aberta novamente pelo Atrium |
 | Cache de revalidação no ClassAcervo | no máximo 60 segundos para leituras; zero para alterações | após uma verificação bem-sucedida | evitar chamadas repetidas durante navegação de leitura | uma nova verificação é feita; toda alteração sempre força verificação imediata |
 | Autorização persistente de uma atividade | data escolhida, com sugestão técnica inicial de 30 dias | quando o professor libera o recurso da atividade | registrar que uma capacidade, como `notebook.enable`, permanece autorizada para aquela atividade | a capacidade é recusada; o professor deve renovar a autorização |
 
@@ -34,6 +34,8 @@ O código pessoal do proprietário é a única credencial de entrada do Atrium q
 ## Por que existem sessões de 8 horas
 
 Oito horas representam uma jornada de trabalho contínua. A sessão administrativa e a sessão própria de uma aplicação não transformam a licença em uma licença de oito horas: durante a verificação, o ClassClavis continua consultando a situação atual da pessoa e da licença. Revogação e expiração da licença bloqueiam novas verificações e, nas operações sensíveis, interrompem o uso mesmo antes do fim nominal da sessão.
+
+No ClassAuthor, a verificação ocorre no servidor em cada operação da API. O código de acesso de IA (`AULA_ACCESS_CODE`) não altera esse prazo: ele decide somente se as chaves de IA mantidas no servidor podem ser usadas. Uma chave própria de IA também não é licença e não dispensa a sessão do ClassClavis.
 
 As sessões ficam em `sessionStorage`, portanto pertencem à aba e não são gravadas como credencial permanente no navegador. Fechar a aba normalmente elimina a cópia do cliente. O servidor guarda, quando aplicável, somente informação mínima ou hash.
 

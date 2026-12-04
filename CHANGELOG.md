@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.34.0 - 2026-12-04
+
+- integra o ClassAuthor 1.23.0 ao lançamento protegido pelo ClassAtrium;
+- exige sessão própria do ClassAuthor nas operações do estúdio e revalida a licença a cada operação;
+- preserva quatro ações legadas do ClassAtelier até que a CAPA do editor transporte sua própria sessão, evitando interrupção do uso em produção;
+- preserva `AULA_ACCESS_CODE` exclusivamente como autorização das chaves de IA do servidor, sem permitir que código ou chave própria substituam a licença;
+- sincroniza o catálogo do ClassAtrium 0.16.5 e acrescenta a migração `0033_classauthor_protected_cover.sql`.
+
 ## 0.33.0 - 2026-12-04
 
 - troca a concessão curta de lançamento por uma sessão de aplicação de até oito horas;
