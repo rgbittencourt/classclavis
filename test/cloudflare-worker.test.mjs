@@ -54,6 +54,7 @@ function fakeD1() {
               if (sql.includes("FROM activity_authorizations") && sql.endsWith("WHERE id=?")) return activityAuthorizations.get(values[0]) || null;
               if (sql.includes("FROM activity_authorizations")) { const item = activityAuthorizations.get(values[0]); return item && item.status === "active" && item.expiresAt > values[1] ? item : null; }
               if (sql.includes("FROM access_authorizations")) return { id: "access_test", userId: "user_pilot", userStatus: "active" };
+              if (sql.includes("primary_email_normalized=? AND display_name=?")) return { id: "user_pilot", displayName: values[1], status: "active", isOwner: values[0] === "rogerio.bittencourt@ifsc.edu.br" ? 1 : 0 };
               if (sql.includes("FROM users")) return { id: values[0], displayName: "Prof. Rogério Bittencourt", status: "active", isOwner: 1 };
               return null;
             },
@@ -85,7 +86,7 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.31.0");
+  assert.equal(health.version, "0.31.1");
   assert.equal(health.launchGatewayMode, "application-grant");
   assert.equal(health.retentionMode, "manual-stage-1");
   assert.equal(health.resourceAuthorizationMode, "enforce");
@@ -201,7 +202,29 @@ test("identidade existente recebe código sem licença pessoal", async () => {
   assert.equal(response.status, 201);
   const created = await response.json();
   assert.deepEqual(created.appSlugs, []);
+  assert.equal(created.isPermanent, false);
   assert.equal(created.emailDeliveryStatus, "preview");
+  assert.ok(created.accessCode);
+});
+
+test("proprietário recebe código pessoal permanente", async () => {
+  const env = environment();
+  const ownerSession = await authenticateOwner(env);
+  const response = await route(new Request("https://classclavis.example/api/v1/access-authorizations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerSession.accessToken}` },
+    body: JSON.stringify({
+      displayName: "Prof. Rogério Bittencourt",
+      email: "rogerio.bittencourt@ifsc.edu.br",
+      deliveryEmail: "rogerio.bittencourt@ifsc.edu.br",
+      appSlugs: [],
+      expiresAt: new Date(Date.now() + 86_400_000).toISOString()
+    })
+  }), env);
+  assert.equal(response.status, 201);
+  const created = await response.json();
+  assert.equal(created.isPermanent, true);
+  assert.equal(created.expiresAt, null);
   assert.ok(created.accessCode);
 });
 

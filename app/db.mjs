@@ -15,6 +15,9 @@ export function openDatabase(path = resolve(ROOT, "data", "classclavis.sqlite"))
     catch (error) { db.exec("ROLLBACK"); throw error; }
   };
   db.exec(readFileSync(resolve(ROOT, "db", "schema.sql"), "utf8"));
+  if (!db.prepare("PRAGMA table_info(access_authorizations)").all().some((column) => column.name === "is_permanent")) {
+    db.exec("ALTER TABLE access_authorizations ADD COLUMN is_permanent INTEGER NOT NULL DEFAULT 0");
+  }
   seed(db);
   return db;
 }
@@ -88,7 +91,7 @@ export function createRepository(db) {
         users: count(db, "users", "status = 'active'"),
         applications: count(db, "applications", "status IN ('active','pilot')"),
         activeLicenses: count(db, "licenses", "status = 'active' AND id <> 'lic_owner_homologation'"),
-        activeAccesses: count(db, "access_authorizations", "status = 'active' AND expires_at > datetime('now')"),
+        activeAccesses: count(db, "access_authorizations", "status = 'active' AND (is_permanent=1 OR expires_at > datetime('now'))"),
         pendingInvitations: count(db, "invitations", "status = 'pending'"),
         recentEvents: db.prepare(`SELECT event_type AS eventType, decision, reason, occurred_at AS occurredAt
           FROM audit_events ORDER BY occurred_at DESC LIMIT 8`).all()
@@ -281,7 +284,7 @@ export function createRepository(db) {
     },
     accessAuthorizations() {
       return db.prepare(`SELECT aa.id,aa.user_id AS userId,u.display_name AS displayName,
-        u.primary_email_normalized AS email,aa.status,aa.expires_at AS expiresAt,
+        u.primary_email_normalized AS email,aa.status,aa.expires_at AS expiresAt,aa.is_permanent AS isPermanent,
         aa.last_used_at AS lastUsedAt,GROUP_CONCAT(DISTINCT CASE WHEN e.status='active' THEN a.name END) AS applications,GROUP_CONCAT(DISTINCT CASE WHEN e.status='active' THEN a.slug END) AS applicationSlugs
         FROM access_authorizations aa JOIN users u ON u.id=aa.user_id
         LEFT JOIN entitlements e ON e.license_id=aa.license_id AND e.status='active'
@@ -295,23 +298,25 @@ export function createRepository(db) {
       if (displayName.length < 3) throw new Error("invalid_display_name");
       if (!Array.isArray(input.appSlugs) || !input.appSlugs.length) throw new Error("applications_required");
       if (Number.isNaN(expiresAt.getTime()) || expiresAt <= new Date()) throw new Error("invalid_expiration");
-      let user = email ? db.prepare("SELECT id,status FROM users WHERE primary_email_normalized=?").get(email) : null;
+      let user = email ? db.prepare("SELECT id,status,is_owner AS isOwner FROM users WHERE primary_email_normalized=?").get(email) : null;
       if (user && user.status !== "active") throw new Error("existing_user_inactive");
       const userId = user?.id || randomUUID();
       const now = new Date().toISOString();
       if (!user) db.prepare("INSERT INTO users (id,display_name,primary_email_normalized,status,is_owner,created_at,updated_at) VALUES (?,?,?,'active',0,?,?)").run(userId, displayName, email, now, now);
       else db.prepare("UPDATE users SET display_name=?,updated_at=? WHERE id=?").run(displayName, now, userId);
-      const license = issueLicense(db, { subjectType: "user", subjectId: userId, scopeType: "user", scopeId: userId, appSlugs: input.appSlugs, expiresAt: expiresAt.toISOString() });
+      const permanent = Boolean(user?.isOwner);
+      const effectiveExpiry = permanent ? new Date("9999-12-31T23:59:59.999Z") : expiresAt;
+      const license = issueLicense(db, { subjectType: "user", subjectId: userId, scopeType: "user", scopeId: userId, appSlugs: input.appSlugs, expiresAt: effectiveExpiry.toISOString() });
       const accessCode = randomBytes(32).toString("base64url");
       const id = randomUUID();
-      db.prepare(`INSERT INTO access_authorizations (id,user_id,secret_hash,status,expires_at,last_used_at,created_by_user_id,created_at,updated_at,license_id)
-        VALUES (?,?,?,'active',?,NULL,'user_owner_rogerio',?,?,?)`).run(id,userId,createHash("sha256").update(accessCode).digest("hex"),expiresAt.toISOString(),now,now,license.id);
+      db.prepare(`INSERT INTO access_authorizations (id,user_id,secret_hash,status,expires_at,last_used_at,created_by_user_id,created_at,updated_at,license_id,is_permanent)
+        VALUES (?,?,?,'active',?,NULL,'user_owner_rogerio',?,?,?,?)`).run(id,userId,createHash("sha256").update(accessCode).digest("hex"),effectiveExpiry.toISOString(),now,now,license.id,permanent?1:0);
       audit(db,{ actorUserId:"user_owner_rogerio",eventType:"access_authorized",decision:"allowed",reason:"owner_action",resourceType:"access_authorization",resourceId:id });
-      return { id,userId,displayName,email,appSlugs:input.appSlugs,expiresAt:expiresAt.toISOString(),accessCode };
+      return { id,userId,displayName,email,appSlugs:input.appSlugs,expiresAt:permanent?null:effectiveExpiry.toISOString(),isPermanent:permanent,accessCode };
     },
     resolveAccessCode(code) {
       const hash = createHash("sha256").update(String(code || "").trim()).digest("hex");
-      const item = db.prepare(`SELECT aa.id,aa.user_id AS userId,u.status AS userStatus FROM access_authorizations aa JOIN users u ON u.id=aa.user_id WHERE aa.secret_hash=? AND aa.status='active' AND aa.expires_at>?`).get(hash,new Date().toISOString());
+      const item = db.prepare(`SELECT aa.id,aa.user_id AS userId,u.status AS userStatus FROM access_authorizations aa JOIN users u ON u.id=aa.user_id WHERE aa.secret_hash=? AND aa.status='active' AND (aa.is_permanent=1 OR aa.expires_at>?)`).get(hash,new Date().toISOString());
       if (!item || item.userStatus !== "active") throw new Error("invalid_or_expired_access");
       const now = new Date().toISOString();
       db.prepare("UPDATE access_authorizations SET last_used_at=?,updated_at=? WHERE id=?").run(now,now,item.id);

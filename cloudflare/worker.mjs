@@ -35,7 +35,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.31.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "application-grant", retentionMode: "manual-stage-1" }, 200, cors);
+    return json({ status: "ok", version: "0.31.1", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "application-grant", retentionMode: "manual-stage-1" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -70,7 +70,7 @@ export async function route(request, env) {
     const now = new Date().toISOString();
     const authorization = await env.DB.prepare(`SELECT aa.id,aa.user_id userId,u.status userStatus
       FROM access_authorizations aa JOIN users u ON u.id=aa.user_id
-      WHERE aa.secret_hash=? AND aa.status='active' AND aa.expires_at>?`).bind(secretHash, now).first();
+      WHERE aa.secret_hash=? AND aa.status='active' AND (aa.is_permanent=1 OR aa.expires_at>?)`).bind(secretHash, now).first();
     if (!authorization || authorization.userStatus !== "active") {
       await audit(env.DB, { actorUserId: null, eventType: "user_session_denied", decision: "denied", reason: "invalid_or_expired_access", resourceType: "access_authorization", resourceId: null });
       return json({ error: "invalid_or_expired_access" }, 401, cors);
@@ -132,7 +132,7 @@ export async function route(request, env) {
     if (url.pathname === "/api/v1/applications") return json((await env.DB.prepare(`SELECT a.id,a.slug,a.name,a.version,a.description,a.capabilities_json capabilitiesJson,a.icon_url iconUrl,a.manual_url manualUrl,a.status,a.launch_url launchUrl,(SELECT COUNT(*) FROM entitlements e WHERE e.application_id=a.id AND e.status='active') grants FROM applications a ORDER BY a.name`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/users") return json((await env.DB.prepare(`SELECT u.id,u.display_name displayName,u.primary_email_normalized email,u.status,u.is_owner isOwner,m.role,m.institution_id institutionId,i.name institutionName,c.name campusName FROM users u LEFT JOIN memberships m ON m.user_id=u.id AND m.status='active' LEFT JOIN institutions i ON i.id=m.institution_id LEFT JOIN campuses c ON c.id=m.campus_id WHERE u.status<>'revoked' ORDER BY u.is_owner DESC,u.display_name`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/licenses") return json((await env.DB.prepare(`SELECT l.id,l.public_license_id publicLicenseId,l.subject_type subjectType,l.subject_id subjectId,l.status,l.expires_at expiresAt,COUNT(CASE WHEN e.status='active' THEN 1 END) entitlements,GROUP_CONCAT(DISTINCT CASE WHEN e.status='active' THEN a.slug END) applicationSlugs,CASE WHEN l.subject_type='institution' THEN i.name WHEN l.subject_type='campus' THEN c.name WHEN l.subject_type='user' THEN COALESCE(u.display_name,u.primary_email_normalized) ELSE l.subject_id END subjectName FROM licenses l LEFT JOIN entitlements e ON e.license_id=l.id LEFT JOIN applications a ON a.id=e.application_id LEFT JOIN institutions i ON l.subject_type='institution' AND i.id=l.subject_id LEFT JOIN campuses c ON l.subject_type='campus' AND c.id=l.subject_id LEFT JOIN users u ON l.subject_type='user' AND u.id=l.subject_id WHERE l.id<>'lic_owner_homologation' GROUP BY l.id ORDER BY l.created_at DESC`).all()).results || [], 200, cors);
-    if (url.pathname === "/api/v1/access-authorizations") return json((await env.DB.prepare(`SELECT aa.id,aa.user_id userId,u.display_name displayName,u.primary_email_normalized email,aa.delivery_email_normalized deliveryEmail,aa.email_delivery_status emailDeliveryStatus,aa.email_sent_at emailSentAt,aa.status,aa.expires_at expiresAt,aa.last_used_at lastUsedAt,GROUP_CONCAT(DISTINCT CASE WHEN e.status='active' THEN a.name END) applications,GROUP_CONCAT(DISTINCT CASE WHEN e.status='active' THEN a.slug END) applicationSlugs FROM access_authorizations aa JOIN users u ON u.id=aa.user_id LEFT JOIN entitlements e ON e.license_id=aa.license_id LEFT JOIN applications a ON a.id=e.application_id GROUP BY aa.id ORDER BY aa.created_at DESC`).all()).results || [], 200, cors);
+    if (url.pathname === "/api/v1/access-authorizations") return json((await env.DB.prepare(`SELECT aa.id,aa.user_id userId,u.display_name displayName,u.primary_email_normalized email,aa.delivery_email_normalized deliveryEmail,aa.email_delivery_status emailDeliveryStatus,aa.email_sent_at emailSentAt,aa.status,aa.expires_at expiresAt,aa.is_permanent isPermanent,aa.last_used_at lastUsedAt,GROUP_CONCAT(DISTINCT CASE WHEN e.status='active' THEN a.name END) applications,GROUP_CONCAT(DISTINCT CASE WHEN e.status='active' THEN a.slug END) applicationSlugs FROM access_authorizations aa JOIN users u ON u.id=aa.user_id LEFT JOIN entitlements e ON e.license_id=aa.license_id LEFT JOIN applications a ON a.id=e.application_id GROUP BY aa.id ORDER BY aa.created_at DESC`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/audit-events") return json((await env.DB.prepare(`SELECT id,occurred_at occurredAt,event_type eventType,decision,reason,resource_type resourceType,resource_id resourceId FROM audit_events ORDER BY occurred_at DESC LIMIT 100`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/invitations") return json((await env.DB.prepare(`SELECT inv.id,inv.email_normalized email,inv.intended_role intendedRole,inv.status,inv.expires_at expiresAt,inv.created_at createdAt,i.name institutionName,c.name campusName FROM invitations inv LEFT JOIN institutions i ON i.id=inv.institution_id LEFT JOIN campuses c ON c.id=inv.campus_id ORDER BY inv.created_at DESC`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/identity-providers") return json((await env.DB.prepare("SELECT id,slug,name,protocol,issuer,status FROM identity_providers ORDER BY name").all()).results || [], 200, cors);
@@ -477,10 +477,12 @@ async function createAccessAuthorization(env, body) {
   if (env.EMAIL_DELIVERY_REQUIRED === "true" && !env.RESEND_API_KEY) throw new Error("email_delivery_not_configured");
   if (!Number.isFinite(expiresAt.getTime()) || expiresAt <= new Date()) throw new Error("invalid_expiration");
   const now = new Date().toISOString();
-  const existingUser = await env.DB.prepare("SELECT id,status FROM users WHERE primary_email_normalized=? AND display_name=?").bind(email, displayName).first();
+  const existingUser = await env.DB.prepare("SELECT id,status,is_owner isOwner FROM users WHERE primary_email_normalized=? AND display_name=?").bind(email, displayName).first();
   if (existingUser && existingUser.status !== "active") throw new Error("existing_user_inactive");
   if (!appSlugs.length && !existingUser) throw new Error("identity_not_found");
   const userId = existingUser?.id || crypto.randomUUID();
+  const permanent = Boolean(existingUser?.isOwner);
+  const effectiveExpiry = permanent ? new Date("9999-12-31T23:59:59.999Z") : expiresAt;
   const authorizationId = crypto.randomUUID();
   const licenseId = appSlugs.length ? crypto.randomUUID() : null;
   const accessCode = randomSecret();
@@ -494,15 +496,15 @@ async function createAccessAuthorization(env, body) {
   if (!existingUser) await env.DB.prepare("INSERT INTO users (id,display_name,primary_email_normalized,status,is_owner,created_at,updated_at) VALUES (?,?,?,'active',0,?,?)").bind(userId, displayName, email, now, now).run();
   else await env.DB.prepare("UPDATE users SET display_name=?,updated_at=? WHERE id=?").bind(displayName, now, userId).run();
   if (licenseId) {
-    await env.DB.prepare(`INSERT INTO licenses (id,public_license_id,subject_type,subject_id,status,not_before,expires_at,grace_until,schema_version,license_version,issued_by_user_id,created_at,updated_at) VALUES (?,?,'user',?,'active',?,?,NULL,'1.0','1.0','user_owner_rogerio',?,?)`).bind(licenseId, `lic_${licenseId}`, userId, now, expiresAt.toISOString(), now, now).run();
+    await env.DB.prepare(`INSERT INTO licenses (id,public_license_id,subject_type,subject_id,status,not_before,expires_at,grace_until,schema_version,license_version,issued_by_user_id,created_at,updated_at) VALUES (?,?,'user',?,'active',?,?,NULL,'1.0','1.0','user_owner_rogerio',?,?)`).bind(licenseId, `lic_${licenseId}`, userId, now, effectiveExpiry.toISOString(), now, now).run();
     for (const application of applications) {
       await env.DB.prepare("INSERT INTO entitlements (id,license_id,application_id,scope_type,scope_id,status,created_at,updated_at) VALUES (?,?,?,'user',?,'active',?,?)").bind(crypto.randomUUID(), licenseId, application.id, userId, now, now).run();
     }
   }
-  await env.DB.prepare("INSERT INTO access_authorizations (id,user_id,secret_hash,status,expires_at,last_used_at,created_by_user_id,created_at,updated_at,license_id,delivery_email_normalized,email_delivery_status) VALUES (?,?,?,'active',?,NULL,'user_owner_rogerio',?,?,?,?,?)").bind(authorizationId, userId, secretHash, expiresAt.toISOString(), now, now, licenseId, deliveryEmail, "pending").run();
+  await env.DB.prepare("INSERT INTO access_authorizations (id,user_id,secret_hash,status,expires_at,last_used_at,created_by_user_id,created_at,updated_at,license_id,delivery_email_normalized,email_delivery_status,is_permanent) VALUES (?,?,?,'active',?,NULL,'user_owner_rogerio',?,?,?,?,?,?)").bind(authorizationId, userId, secretHash, effectiveExpiry.toISOString(), now, now, licenseId, deliveryEmail, "pending", permanent?1:0).run();
   await audit(env.DB, { actorUserId: "user_owner_rogerio", eventType: "access_authorized", decision: "allowed", reason: "owner_action", resourceType: "access_authorization", resourceId: authorizationId });
-  const delivery = await sendAccessCodeEmail(env, { authorizationId, displayName, deliveryEmail, accessCode, appSlugs, expiresAt: expiresAt.toISOString() });
-  return { id: authorizationId, userId, displayName, email, deliveryEmail, appSlugs, expiresAt: expiresAt.toISOString(), emailDeliveryStatus: delivery.status, ...(delivery.status === "preview" ? { accessCode } : {}) };
+  const delivery = await sendAccessCodeEmail(env, { authorizationId, displayName, deliveryEmail, accessCode, appSlugs, expiresAt: permanent?null:effectiveExpiry.toISOString(), permanent });
+  return { id: authorizationId, userId, displayName, email, deliveryEmail, appSlugs, expiresAt: permanent?null:effectiveExpiry.toISOString(), isPermanent: permanent, emailDeliveryStatus: delivery.status, ...(delivery.status === "preview" ? { accessCode } : {}) };
 }
 
 async function requestOwnerLogin(env, body) {
@@ -584,7 +586,7 @@ async function isOwnerAuthorized(request, env) {
   return true;
 }
 
-async function sendAccessCodeEmail(env, { authorizationId, displayName, deliveryEmail, accessCode, appSlugs, expiresAt }) {
+async function sendAccessCodeEmail(env, { authorizationId, displayName, deliveryEmail, accessCode, appSlugs, expiresAt, permanent = false }) {
   if (!env.RESEND_API_KEY) {
     await env.DB.prepare("UPDATE access_authorizations SET email_delivery_status='preview',updated_at=? WHERE id=?").bind(new Date().toISOString(), authorizationId).run();
     return { status: "preview" };
@@ -597,7 +599,7 @@ async function sendAccessCodeEmail(env, { authorizationId, displayName, delivery
       to: [deliveryEmail],
       reply_to: env.EMAIL_REPLY_TO || undefined,
       subject: "Seu código de acesso ao Ecossistema Class",
-      html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#14213d"><h1 style="font-family:Georgia,serif">Acesso ao Ecossistema Class</h1><p>Olá, <strong>${escapeHtml(displayName)}</strong>.</p><p>${appSlugs.length ? `Seu acesso pessoal foi liberado para: ${appSlugs.map(escapeHtml).join(", ")}.` : "Este código identifica você no ClassAtrium. As ferramentas disponíveis serão definidas pelas suas licenças vigentes."}</p><p>Use este código no ClassAtrium:</p><p style="font:700 20px monospace;padding:16px;background:#fff8ed;border:1px solid #d8c9ad">${escapeHtml(accessCode)}</p><p>Válido até ${escapeHtml(new Date(expiresAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }))}.</p><p><a href="${escapeHtml(env.CLASSATRIUM_URL)}">Abrir ClassAtrium</a></p><p>Se você não esperava esta mensagem, ignore-a.</p></div>`
+      html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#14213d"><h1 style="font-family:Georgia,serif">Acesso ao Ecossistema Class</h1><p>Olá, <strong>${escapeHtml(displayName)}</strong>.</p><p>${appSlugs.length ? `Seu acesso pessoal foi liberado para: ${appSlugs.map(escapeHtml).join(", ")}.` : "Este código identifica você no ClassAtrium. As ferramentas disponíveis serão definidas pelas suas licenças vigentes."}</p><p>Use este código no ClassAtrium:</p><p style="font:700 20px monospace;padding:16px;background:#fff8ed;border:1px solid #d8c9ad">${escapeHtml(accessCode)}</p><p>${permanent ? "Acesso permanente do proprietário, sem vencimento; continua revogável no ClassClavis." : `Válido até ${escapeHtml(new Date(expiresAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }))}.`}</p><p><a href="${escapeHtml(env.CLASSATRIUM_URL)}">Abrir ClassAtrium</a></p><p>Se você não esperava esta mensagem, ignore-a.</p></div>`
     })
   });
   const result = await response.json().catch(() => ({}));
@@ -707,7 +709,7 @@ async function ownerDashboard(db) {
     users: await one("SELECT COUNT(*) value FROM users WHERE status='active'"),
     applications: await one("SELECT COUNT(*) value FROM applications WHERE status IN ('active','pilot')"),
     activeLicenses: await one("SELECT COUNT(*) value FROM licenses WHERE status='active' AND expires_at > datetime('now') AND id<>'lic_owner_homologation'"),
-    activeAccesses: await one("SELECT COUNT(*) value FROM access_authorizations WHERE status='active' AND expires_at > datetime('now')"),
+    activeAccesses: await one("SELECT COUNT(*) value FROM access_authorizations WHERE status='active' AND (is_permanent=1 OR expires_at > datetime('now'))"),
     pendingInvitations: await one("SELECT COUNT(*) value FROM invitations WHERE status='pending' AND expires_at > datetime('now')"),
     recentEvents: (await db.prepare(`SELECT occurred_at occurredAt,event_type eventType FROM audit_events ORDER BY occurred_at DESC LIMIT 6`).all()).results || []
   };

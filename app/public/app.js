@@ -190,7 +190,7 @@ function renderAll() {
 
 function renderAccessAuthorizations() {
   $("#accesses-empty").classList.toggle("hidden", state.accessAuthorizations.length > 0);
-  $("#accesses-body").innerHTML = state.accessAuthorizations.map((item) => `<tr><td><strong>${item.displayName}</strong><br><span>${item.email || "Sem e-mail"}</span></td><td>${item.applications || "—"}</td><td>${formatDate(item.expiresAt, false)}</td><td>${formatDate(item.lastUsedAt)}</td><td><span class="status ${item.status}">${statusLabel(item.status)}</span></td><td>${item.status === "active" ? `<button class="text-button edit-access" data-id="${item.id}" type="button">Editar</button><br><button class="text-button revoke-access" data-id="${item.id}" type="button">Revogar</button>` : ""}</td></tr>`).join("");
+  $("#accesses-body").innerHTML = state.accessAuthorizations.map((item) => `<tr><td><strong>${item.displayName}</strong><br><span>${item.email || "Sem e-mail"}</span></td><td>${item.applications || "—"}</td><td>${item.isPermanent ? "Sem vencimento" : formatDate(item.expiresAt, false)}</td><td>${formatDate(item.lastUsedAt)}</td><td><span class="status ${item.status}">${statusLabel(item.status)}</span></td><td>${item.status === "active" ? `<button class="text-button edit-access" data-id="${item.id}" type="button">Editar</button><br><button class="text-button revoke-access" data-id="${item.id}" type="button">Revogar</button>` : ""}</td></tr>`).join("");
   $$(".revoke-access").forEach((button) => button.addEventListener("click", () => revokeAccess(button.dataset.id)));
   $$(".edit-access").forEach((button) => button.addEventListener("click", () => openGrantEdit("access",button.dataset.id)));
 }
@@ -313,7 +313,7 @@ async function createAccessAuthorization(event) {
     state.accessAuthorizations = await api("/access-authorizations");
     $("#access-dialog").close();
     $("#access-form").reset();
-    $("#access-code").textContent = created.accessCode || `Código enviado para ${created.deliveryEmail}.`;
+    $("#access-code").textContent = created.accessCode || `Código enviado para ${created.deliveryEmail}.${created.isPermanent ? " Acesso permanente do proprietário, sem vencimento." : ""}`;
     renderAll(); selectView("accesses");
     $("#access-code-dialog").showModal();
   } catch (error) { $("#access-error").textContent = `Não foi possível liberar o acesso: ${error.message}.`; }

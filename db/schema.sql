@@ -180,7 +180,8 @@ CREATE TABLE IF NOT EXISTS access_authorizations (
   created_by_user_id TEXT NOT NULL REFERENCES users(id),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
-  license_id TEXT REFERENCES licenses(id)
+  license_id TEXT REFERENCES licenses(id),
+  is_permanent INTEGER NOT NULL DEFAULT 0 CHECK (is_permanent IN (0,1))
 );
 
 CREATE INDEX IF NOT EXISTS access_authorizations_user_idx ON access_authorizations(user_id, status);

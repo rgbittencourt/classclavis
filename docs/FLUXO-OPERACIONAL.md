@@ -66,6 +66,8 @@ O convite cria um vínculo entre e-mail, instituição e papel. O código é de 
 
 É o caminho mais simples para identificar uma pessoa no Atrium e, opcionalmente, liberar ferramentas pessoais sem exigir instituição. O proprietário informa nome, e-mail de identidade, e-mail de entrega, ferramentas e validade. Para uma pessoa já cadastrada, as ferramentas podem ficar vazias: o código autentica a identidade e o catálogo passa a depender somente das licenças vigentes. Para uma pessoa desconhecida, pelo menos uma ferramenta pessoal é obrigatória. O ClassClavis envia o código ao endereço de entrega quando o provedor transacional está ativo e armazena somente seu hash. Durante a homologação, várias identidades podem encaminhar códigos ao mesmo e-mail controlado pelo proprietário.
 
+Exclusivamente para a identidade marcada como proprietária, o código pessoal não vence por data. A administração mostra **Sem vencimento**. O código permanece armazenado somente como hash e pode ser revogado a qualquer momento. Professores e todas as demais pessoas continuam obrigatoriamente sujeitos à data de validade.
+
 Ao informar o código no ClassAtrium:
 
 1. o código e a validade são verificados;

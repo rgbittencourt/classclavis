@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.31.1 - 2026-12-03
+
+- torna permanente, sem vencimento por data, o código pessoal vinculado exclusivamente ao usuário proprietário;
+- mantém o código armazenado somente como hash e permite sua revogação explícita;
+- migra autorizações ativas do proprietário e exibe `Sem vencimento` na administração;
+- preserva validade obrigatória para professores e todas as demais pessoas.
+
 ## 0.31.0 - 2026-12-03
 
 - adiciona `POST /api/v1/app-launches` como corretor comum de lançamento do Ecossistema Class;

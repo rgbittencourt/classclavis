@@ -221,6 +221,24 @@ test("exclusão administrativa revoga acessos, oculta registros e protege o prop
   db.close();
 });
 
+test("código pessoal do proprietário é permanente e continua revogável", () => {
+  const db = openDatabase(":memory:");
+  const repo = createRepository(db);
+  const access = repo.createAccessAuthorization({
+    displayName: "Prof. Rogério Bittencourt",
+    email: "rogerio.bittencourt@ifsc.edu.br",
+    appSlugs: ["classatrium"],
+    expiresAt: new Date(Date.now() + 86_400_000).toISOString()
+  });
+  assert.equal(access.isPermanent, true);
+  assert.equal(access.expiresAt, null);
+  assert.equal(repo.accessAuthorizations()[0].isPermanent, 1);
+  assert.equal(repo.resolveAccessCode(access.accessCode).userId, "user_owner_rogerio");
+  assert.equal(repo.revokeAccessAuthorization(access.id).status, "revoked");
+  assert.throws(() => repo.resolveAccessCode(access.accessCode), /invalid_or_expired_access/);
+  db.close();
+});
+
 test("API local protege dados e permite emissão pelo proprietário", async () => {
   const { server } = createClassClavisServer({ dbPath: ":memory:", ownerToken: "test-owner-token" });
   server.listen(0, "127.0.0.1");
@@ -240,7 +258,7 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     });
     assert.equal(deniedPreflight.status, 403);
     const health = await (await fetch(`${base}/api/v1/health`)).json();
-    assert.equal(health.version, "0.31.0");
+    assert.equal(health.version, "0.31.1");
     assert.equal(health.launchGatewayMode, "application-grant");
     assert.equal(health.signingKeyMode, "ephemeral");
     const jwks = await (await fetch(`${base}/api/v1/jwks`)).json();

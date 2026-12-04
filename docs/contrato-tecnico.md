@@ -9,6 +9,8 @@
 | `apps` | Aplicativos autorizados. |
 | `features` | Recursos autorizados em cada concessão. |
 | `notBefore` e `expiresAt` | Janela de validade. |
+
+O código pessoal do usuário proprietário é a única exceção: a autorização é marcada como permanente e não vence por data. O segredo continua armazenado apenas como hash e pode ser revogado. Todos os demais usuários exigem `expiresAt` futuro.
 | `graceUntil` | Tolerância operacional opcional. |
 | `status` | `active`, `suspended` ou `revoked`. |
 | `issuer` | Emissor confiável. |

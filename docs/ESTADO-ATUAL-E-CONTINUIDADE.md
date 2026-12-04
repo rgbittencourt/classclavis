@@ -8,9 +8,9 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.31.0` em preparação local | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.31.0` em preparação local | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
-| ClassAtrium | `0.16.0` em preparação local | <https://rgbittencourt.github.io/classatrium/> |
+| ClassClavis | `0.31.0` publicado; `0.31.1` em preparação local | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.31.0` publicado; `0.31.1` em preparação local | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassAtrium | `0.16.0` publicado; `0.16.1` em preparação local | <https://rgbittencourt.github.io/classatrium/> |
 | ClassPuente | `0.11.2` | <https://rgbittencourt.github.io/classpuente/public/> |
 | Extensão ClassPuente | `0.6.2` | download pelo ClassPuente |
 | ClassNotlibro | `0.12.1` | <https://caderno-aula-lti-homologacao.vercel.app/> |
@@ -117,11 +117,11 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 ## 6. Verificações concluídas
 
-- ClassClavis `0.31.0`: `35/35` testes aprovados, inclusive o teste HTTP local;
+- ClassClavis `0.31.1`: `37/37` testes aprovados, inclusive o teste HTTP local;
 - ClassAtrium `0.16.0`: `16/16` testes;
 - ClassPuente: `22/22` testes;
 - ClassNotlibro `0.12.2`: `22/22` testes;
-- API `0.31.0` preparada localmente com corretor de lançamento comum, além de assinatura, autenticação por e-mail, decisão de recurso, retenção e expurgo restrito;
+- API `0.31.1` preparada localmente com corretor de lançamento comum e código pessoal permanente exclusivo do proprietário;
 - ClassAtrium `0.16.0` preparado localmente para solicitar URL oficial e concessão curta em todos os cards;
 - ClassPuente `0.11.2` e Extensão `0.6.2` duplicam com segurança uma atividade-modelo LTI oculta, migram atividades legadas sem substituir parâmetros existentes ou inserir tokens em URLs e gravam `period_end` somente nos parâmetros personalizados da atividade ClassNotlibro; a correção `0.6.2` lê a data antes de fechar o modal;
 - fluxo novo validado no curso-laboratório com a atividade oculta `144412`: nome, conteúdo, abertura em nova janela, autorização ClassClavis e `period_end=2026-12-20` foram conferidos; o lançamento LTI foi aceito, o relatório autenticado calculou a retenção até `2027-12-20`, permaneceu em `dry-run` e executou zero exclusões; o curso de produção não foi acessado;
