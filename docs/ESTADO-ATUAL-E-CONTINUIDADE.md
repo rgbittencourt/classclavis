@@ -8,13 +8,13 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.31.2` publicado; `0.32.0` em preparação local | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.31.2` publicado; `0.32.0` em preparação local | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
-| ClassAtrium | `0.16.2` publicado; `0.16.3` em preparação local | <https://rgbittencourt.github.io/classatrium/> |
-| ClassPuente | `0.11.2` publicado; `0.12.0` em preparação local | <https://rgbittencourt.github.io/classpuente/public/> |
+| ClassClavis | `0.32.0` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.32.0` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassAtrium | `0.16.3` publicado | <https://rgbittencourt.github.io/classatrium/> |
+| ClassPuente | `0.12.0` publicado | <https://rgbittencourt.github.io/classpuente/public/> |
 | Extensão ClassPuente | `0.6.2` | download pelo ClassPuente |
 | ClassNotlibro | `0.12.2` | <https://caderno-aula-lti-homologacao.vercel.app/> |
-| Manual completo | `1.20.2` publicado; `1.21.0` em preparação local | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
+| Manual completo | `1.21.0` publicado | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
 
 Repositórios oficiais: `rgbittencourt/classclavis`, `rgbittencourt/classatrium` e `rgbittencourt/ecossistema-class-marcas`. Todas as publicações usam Versionamento Semântico e possuem etiqueta Git correspondente.
 
@@ -123,7 +123,9 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 - ClassNotlibro `0.12.2`: `22/22` testes;
 - API `0.31.2` publicada com corretor de lançamento comum e código pessoal permanente exclusivo do proprietário; a `0.32.0` acrescenta a revalidação das concessões pelas CAPAS;
 - ClassAtrium `0.16.2` publicado solicitando URL oficial e concessão curta em todos os cards; a `0.16.3` sincroniza o catálogo protegido;
-- ClassPuente `0.12.0` preparado localmente como primeira CAPA protegida: link direto mostra somente a portaria, a interface exige licença vigente e o encaminhamento de uma aula do ClassAcervo é preservado por no máximo dez minutos durante a passagem pelo ClassAtrium;
+- ClassPuente `0.12.0` publicado como primeira CAPA protegida: link direto mostra somente a portaria, a interface exige licença vigente e o encaminhamento de uma aula do ClassAcervo é preservado por no máximo dez minutos durante a passagem pelo ClassAtrium;
+- versões ClassClavis `0.32.0`, ClassAtrium `0.16.3`, ClassPuente `0.12.0` e Manual `1.21.0` publicadas em 4 de dezembro de 2026; migração `0031_classpuente_protected_cover.sql` aplicada e Worker implantado com o identificador `1d860009-4db8-495b-9b75-505f4ecd7024`;
+- validação pública confirmou a saúde `0.32.0`, a portaria visível do ClassPuente `0.12.0`, o catálogo `0.16.3`, o Manual `1.21.0` e resposta `401 invalid_application_grant` para uma concessão inválida;
 - ClassPuente `0.11.2` e Extensão `0.6.2` duplicam com segurança uma atividade-modelo LTI oculta, migram atividades legadas sem substituir parâmetros existentes ou inserir tokens em URLs e gravam `period_end` somente nos parâmetros personalizados da atividade ClassNotlibro; a correção `0.6.2` lê a data antes de fechar o modal;
 - fluxo novo validado no curso-laboratório com a atividade oculta `144412`: nome, conteúdo, abertura em nova janela, autorização ClassClavis e `period_end=2026-12-20` foram conferidos; o lançamento LTI foi aceito, o relatório autenticado calculou a retenção até `2027-12-20`, permaneceu em `dry-run` e executou zero exclusões; o curso de produção não foi acessado;
 - o painel pessoal do ClassNotlibro `0.8.0` mostrou: “Prazo deste caderno: até 20/12/2027 (365 dias após o encerramento do período letivo em 20/12/2026). Nenhuma exclusão automática está ativa.”;
@@ -204,7 +206,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente`, o Manual Completo e a política em `rgbittencourt/ecossistema-class-marcas`. Estão publicados ClassClavis `0.31.2`, ClassAtrium `0.16.2`, ClassPuente `0.11.2`, Extensão ClassPuente `0.6.2`, ClassNotlibro `0.12.2` e Manual `1.20.2`. Estão preparados localmente ClassClavis `0.32.0`, ClassAtrium `0.16.3`, ClassPuente `0.12.0` e Manual `1.21.0`, formando a primeira CAPA protegida pelo gateway: o link direto do ClassPuente mostra somente a portaria e a interface exige uma concessão curta `activity.configure` revalidada no ClassClavis. As suítes aprovam `37/37`, `16/16` e `26/26` testes, respectivamente. O estudante não acessa ferramentas do Ecossistema Class: assiste à aula no Moodle e, quando o professor habilita, usa somente o caderno incorporado. Não acessa relatórios nem exportação do ClassNotlibro. A exclusão do próprio caderno continua disponível com confirmação literal e comprovante mínimo sem conteúdo privado. Relatórios, datas de retenção e simulações são exclusivamente docentes e suas rotas retornam `403` para estudante. O curso de produção `PCT0111` não foi acessado. O próximo passo é publicar as quatro versões preparadas, aplicar a migração `0031_classpuente_protected_cover.sql`, implantar o Worker e validar ao vivo o acesso licenciado, o bloqueio por link direto e a revogação, sem tocar o curso de produção. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente`, o Manual Completo e a política em `rgbittencourt/ecossistema-class-marcas`. Estão publicados ClassClavis `0.32.0`, ClassAtrium `0.16.3`, ClassPuente `0.12.0`, Extensão ClassPuente `0.6.2`, ClassNotlibro `0.12.2` e Manual `1.21.0`. O ClassPuente é a primeira CAPA protegida pelo gateway: o link direto mostra somente a portaria e a interface exige uma concessão curta `activity.configure` revalidada no ClassClavis. A migração `0031_classpuente_protected_cover.sql` foi aplicada e a validação pública confirmou versões, portaria e recusa de concessão inválida; falta validar no navegador o percurso positivo com licença e um cenário controlado de revogação. As suítes aprovam `37/37`, `16/16` e `26/26` testes, respectivamente. O estudante não acessa ferramentas do Ecossistema Class: assiste à aula no Moodle e, quando o professor habilita, usa somente o caderno incorporado. Não acessa relatórios nem exportação do ClassNotlibro. A exclusão do próprio caderno continua disponível com confirmação literal e comprovante mínimo sem conteúdo privado. Relatórios, datas de retenção e simulações são exclusivamente docentes e suas rotas retornam `403` para estudante. O curso de produção `PCT0111` não foi acessado. O próximo passo é concluir a validação positiva e de revogação do ClassPuente e depois proteger gradualmente as demais CAPAS administrativas, sem tocar o curso de produção. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 
