@@ -13,7 +13,7 @@
 | ClassAtrium | `0.15.1` | <https://rgbittencourt.github.io/classatrium/> |
 | ClassPuente | `0.11.0` | <https://rgbittencourt.github.io/classpuente/public/> |
 | Extensão ClassPuente | `0.6.0` | download pelo ClassPuente |
-| ClassNotlibro | `0.6.2` | <https://caderno-aula-lti-homologacao.vercel.app/> |
+| ClassNotlibro | `0.6.3` | <https://caderno-aula-lti-homologacao.vercel.app/> |
 | Manual completo | `1.11.3` | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
 
 Repositórios oficiais: `rgbittencourt/classclavis`, `rgbittencourt/classatrium` e `rgbittencourt/ecossistema-class-marcas`. Todas as publicações usam Versionamento Semântico e possuem etiqueta Git correspondente.
@@ -22,7 +22,7 @@ Repositórios oficiais: `rgbittencourt/classclavis`, `rgbittencourt/classatrium`
 
 O ClassClavis `0.29.1` está publicado com o endpoint administrativo `GET /api/v1/retention/report` em modo `dry-run`: o relatório informa somente datas-limite e totais agregados, não devolve registros individuais e não executa exclusões. Estão aprovados para homologação: auditoria por 18 meses, desafios de login por 30 dias, sessões administrativas por 90 dias e convites, autorizações de acesso, autorizações de atividade e licenças revogadas por 180 dias. Esta aprovação não ativa exclusão automática.
 
-O ClassClavis `0.29.2` acrescenta ao relatório a contagem dos identificadores de entrega de e-mail com prazo aprovado de 180 dias. O ClassNotlibro `0.6.2` simula a retenção da cópia local por período letivo mais 365 dias e a compactação de marcações sincronizadas por 90 dias. Ambos estão publicados e permanecem em `dry-run`.
+O ClassClavis `0.29.2` acrescenta ao relatório a contagem dos identificadores de entrega de e-mail com prazo aprovado de 180 dias. O ClassNotlibro `0.6.3` simula a retenção da cópia local por período letivo mais 365 dias e a compactação de marcações sincronizadas por 90 dias. Também mostra no painel pessoal, em linguagem simples, a data de encerramento do período, a data-limite calculada e a informação de que nenhuma exclusão automática está ativa. Ambos estão publicados e permanecem em `dry-run`.
 
 ## 2. Banco remoto e dados de homologação
 
@@ -118,11 +118,12 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 - ClassClavis `0.29.2`: `33/33` testes;
 - ClassAtrium: `15/15` testes;
 - ClassPuente: `22/22` testes;
-- ClassNotlibro: `4/4` testes;
+- ClassNotlibro `0.6.3`: `7/7` testes;
 - API pública `0.29.2`, assinatura, autenticação por e-mail, decisão de recurso e relatório de retenção em `dry-run` configurados;
 - ClassAtrium público `0.15.1`, acesso protegido e abertura do ClassPuente com concessão mínima;
 - ClassPuente `0.11.0` e Extensão `0.6.0` duplicam com segurança uma atividade-modelo LTI oculta, migram atividades legadas sem substituir parâmetros existentes ou inserir tokens em URLs e gravam `period_end` somente nos parâmetros personalizados da atividade ClassNotlibro;
-- fluxo novo validado no curso-laboratório até a criação da atividade oculta `144412`: nome, conteúdo, abertura em nova janela, autorização ClassClavis e `period_end=2026-12-20` foram conferidos antes do salvamento; o curso de produção não foi acessado;
+- fluxo novo validado no curso-laboratório com a atividade oculta `144412`: nome, conteúdo, abertura em nova janela, autorização ClassClavis e `period_end=2026-12-20` foram conferidos; o lançamento LTI foi aceito, o relatório autenticado calculou a retenção até `2027-12-20`, permaneceu em `dry-run` e executou zero exclusões; o curso de produção não foi acessado;
+- o painel pessoal do ClassNotlibro `0.6.3` mostrou: “Prazo deste caderno: até 20/12/2027 (365 dias após o encerramento do período letivo em 20/12/2026). Nenhuma exclusão automática está ativa.”;
 - atividade `144396` criada oculta no curso-laboratório, lançada como professor e vinculada à aula atual do ClassAtelier sobre fundamentos de radar;
 - escrita, recarga, persistência e exclusão de um post-it do ClassNotlibro comprovadas; o caderno voltou ao contador zero após a limpeza;
 - autorização persistente de atividade idempotente: solicitações repetidas reutilizam o mesmo identificador e token ativos;
@@ -151,9 +152,8 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 ## 7. Próximos passos
 
 1. somente após autorização explícita adicional, implementar o expurgo real em etapas, começando por desafios e sessões vencidos, com cópia de segurança e sem apagar a auditoria mínima;
-2. lançar a atividade de laboratório `144412` como professor e confirmar no ClassNotlibro que `period_end=2026-12-20` produz o vencimento esperado de período letivo mais 365 dias;
-3. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
-4. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
+2. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
+3. avaliar SSO institucional como evolução futura, sem reintroduzir uma chave administrativa fixa.
 
 ## 8. Comandos de operação
 
@@ -168,7 +168,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente`, o Manual Completo e a minuta `docs/POLITICA-DE-PRIVACIDADE-RETENCAO-E-RECUPERACAO.md` em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis `0.29.2` está publicado com relatório de retenção em `dry-run`, sem excluir dados, o ClassAtrium em `0.15.1`, o ClassPuente em `0.11.0`, a Extensão ClassPuente em `0.6.0`, o ClassNotlibro em `0.6.2` e o Manual Completo em `1.11.3`. O fluxo completo foi validado na atividade oculta `144396` do curso-laboratório, inclusive criação, lançamento LTI, escrita, persistência e limpeza de post-it. Concessões inválidas, vencidas e revogadas bloquearam novos lançamentos, e a atividade voltou a funcionar após a restauração controlada. A atividade legada oculta `141901` também foi migrada no curso-laboratório: recebeu somente os parâmetros de autorização, permaneceu oculta, abriu o ClassNotlibro e gerou os eventos de emissão e verificação no ClassClavis. O novo fluxo de encerramento do período letivo foi validado até a criação da atividade oculta `144412`, com `period_end=2026-12-20` nos parâmetros personalizados; falta confirmar o vencimento calculado no lançamento LTI. O curso de produção `PCT0111` não foi acessado. O envio real pelo Resend permanece com `onboarding@resend.dev` porque o projeto ainda não possui domínio próprio sob controle. Para homologação, foram aprovados: cadernos e eventos por período letivo mais 365 dias, auditoria por 18 meses, backups por 90 dias, `RPO` de 24 horas, `RTO` de até dois dias úteis e permanência somente de agregados efetivamente anonimizados. Todos os relatórios continuam em `dry-run`; nenhuma exclusão automática foi ativada. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente`, o Manual Completo e a minuta `docs/POLITICA-DE-PRIVACIDADE-RETENCAO-E-RECUPERACAO.md` em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis `0.29.2` está publicado com relatório de retenção em `dry-run`, sem excluir dados, o ClassAtrium em `0.15.1`, o ClassPuente em `0.11.0`, a Extensão ClassPuente em `0.6.0`, o ClassNotlibro em `0.6.3` e o Manual Completo em `1.11.3`. O fluxo completo foi validado na atividade oculta `144396` do curso-laboratório, inclusive criação, lançamento LTI, escrita, persistência e limpeza de post-it. Concessões inválidas, vencidas e revogadas bloquearam novos lançamentos, e a atividade voltou a funcionar após a restauração controlada. A atividade legada oculta `141901` também foi migrada no curso-laboratório: recebeu somente os parâmetros de autorização, permaneceu oculta, abriu o ClassNotlibro e gerou os eventos de emissão e verificação no ClassClavis. O novo fluxo de encerramento do período letivo foi validado integralmente na atividade oculta `144412`: `period_end=2026-12-20` produziu o vencimento em `2027-12-20`, o relatório permaneceu em `dry-run`, executou zero exclusões e o ClassNotlibro exibiu o prazo em linguagem simples. O curso de produção `PCT0111` não foi acessado. O envio real pelo Resend permanece com `onboarding@resend.dev` porque o projeto ainda não possui domínio próprio sob controle. Para homologação, foram aprovados: cadernos e eventos por período letivo mais 365 dias, auditoria por 18 meses, backups por 90 dias, `RPO` de 24 horas, `RTO` de até dois dias úteis e permanência somente de agregados efetivamente anonimizados. Todos os relatórios continuam em `dry-run`; nenhuma exclusão automática foi ativada. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 
