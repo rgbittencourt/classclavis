@@ -7,19 +7,23 @@ Este documento é a referência canônica dos tempos usados pelo ClassClavis e p
 | Parâmetro | Valor atual | Quando começa | Para que serve | Ao terminar |
 | --- | --- | --- | --- | --- |
 | Código administrativo enviado por e-mail | 10 minutos, uso único | quando o ClassClavis emite o e-mail | confirmar que quem está entrando no painel controla o e-mail do proprietário | o código é recusado; deve-se solicitar outro |
-| Sessão administrativa do ClassClavis | 8 horas | depois da confirmação do código do e-mail | manter o painel administrativo aberto sem pedir um novo código em cada operação | a sessão é recusada e o proprietário autentica-se novamente |
+| Sessão administrativa do ClassClavis — proprietário | permanente | depois da primeira confirmação legítima | manter o painel administrativo disponível ao único proprietário | não termina automaticamente; somente encerramento deliberado ou resposta excepcional a incidente |
 | Código pessoal comum do ClassAtrium | até a data definida pelo proprietário | quando o acesso é criado | identificar a pessoa e localizar suas licenças | deixa de gerar novas sessões; também pode ser revogado antes da data |
 | Código pessoal do proprietário | sem vencimento por data | quando é criado | identificar o proprietário no ClassAtrium | não vence automaticamente; continua revogável e pode ser substituído se for perdido |
-| Sessão do ClassAtrium | 10 minutos | quando um código pessoal válido é trocado por uma concessão do portal | carregar o perfil e o catálogo e solicitar aberturas de ferramentas | o Atrium pede nova identificação; o código permanente continua válido |
+| Sessão do ClassAtrium — proprietário | permanente | quando a credencial permanente é validada | carregar o perfil, o catálogo global e abrir todas as ferramentas | não termina automaticamente; fica preservada no navegador do proprietário |
+| Sessão do ClassAtrium — demais pessoas | 10 minutos | quando um código pessoal válido é trocado por uma concessão do portal | carregar o perfil e o catálogo e solicitar aberturas de ferramentas | o Atrium pede nova identificação |
 | Concessão de abertura de uma ferramenta | 5 minutos | quando o usuário clica no card do Atrium | transportar com segurança a identidade, a ferramenta e a capacidade autorizada até a aplicação correta | a ferramenta recusa a concessão e exige nova abertura pelo Atrium |
 | Handoff pendente do ClassPuente | até 10 minutos | quando uma abertura precisa passar pelo Atrium e depois retornar ao Puente | preservar apenas o destino pendente durante o redirecionamento | o destino pendente é apagado e o fluxo deve recomeçar |
-| Sessão própria de uma aplicação protegida (ClassAcervo e ClassAuthor) | até 8 horas | quando a aplicação troca a concessão de 5 minutos por sua sessão | permitir trabalho prolongado sem reutilizar a concessão curta | a aplicação bloqueia operações e deve ser aberta novamente pelo Atrium |
+| Sessão própria de aplicação protegida — proprietário | permanente | quando a aplicação troca a concessão de abertura pela sessão própria | permitir acesso global contínuo do único proprietário | não termina automaticamente |
+| Sessão própria de aplicação protegida — demais pessoas | até 8 horas | quando a aplicação troca a concessão de 5 minutos por sua sessão | permitir trabalho prolongado sem reutilizar a concessão curta | a aplicação bloqueia operações e deve ser aberta novamente pelo Atrium |
 | Cache de revalidação no ClassAcervo | no máximo 60 segundos para leituras; zero para alterações | após uma verificação bem-sucedida | evitar chamadas repetidas durante navegação de leitura | uma nova verificação é feita; toda alteração sempre força verificação imediata |
 | Autorização persistente de uma atividade | data escolhida, com sugestão técnica inicial de 30 dias | quando o professor libera o recurso da atividade | registrar que uma capacidade, como `notebook.enable`, permanece autorizada para aquela atividade | a capacidade é recusada; o professor deve renovar a autorização |
 
 ## O que é permanente e o que não é
 
-A credencial pessoal do proprietário é emitida e administrada exclusivamente pelo ClassClavis e é a única credencial humana do Ecossistema Class que não vence por data. O ClassAtrium não cria outra credencial: ele apenas recebe essa mesma credencial na porta de entrada e consulta o ClassClavis. Isso não significa manter todas as telas abertas para sempre. Ao usar a credencial permanente, o ClassClavis emite uma sessão curta do Atrium. Quando essa sessão termina, a mesma credencial permanente pode ser usada outra vez. A separação limita o impacto de uma aba abandonada, de um computador compartilhado ou de uma concessão capturada.
+A credencial pessoal do proprietário é emitida e administrada exclusivamente pelo ClassClavis e é a única credencial humana do Ecossistema Class que não vence por data. O ClassAtrium não cria outra credencial: ele recebe essa mesma credencial na porta de entrada e consulta o ClassClavis. Para o único proprietário, as sessões do Atrium, do Clavis e das aplicações protegidas também não possuem encerramento automático. O navegador guarda somente os tokens técnicos dessas sessões, nunca o texto da credencial humana permanente.
+
+Essa exceção é exclusiva do Prof. Rogério Bittencourt na função técnica de proprietário. Professores, equipes, instituições, câmpus e qualquer outra identidade continuam sujeitos à validade da licença, à revogação e aos prazos de sessão. A concessão de cinco minutos usada na passagem entre aplicativos permanece curta para todos, inclusive para o proprietário, porque é descartável, automática e não representa a duração do acesso.
 
 Uma tentativa comum de emitir novamente a credencial do proprietário é recusada e não altera a existente. Se a credencial for realmente perdida, a substituição exige uma marcação explícita e uma confirmação administrativa no ClassClavis. A nova credencial somente revoga as anteriores depois de sua entrega; depois disso ela permanece a única credencial permanente ativa.
 
@@ -29,17 +33,17 @@ Uma tentativa comum de emitir novamente a credencial do proprietário é recusad
 
 - **5 minutos para abrir uma ferramenta:** tempo suficiente para o redirecionamento entre Atrium e aplicação, mas curto demais para servir como licença duradoura.
 - **10 minutos para o código administrativo:** permite consultar o e-mail e digitar o código, limitando tentativas com um código antigo.
-- **10 minutos para a sessão do Atrium:** o portal é um corredor de lançamento, não o local de trabalho prolongado.
+- **10 minutos para a sessão do Atrium das demais pessoas:** o portal é um corredor de lançamento. A sessão do proprietário é permanente.
 - **10 minutos para o handoff do Puente:** cobre o redirecionamento de ida e volta sem guardar indefinidamente uma intenção de navegação.
 - **60 segundos de cache no Acervo:** reduz verificações repetidas somente em leituras. Alterações nunca usam esse intervalo; elas revalidam imediatamente.
 
-## Por que existem sessões de 8 horas
+## Por que existem sessões de 8 horas para as demais pessoas
 
-Oito horas representam uma jornada de trabalho contínua. A sessão administrativa e a sessão própria de uma aplicação não transformam a licença em uma licença de oito horas: durante a verificação, o ClassClavis continua consultando a situação atual da pessoa e da licença. Revogação e expiração da licença bloqueiam novas verificações e, nas operações sensíveis, interrompem o uso mesmo antes do fim nominal da sessão.
+Oito horas representam uma jornada de trabalho contínua para usuários licenciados que não são o proprietário. A sessão própria de uma aplicação não transforma a licença em uma licença de oito horas: durante a verificação, o ClassClavis continua consultando a situação atual da pessoa e da licença. Revogação e expiração da licença bloqueiam novas verificações e, nas operações sensíveis, interrompem o uso mesmo antes do fim nominal da sessão. O proprietário é a única exceção e recebe sessão permanente.
 
 No ClassAuthor, a verificação ocorre no servidor em cada operação da API. O código de acesso de IA (`AULA_ACCESS_CODE`) não altera esse prazo: ele decide somente se as chaves de IA mantidas no servidor podem ser usadas. Uma chave própria de IA também não é licença e não dispensa a sessão do ClassClavis.
 
-As sessões ficam em `sessionStorage`, portanto pertencem à aba e não são gravadas como credencial permanente no navegador. Fechar a aba normalmente elimina a cópia do cliente. O servidor guarda, quando aplicável, somente informação mínima ou hash.
+As sessões temporárias das demais pessoas ficam em `sessionStorage` e pertencem à aba. A sessão do proprietário fica em `localStorage` para sobreviver ao fechamento e à reabertura do navegador. Isso não grava a credencial humana: somente um token técnico permanente, que pode ser removido pelo comando explícito “Encerrar acesso” ou por uma resposta excepcional a incidente de segurança. O servidor guarda somente a informação mínima ou o hash aplicável.
 
 ## Licenças, códigos e autorizações de atividade
 

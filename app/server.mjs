@@ -44,7 +44,7 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   const cors = corsHeaders(request, allowedOrigins);
   if (request.method === "OPTIONS") return sendEmpty(response, cors ? 204 : 403, cors || {});
   if (url.pathname === "/api/v1/health") return sendJson(response, 200, {
-    status: "ok", version: "0.35.0", mode: "local-homologation", launchGatewayMode: "application-session",
+    status: "ok", version: "0.36.0", mode: "local-homologation", launchGatewayMode: "application-session",
     signingKeyMode: portalConfig.mode, signingKeyId: portalConfig.keyId
   }, cors);
   if (request.method === "GET" && url.pathname === "/api/v1/jwks") {
@@ -57,26 +57,27 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   if (request.method === "POST" && url.pathname === "/api/v1/sessions/user") {
     try {
       const authorization=repository.resolveAccessCode((await readJson(request)).accessCode);
-      const issuedAt=new Date(); const expiresAt=new Date(issuedAt.getTime()+10*60*1000); const grantId=randomUUID();
-      const accessToken=signGrant({sub:authorization.userId,aud:"classatrium",scope:["portal:read"],jti:grantId,iat:issuedAt.toISOString(),nbf:issuedAt.toISOString(),exp:expiresAt.toISOString()},portalConfig.privateKeyPem,{keyId:portalConfig.keyId});
+      const issuedAt=new Date(); const permanent=authorization.userId==="user_owner_rogerio"; const expiresAt=permanent?new Date("9999-12-31T23:59:59.999Z"):new Date(issuedAt.getTime()+10*60*1000); const grantId=randomUUID();
+      const accessToken=signGrant({sub:authorization.userId,aud:"classatrium",scope:["portal:read"],jti:grantId,iat:issuedAt.toISOString(),nbf:issuedAt.toISOString(),exp:expiresAt.toISOString(),...(permanent?{permanent:true}:{})},portalConfig.privateKeyPem,{keyId:portalConfig.keyId});
       repository.recordPortalSession({userId:authorization.userId,grantId,expiresAt:expiresAt.toISOString()});
-      return sendJson(response,201,{accessToken,tokenType:"Bearer",expiresAt:expiresAt.toISOString(),apiBase:publicApiBase(request),launchUrl:portalConfig.classAtriumUrl},cors);
+      return sendJson(response,201,{accessToken,tokenType:"Bearer",expiresAt:expiresAt.toISOString(),permanent,apiBase:publicApiBase(request),launchUrl:portalConfig.classAtriumUrl},cors);
     } catch(error) { return sendJson(response,401,{error:error.message},cors); }
   }
   if (request.method === "POST" && url.pathname === "/api/v1/sessions/portal") {
     if (!authorized(request, token)) return sendJson(response, 401, { error: "unauthorized" }, cors);
     const issuedAt = new Date();
-    const expiresAt = new Date(issuedAt.getTime() + 10 * 60 * 1000);
+    const expiresAt = new Date("9999-12-31T23:59:59.999Z");
     const grantId = randomUUID();
     const accessToken = signGrant({
       sub: "user_owner_rogerio", aud: "classatrium", scope: ["portal:read"],
-      jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString()
+      jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString(), permanent: true
     }, portalConfig.privateKeyPem, { keyId: portalConfig.keyId });
     repository.recordPortalSession({ userId: "user_owner_rogerio", grantId, expiresAt: expiresAt.toISOString() });
     return sendJson(response, 201, {
       accessToken,
       tokenType: "Bearer",
       expiresAt: expiresAt.toISOString(),
+      permanent: true,
       apiBase: publicApiBase(request),
       launchUrl: portalConfig.classAtriumUrl
     }, cors);
@@ -133,9 +134,9 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
     if (!payload?.sub || payload.kind || !APPLICATION_CAPABILITIES[app] || !capabilities.length) return sendJson(response, 401, { error: "invalid_application_grant" }, cors);
     const licensed = repository.portalForUser(payload.sub).applications.some((item) => item.slug === app);
     if (!licensed) return sendJson(response, 403, { error: "application_not_licensed" }, cors);
-    const issuedAt = new Date(); const expiresAt = new Date(issuedAt.getTime() + 8 * 60 * 60 * 1000); const sessionId = randomUUID();
+    const issuedAt = new Date(); const permanent = payload.sub === "user_owner_rogerio"; const expiresAt = permanent ? new Date("9999-12-31T23:59:59.999Z") : new Date(issuedAt.getTime() + 8 * 60 * 60 * 1000); const sessionId = randomUUID();
     const sessionToken = signGrant({ sub: payload.sub, aud: app, scope: capabilities, kind: "application_session", jti: sessionId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString() }, portalConfig.privateKeyPem, { keyId: portalConfig.keyId });
-    return sendJson(response, 201, { app, capabilities, sessionToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString() }, cors);
+    return sendJson(response, 201, { app, capabilities, sessionToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString(), permanent }, cors);
   }
   if (request.method === "POST" && url.pathname === "/api/v1/application-sessions/verify") {
     const result = verifyGrant(request.headers.authorization?.replace(/^Bearer\s+/i, "") || "", portalConfig.publicKeyPem);
@@ -319,7 +320,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const host = process.env.HOST || "127.0.0.1";
   const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
   server.listen(port, host, () => {
-    console.log(`ClassClavis v0.35.0 em http://${host}:${port}/#token=${token}`);
+    console.log(`ClassClavis v0.36.0 em http://${host}:${port}/#token=${token}`);
     console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
   });
 }

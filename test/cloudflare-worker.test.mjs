@@ -91,7 +91,7 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.35.0");
+  assert.equal(health.version, "0.36.0");
   assert.equal(health.launchGatewayMode, "application-session");
   assert.equal(health.retentionMode, "manual-stage-1");
   assert.equal(health.resourceAuthorizationMode, "enforce");
@@ -306,6 +306,8 @@ test("Worker emite concessão curta e retorna somente catálogo licenciado", asy
   assert.equal(sessionResponse.status, 201);
   assert.equal(sessionResponse.headers.get("access-control-allow-origin"), "https://atrium.example");
   const session = await sessionResponse.json();
+  assert.equal(session.permanent, true);
+  assert.equal(session.expiresAt, "9999-12-31T23:59:59.999Z");
   const portalResponse = await route(new Request("https://classclavis.example/api/v1/me/apps", {
     headers: { Authorization: `Bearer ${session.accessToken}`, Origin: "https://atrium.example" }
   }), env);
@@ -349,6 +351,8 @@ test("Worker emite concessão curta e retorna somente catálogo licenciado", asy
   const applicationSession = await applicationSessionResponse.json();
   assert.equal(applicationSession.app, "classpuente");
   assert.deepEqual(applicationSession.capabilities, ["activity.configure"]);
+  assert.equal(applicationSession.permanent, true);
+  assert.equal(applicationSession.expiresAt, "9999-12-31T23:59:59.999Z");
   const sessionPayload = JSON.parse(Buffer.from(applicationSession.sessionToken.split(".")[1], "base64url"));
   assert.equal(sessionPayload.kind, "application_session");
   const sessionVerified = await route(new Request("https://classclavis.example/api/v1/application-sessions/verify", {
@@ -394,6 +398,8 @@ test("proprietário abre o ClassClavis pelo Atrium sem segundo código", async (
   assert.equal(exchanged.status, 201);
   const session = await exchanged.json();
   assert.ok(session.accessToken);
+  assert.equal(session.permanent, true);
+  assert.equal(session.expiresAt, "9999-12-31T23:59:59.999Z");
   const me = await route(new Request("https://classclavis.example/api/v1/me", { headers: { Authorization: `Bearer ${session.accessToken}` } }), env);
   assert.equal(me.status, 200);
 });

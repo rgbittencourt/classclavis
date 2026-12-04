@@ -35,7 +35,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.35.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "application-session", retentionMode: "manual-stage-1" }, 200, cors);
+    return json({ status: "ok", version: "0.36.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "application-session", retentionMode: "manual-stage-1" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -113,10 +113,10 @@ export async function route(request, env) {
     const now = new Date();
     const accessToken = randomSecret();
     const sessionId = crypto.randomUUID();
-    const expiresAt = new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString();
+    const expiresAt = permanentOwnerExpiry();
     await env.DB.prepare("INSERT INTO owner_sessions (id,owner_user_id,secret_hash,status,created_at,expires_at,last_used_at,revoked_at) VALUES (?,?,?,'active',?,?,?,NULL)").bind(sessionId, owner.id, await sha256Hex(accessToken), now.toISOString(), expiresAt, now.toISOString()).run();
     await audit(env.DB, { actorUserId: owner.id, eventType: "owner_session_issued", decision: "allowed", reason: "classatrium_application_grant", resourceType: "owner_session", resourceId: sessionId });
-    return json({ accessToken, tokenType: "Bearer", expiresAt, owner: { id: owner.id, name: "Prof. Rogério Bittencourt" } }, 201, cors);
+    return json({ accessToken, tokenType: "Bearer", expiresAt, permanent: true, owner: { id: owner.id, name: "Prof. Rogério Bittencourt" } }, 201, cors);
   }
   if (url.pathname === "/api/v1/application-grants/verify" && request.method === "POST") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -138,11 +138,13 @@ export async function route(request, env) {
     const portal = await portalForUser(env.DB, payload.sub);
     if (!portal.applications.some((item) => item.slug === app)) return json({ error: "application_not_licensed" }, 403, cors);
     const issuedAt = new Date();
-    const expiresAt = new Date(issuedAt.getTime() + 8 * 60 * 60 * 1000);
+    const owner = await env.DB.prepare("SELECT is_owner isOwner FROM users WHERE id=? AND status='active'").bind(payload.sub).first();
+    const permanent = Boolean(owner?.isOwner);
+    const expiresAt = permanent ? new Date(permanentOwnerExpiry()) : new Date(issuedAt.getTime() + 8 * 60 * 60 * 1000);
     const sessionId = crypto.randomUUID();
     const sessionToken = await signGrant({ sub: payload.sub, aud: app, scope: capabilities, kind: "application_session", jti: sessionId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString() }, keys.privateKey, keys.keyId);
     await audit(env.DB, { actorUserId: payload.sub, eventType: "application_session_issued", decision: "allowed", reason: "active_application_license", resourceType: app, resourceId: sessionId });
-    return json({ app, capabilities, sessionToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString() }, 201, cors);
+    return json({ app, capabilities, sessionToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString(), permanent }, 201, cors);
   }
   if (url.pathname === "/api/v1/application-sessions/verify" && request.method === "POST") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -630,11 +632,11 @@ async function verifyOwnerLogin(env, body) {
   }
   const accessToken = randomSecret();
   const sessionId = crypto.randomUUID();
-  const expiresAt = new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString();
+  const expiresAt = permanentOwnerExpiry();
   await env.DB.prepare("UPDATE owner_login_challenges SET status='used',used_at=? WHERE id=?").bind(now.toISOString(), challengeId).run();
   await env.DB.prepare("INSERT INTO owner_sessions (id,owner_user_id,secret_hash,status,created_at,expires_at,last_used_at,revoked_at) VALUES (?,?,?,'active',?,?,?,NULL)").bind(sessionId, challenge.ownerUserId, await sha256Hex(accessToken), now.toISOString(), expiresAt, now.toISOString()).run();
   await audit(env.DB, { actorUserId: challenge.ownerUserId, eventType: "owner_session_issued", decision: "allowed", reason: "single_use_email_code", resourceType: "owner_session", resourceId: sessionId });
-  return { accessToken, tokenType: "Bearer", expiresAt, owner: { id: challenge.ownerUserId, name: "Prof. Rogério Bittencourt" } };
+  return { accessToken, tokenType: "Bearer", expiresAt, permanent: true, owner: { id: challenge.ownerUserId, name: "Prof. Rogério Bittencourt" } };
 }
 
 async function isOwnerAuthorized(request, env) {
@@ -676,12 +678,18 @@ async function sendAccessCodeEmail(env, { authorizationId, displayName, delivery
 
 async function issuePortalSession(env, userId) {
   const issuedAt = new Date();
-  const expiresAt = new Date(issuedAt.getTime() + 10 * 60 * 1000);
+  const owner = await env.DB.prepare("SELECT is_owner isOwner FROM users WHERE id=? AND status='active'").bind(userId).first();
+  const permanent = Boolean(owner?.isOwner);
+  const expiresAt = permanent ? new Date(permanentOwnerExpiry()) : new Date(issuedAt.getTime() + 10 * 60 * 1000);
   const grantId = crypto.randomUUID();
   const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-  const accessToken = await signGrant({ sub: userId, aud: "classatrium", scope: ["portal:read"], jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString() }, keys.privateKey, keys.keyId);
-  await audit(env.DB, { actorUserId: userId, eventType: "portal_session_issued", decision: "allowed", reason: "short_lived_grant", resourceType: "portal_session", resourceId: grantId });
-  return { accessToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString(), apiBase: `${env.CLASSCLAVIS_PUBLIC_URL.replace(/\/$/, "")}/api/v1`, launchUrl: env.CLASSATRIUM_URL };
+  const accessToken = await signGrant({ sub: userId, aud: "classatrium", scope: ["portal:read"], jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString(), ...(permanent ? { permanent: true } : {}) }, keys.privateKey, keys.keyId);
+  await audit(env.DB, { actorUserId: userId, eventType: "portal_session_issued", decision: "allowed", reason: permanent ? "permanent_owner_session" : "short_lived_grant", resourceType: "portal_session", resourceId: grantId });
+  return { accessToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString(), permanent, apiBase: `${env.CLASSCLAVIS_PUBLIC_URL.replace(/\/$/, "")}/api/v1`, launchUrl: env.CLASSATRIUM_URL };
+}
+
+function permanentOwnerExpiry() {
+  return "9999-12-31T23:59:59.999Z";
 }
 
 async function issueApplicationGrant(env, userId, body, keys) {

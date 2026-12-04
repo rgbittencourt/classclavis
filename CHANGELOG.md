@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.36.0 - 2026-12-04
+
+- torna permanentes as sessões do proprietário no ClassAtrium, ClassClavis e nas aplicações que trocam a concessão de abertura por sessão própria;
+- mantém temporárias somente as concessões técnicas descartáveis usadas na passagem entre aplicativos;
+- persiste a sessão do proprietário no navegador, sem armazenar o texto da credencial humana permanente.
+
 ## 0.35.0 - 2026-12-04
 
 - permite que o proprietário abra o ClassClavis pelo card do ClassAtrium sem informar outra chave;

@@ -18,7 +18,7 @@ function obtainInviteCode() {
 }
 
 function obtainToken() {
-  return sessionStorage.getItem("classclavis_owner_token") || "";
+  return localStorage.getItem("classclavis_owner_token") || sessionStorage.getItem("classclavis_owner_token") || "";
 }
 
 function obtainClassAtriumLaunch() {
@@ -45,7 +45,8 @@ async function exchangeClassAtriumLaunch() {
   });
   const session = await response.json().catch(() => ({}));
   if (!response.ok || !session.accessToken) return false;
-  sessionStorage.setItem("classclavis_owner_token", session.accessToken);
+  localStorage.setItem("classclavis_owner_token", session.accessToken);
+  sessionStorage.removeItem("classclavis_owner_token");
   return true;
 }
 
@@ -83,6 +84,7 @@ async function initialize() {
     $("#open-atrium").classList.remove("hidden");
     renderAll();
   } catch (error) {
+    localStorage.removeItem("classclavis_owner_token");
     sessionStorage.removeItem("classclavis_owner_token");
     showAccessPanel(error.message === "unauthorized");
   }
@@ -156,7 +158,8 @@ async function ownerAccess(event) {
     const session = await response.json();
     if (!response.ok) throw new Error(session.error || "unauthorized");
     sessionStorage.removeItem("classclavis_owner_challenge");
-    sessionStorage.setItem("classclavis_owner_token", session.accessToken);
+    localStorage.setItem("classclavis_owner_token", session.accessToken);
+    sessionStorage.removeItem("classclavis_owner_token");
     location.reload();
   } catch {
     error.textContent = "Não foi possível confirmar a entrada. Verifique o e-mail ou o código e tente novamente.";
@@ -165,6 +168,7 @@ async function ownerAccess(event) {
 
 async function ownerLogout() {
   try { await api("/sessions/owner/revoke", { method: "POST", body: "{}" }); } catch {}
+  localStorage.removeItem("classclavis_owner_token");
   sessionStorage.removeItem("classclavis_owner_token");
   sessionStorage.removeItem("classclavis_owner_challenge");
   location.reload();
