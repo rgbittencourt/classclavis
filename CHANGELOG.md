@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.2 - 2026-12-04
+
+- sincroniza o catálogo oficial com ClassAtelier `1.40.1` e ClassAtrium `0.18.0`;
+- registra a migração que impede os cards do ClassAtrium de voltarem a apresentar versões antigas.
+
 ## 0.38.1 - 2026-12-04
 
 - sincroniza a versão exibida pela saúde pública, pela interface administrativa e pelo catálogo local com a rota de navegação entre ferramentas publicada na `0.38.0`.
