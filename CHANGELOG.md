@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.34.2 - 2026-12-04
+
+- autoriza explicitamente a origem oficial `https://classauthor.vercel.app` a trocar concessões de abertura por sessões próprias;
+- mantém origens desconhecidas bloqueadas e acrescenta teste de regressão para a política CORS;
+- corrige a abertura do ClassAuthor pelo card do ClassAtrium sem ampliar a licença nem permitir acesso direto.
+
 ## 0.34.1 - 2026-12-04
 
 - impede a emissão repetida de credenciais permanentes para o proprietário;

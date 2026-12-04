@@ -22,7 +22,7 @@
   "vars": {
     "CLASSCLAVIS_PUBLIC_URL": "https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev",
     "CLASSATRIUM_URL": "https://rgbittencourt.github.io/classatrium/",
-    "ALLOWED_ORIGINS": "https://rgbittencourt.github.io",
+    "ALLOWED_ORIGINS": "https://rgbittencourt.github.io,https://classauthor.vercel.app",
     "EMAIL_FROM": "ClassClavis <onboarding@resend.dev>",
     "EMAIL_REPLY_TO": "rogerio.bittencourt@ifsc.edu.br",
     "EMAIL_DELIVERY_REQUIRED": "true"

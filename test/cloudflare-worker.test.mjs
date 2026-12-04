@@ -11,7 +11,7 @@ function environment() {
     CLASSCLAVIS_SIGNING_KEY_B64: Buffer.from(privatePem).toString("base64"),
     CLASSCLAVIS_PUBLIC_URL: "https://classclavis.example",
     CLASSATRIUM_URL: "https://atrium.example/",
-    ALLOWED_ORIGINS: "https://atrium.example",
+    ALLOWED_ORIGINS: "https://atrium.example,https://classauthor.vercel.app",
     DB: fakeD1()
   };
 }
@@ -90,7 +90,7 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.34.1");
+  assert.equal(health.version, "0.34.2");
   assert.equal(health.launchGatewayMode, "application-session");
   assert.equal(health.retentionMode, "manual-stage-1");
   assert.equal(health.resourceAuthorizationMode, "enforce");
@@ -99,6 +99,22 @@ test("Worker publica saúde e JWKS sem chave privada", async () => {
   const jwks = await (await route(new Request("https://classclavis.example/api/v1/jwks"), env)).json();
   assert.equal(jwks.keys[0].kid, health.signingKeyId);
   assert.equal(jwks.keys[0].d, undefined);
+});
+
+test("Worker autoriza CORS do ClassAuthor oficial e recusa origem desconhecida", async () => {
+  const env = environment();
+  const accepted = await route(new Request("https://classclavis.example/api/v1/application-sessions", {
+    method: "OPTIONS",
+    headers: { Origin: "https://classauthor.vercel.app", "Access-Control-Request-Method": "POST" }
+  }), env);
+  assert.equal(accepted.status, 204);
+  assert.equal(accepted.headers.get("Access-Control-Allow-Origin"), "https://classauthor.vercel.app");
+
+  const rejected = await route(new Request("https://classclavis.example/api/v1/application-sessions", {
+    method: "OPTIONS",
+    headers: { Origin: "https://example.org", "Access-Control-Request-Method": "POST" }
+  }), env);
+  assert.equal(rejected.status, 403);
 });
 
 test("relatório de retenção é somente simulação, agregado e não altera dados", async () => {
