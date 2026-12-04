@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.28.0
+  version: 0.30.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -74,6 +74,31 @@ paths:
       responses:
         '200':
           description: Serviço disponível.
+  /retention/report:
+    get:
+      summary: Conta registros elegíveis segundo os prazos aprovados, sem excluir dados.
+      responses:
+        '200': { description: Relatório agregado em modo de simulação. }
+        '401': { description: Sessão do proprietário ausente ou inválida. }
+  /retention/purge:
+    post:
+      summary: Executa manualmente a primeira etapa do expurgo em homologação.
+      description: Exclui somente desafios encerrados há mais de 30 dias e sessões administrativas encerradas há mais de 90 dias. Preserva a auditoria.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm]
+              properties:
+                confirm:
+                  type: string
+                  const: EXCLUIR_DESAFIOS_E_SESSOES_VENCIDOS
+      responses:
+        '200': { description: Expurgo restrito executado e auditado. }
+        '400': { description: Confirmação literal ausente. }
+        '401': { description: Sessão do proprietário ausente ou inválida. }
   /me:
     get:
       summary: Identifica o proprietário autenticado na homologação local.

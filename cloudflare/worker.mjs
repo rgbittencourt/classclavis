@@ -35,7 +35,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.29.2", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", retentionMode: "dry-run" }, 200, cors);
+    return json({ status: "ok", version: "0.30.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", retentionMode: "manual-stage-1" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -130,6 +130,12 @@ export async function route(request, env) {
     if (url.pathname === "/api/v1/invitations") return json((await env.DB.prepare(`SELECT inv.id,inv.email_normalized email,inv.intended_role intendedRole,inv.status,inv.expires_at expiresAt,inv.created_at createdAt,i.name institutionName,c.name campusName FROM invitations inv LEFT JOIN institutions i ON i.id=inv.institution_id LEFT JOIN campuses c ON c.id=inv.campus_id ORDER BY inv.created_at DESC`).all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/identity-providers") return json((await env.DB.prepare("SELECT id,slug,name,protocol,issuer,status FROM identity_providers ORDER BY name").all()).results || [], 200, cors);
     if (url.pathname === "/api/v1/external-identities") return json((await env.DB.prepare(`SELECT ei.id,ei.user_id userId,u.display_name displayName,ei.provider,ip.name providerName,substr(ei.subject_hash,1,12) subjectFingerprint,ei.last_seen_at lastSeenAt,ei.created_at createdAt FROM external_identities ei JOIN users u ON u.id=ei.user_id LEFT JOIN identity_providers ip ON ip.slug=ei.provider ORDER BY ei.created_at DESC`).all()).results || [], 200, cors);
+  }
+  if (url.pathname === "/api/v1/retention/purge" && request.method === "POST") {
+    if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
+    const body = await request.json().catch(() => ({}));
+    if (body.confirm !== "EXCLUIR_DESAFIOS_E_SESSOES_VENCIDOS") return json({ error: "explicit_confirmation_required" }, 400, cors);
+    return json(await purgeExpiredAuthenticationRecords(env.DB), 200, cors);
   }
   if (url.pathname === "/api/v1/institutions" && request.method === "POST") {
     if (!ownerAuthorized) return json({ error: "unauthorized" }, 401, cors);
@@ -710,6 +716,37 @@ export async function retentionReport(db, now = new Date()) {
     deletesPerformed: 0,
     note: "This report only counts records eligible under the approved homologation periods. No data is deleted.",
     categories
+  };
+}
+
+export async function purgeExpiredAuthenticationRecords(db, now = new Date()) {
+  const generatedAt = new Date(now);
+  if (Number.isNaN(generatedAt.getTime())) throw new Error("invalid_purge_date");
+  const challengeCutoff = subtractUtcDays(generatedAt, 30).toISOString();
+  const sessionCutoff = subtractUtcDays(generatedAt, 90).toISOString();
+  const challenges = await db.prepare("DELETE FROM owner_login_challenges WHERE COALESCE(used_at,expires_at,created_at) < ?").bind(challengeCutoff).run();
+  const sessions = await db.prepare("DELETE FROM owner_sessions WHERE COALESCE(revoked_at,expires_at,created_at) < ?").bind(sessionCutoff).run();
+  const deletedChallenges = Number(challenges?.meta?.changes || 0);
+  const deletedSessions = Number(sessions?.meta?.changes || 0);
+  await audit(db, {
+    actorUserId: "user_owner_rogerio",
+    eventType: "retention_purge_completed",
+    decision: "allowed",
+    reason: `manual_stage_1:challenges=${deletedChallenges},sessions=${deletedSessions}`,
+    resourceType: "retention",
+    resourceId: "authentication_records"
+  });
+  return {
+    mode: "manual-stage-1",
+    executedAt: generatedAt.toISOString(),
+    backupRequired: true,
+    auditPreserved: true,
+    deletesPerformed: deletedChallenges + deletedSessions,
+    categories: [
+      { key: "ownerLoginChallenges", retention: "30 days", cutoff: challengeCutoff, deletedRecords: deletedChallenges },
+      { key: "ownerSessions", retention: "90 days", cutoff: sessionCutoff, deletedRecords: deletedSessions }
+    ],
+    note: "Only expired authentication challenges and closed administrative sessions were deleted. Audit events were preserved."
   };
 }
 

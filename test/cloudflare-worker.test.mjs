@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync } from "node:crypto";
-import { retentionReport, route } from "../cloudflare/worker.mjs";
+import { purgeExpiredAuthenticationRecords, retentionReport, route } from "../cloudflare/worker.mjs";
 
 function environment() {
   const { privateKey } = generateKeyPairSync("ed25519");
@@ -85,8 +85,8 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.29.2");
-  assert.equal(health.retentionMode, "dry-run");
+  assert.equal(health.version, "0.30.0");
+  assert.equal(health.retentionMode, "manual-stage-1");
   assert.equal(health.resourceAuthorizationMode, "enforce");
   assert.equal(health.ownerAuthenticationMode, "email_code");
   assert.equal(health.mode, "cloudflare-homologation");
@@ -125,6 +125,46 @@ test("relatório de retenção é somente simulação, agregado e não altera da
 test("rota do relatório de retenção exige sessão do proprietário", async () => {
   const response = await route(new Request("https://classclavis.example/api/v1/retention/report"), environment());
   assert.equal(response.status, 401);
+});
+
+test("primeiro expurgo real é restrito, auditado e usa os prazos aprovados", async () => {
+  const statements = [];
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          statements.push({ sql, values });
+          return { async run() {
+            if (sql.startsWith("DELETE FROM owner_login_challenges")) return { meta: { changes: 2 } };
+            if (sql.startsWith("DELETE FROM owner_sessions")) return { meta: { changes: 3 } };
+            return { meta: { changes: 1 } };
+          } };
+        }
+      };
+    }
+  };
+  const result = await purgeExpiredAuthenticationRecords(db, new Date("2026-12-03T12:00:00.000Z"));
+  assert.equal(result.mode, "manual-stage-1");
+  assert.equal(result.deletesPerformed, 5);
+  assert.equal(result.auditPreserved, true);
+  assert.equal(result.categories[0].cutoff, "2026-11-03T12:00:00.000Z");
+  assert.equal(result.categories[1].cutoff, "2026-09-04T12:00:00.000Z");
+  assert.match(statements[0].sql, /^DELETE FROM owner_login_challenges/);
+  assert.match(statements[1].sql, /^DELETE FROM owner_sessions/);
+  assert.match(statements[2].sql, /^INSERT INTO audit_events/);
+  assert.ok(statements.every(({ sql }) => !/DELETE FROM audit_events/i.test(sql)));
+});
+
+test("rota de expurgo exige sessão e confirmação literal", async () => {
+  const env = environment();
+  const unauthorized = await route(new Request("https://classclavis.example/api/v1/retention/purge", { method: "POST" }), env);
+  assert.equal(unauthorized.status, 401);
+  const owner = await authenticateOwner(env);
+  const missingConfirmation = await route(new Request("https://classclavis.example/api/v1/retention/purge", {
+    method: "POST", headers: { Authorization: `Bearer ${owner.accessToken}`, "Content-Type": "application/json" }, body: "{}"
+  }), env);
+  assert.equal(missingConfirmation.status, 400);
+  assert.equal((await missingConfirmation.json()).error, "explicit_confirmation_required");
 });
 
 test("usuário autorizado troca código pessoal por sessão curta do Atrium", async () => {

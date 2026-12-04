@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.30.0 - 2026-12-03
+
+- adiciona expurgo real manual, autenticado e com confirmação literal, limitado a desafios de login encerrados há mais de 30 dias e sessões administrativas encerradas há mais de 90 dias;
+- registra cada execução na auditoria e não apaga eventos de auditoria;
+- mantém todas as demais categorias somente no relatório `dry-run`;
+- exige exportação de segurança do D1 antes da execução em homologação.
+
 ## 0.29.2 - 2026-12-03
 
 - inclui no relatório `dry-run` os identificadores de entrega de e-mail com prazo aprovado de 180 dias;

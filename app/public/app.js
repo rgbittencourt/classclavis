@@ -1,4 +1,4 @@
-const state = { token: "", dashboard: null, institutions: [], campuses: [], applications: [], users: [], accessAuthorizations: [], invitations: [], identityProviders: [], identities: [], licenses: [], audit: [] };
+const state = { token: "", dashboard: null, institutions: [], campuses: [], applications: [], users: [], accessAuthorizations: [], invitations: [], identityProviders: [], identities: [], licenses: [], audit: [], retention: null };
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
@@ -43,10 +43,10 @@ async function initialize() {
   state.token = obtainToken();
   if (!state.token) return showAccessPanel();
   try {
-    const [me, dashboard, institutions, campuses, applications, users, accessAuthorizations, invitations, identityProviders, identities, licenses, audit] = await Promise.all([
-      api("/me"), api("/dashboard"), api("/institutions"), api("/campuses"), api("/applications"), api("/users"), api("/access-authorizations"), api("/invitations"), api("/identity-providers"), api("/external-identities"), api("/licenses"), api("/audit-events?limit=100")
+    const [me, dashboard, institutions, campuses, applications, users, accessAuthorizations, invitations, identityProviders, identities, licenses, audit, retention] = await Promise.all([
+      api("/me"), api("/dashboard"), api("/institutions"), api("/campuses"), api("/applications"), api("/users"), api("/access-authorizations"), api("/invitations"), api("/identity-providers"), api("/external-identities"), api("/licenses"), api("/audit-events?limit=100"), api("/retention/report")
     ]);
-    Object.assign(state, { dashboard, institutions, campuses, applications, users, accessAuthorizations, invitations, identityProviders, identities, licenses, audit });
+    Object.assign(state, { dashboard, institutions, campuses, applications, users, accessAuthorizations, invitations, identityProviders, identities, licenses, audit, retention });
     $("#owner-name").textContent = me.name;
     $("#owner-email").textContent = me.email || "rogerio.bittencourt@ifsc.edu.br";
     $("#logout").classList.remove("hidden");
@@ -56,6 +56,28 @@ async function initialize() {
   } catch (error) {
     sessionStorage.removeItem("classclavis_owner_token");
     showAccessPanel(error.message === "unauthorized");
+  }
+}
+
+function renderRetention() {
+  const target = $("#retention-summary");
+  if (!target || !state.retention) return;
+  const selected = state.retention.categories.filter(({ key }) => key === "ownerLoginChallenges" || key === "ownerSessions");
+  target.innerHTML = selected.map((item) => `<div class="mini-row"><strong>${item.label}</strong><span>${item.eligibleRecords} registro(s) elegível(is) · corte ${new Date(item.cutoff).toLocaleDateString("pt-BR", { timeZone: "UTC" })}</span></div>`).join("");
+}
+
+async function runRetentionPurge() {
+  const message = $("#retention-message");
+  message.textContent = "";
+  const accepted = window.confirm("Confirma o expurgo manual de desafios encerrados há mais de 30 dias e sessões administrativas encerradas há mais de 90 dias? A auditoria será preservada.");
+  if (!accepted) return;
+  try {
+    const result = await api("/retention/purge", { method: "POST", body: JSON.stringify({ confirm: "EXCLUIR_DESAFIOS_E_SESSOES_VENCIDOS" }) });
+    message.textContent = `Expurgo concluído: ${result.deletesPerformed} registro(s) removido(s). Auditoria preservada.`;
+    state.retention = await api("/retention/report");
+    renderRetention();
+  } catch {
+    message.textContent = "Não foi possível executar o expurgo. Nenhuma nova tentativa automática será feita.";
   }
 }
 
@@ -146,6 +168,7 @@ function renderAll() {
   renderIdentities();
   renderLicenses();
   renderAudit();
+  renderRetention();
   $("#license-institution").innerHTML = state.institutions.filter((item)=>item.status==="active").map((item) => `<option value="${item.id}">${item.name}</option>`).join("");
   refreshLicenseCampuses();
   $("#campus-institution").innerHTML = state.institutions.filter((item)=>item.status==="active").map((item) => `<option value="${item.id}">${item.name}</option>`).join("");
@@ -403,7 +426,7 @@ function toggleLicenseSubject() {
 function statusLabel(value) { return ({ active: "Ativo", pilot: "Piloto", pending: "Pendente", allowed: "Permitido", revoked: "Revogado", suspended: "Suspenso", accepted: "Aceito", expired: "Expirado" })[value] || value || "—"; }
 function roleLabel(value) { return ({ owner: "Proprietário", institution_admin: "Administrador institucional", campus_manager: "Gestor de câmpus", teacher: "Professor", student: "Estudante", auditor: "Auditor" })[value] || value || "—"; }
 function roleCsvLabel(value){return({institution_admin:"gestor_instituicao",campus_manager:"gestor_campus",teacher:"professor",student:"estudante",auditor:"auditor"})[value]||"professor";}
-function eventLabel(value) { return ({ institution_created: "Instituição cadastrada", institution_updated:"Instituição alterada",institution_deleted:"Instituição excluída",institution_members_imported:"Lista institucional importada",campus_created: "Câmpus cadastrado",campus_updated:"Câmpus alterado",campus_deleted:"Câmpus excluído", campus_members_imported: "Lista do câmpus importada",user_updated:"Pessoa alterada",user_deleted:"Pessoa excluída", access_authorized: "Acesso ao Atrium liberado",access_updated:"Acesso ao Atrium alterado", access_revoked: "Acesso ao Atrium revogado", user_session_denied: "Código de acesso recusado", owner_login_requested:"Entrada administrativa solicitada",owner_login_email_sent:"Código administrativo enviado",owner_login_denied:"Entrada administrativa recusada",owner_session_issued:"Sessão administrativa emitida",owner_session_revoked:"Sessão administrativa encerrada", license_issued: "Licença emitida",license_updated:"Licença alterada", license_revoked: "Licença revogada", invitation_created: "Convite criado", invitation_revoked: "Convite revogado", invitation_accepted: "Convite aceito", external_identity_linked: "Identidade vinculada",external_identity_unlinked:"Identidade desvinculada", external_identity_resolved: "Identidade reconhecida", portal_session_issued: "Sessão do ClassAtrium emitida" })[value] || value?.replaceAll("_", " ") || "—"; }
+function eventLabel(value) { return ({ institution_created: "Instituição cadastrada", institution_updated:"Instituição alterada",institution_deleted:"Instituição excluída",institution_members_imported:"Lista institucional importada",campus_created: "Câmpus cadastrado",campus_updated:"Câmpus alterado",campus_deleted:"Câmpus excluído", campus_members_imported: "Lista do câmpus importada",user_updated:"Pessoa alterada",user_deleted:"Pessoa excluída", access_authorized: "Acesso ao Atrium liberado",access_updated:"Acesso ao Atrium alterado", access_revoked: "Acesso ao Atrium revogado", user_session_denied: "Código de acesso recusado", owner_login_requested:"Entrada administrativa solicitada",owner_login_email_sent:"Código administrativo enviado",owner_login_denied:"Entrada administrativa recusada",owner_session_issued:"Sessão administrativa emitida",owner_session_revoked:"Sessão administrativa encerrada", retention_purge_completed:"Expurgo de retenção concluído", license_issued: "Licença emitida",license_updated:"Licença alterada", license_revoked: "Licença revogada", invitation_created: "Convite criado", invitation_revoked: "Convite revogado", invitation_accepted: "Convite aceito", external_identity_linked: "Identidade vinculada",external_identity_unlinked:"Identidade desvinculada", external_identity_resolved: "Identidade reconhecida", portal_session_issued: "Sessão do ClassAtrium emitida" })[value] || value?.replaceAll("_", " ") || "—"; }
 function reasonLabel(value) { return ({ owner_action: "Ação do proprietário", short_lived_grant: "Concessão temporária", invalid_or_expired_access: "Código inválido, vencido ou revogado", valid_single_use_code: "Convite válido de uso único",verified_owner_email:"E-mail do proprietário confirmado",transactional_email:"E-mail transacional",invalid_or_expired_code:"Código inválido, usado ou vencido",single_use_email_code:"Código de e-mail de uso único",owner_logout:"Encerramento pelo proprietário",unknown_owner_email:"E-mail não reconhecido" })[value] || value || "—"; }
 function formatDate(value, time = true) { if (!value) return "—"; return new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", ...(time ? { timeStyle: "short" } : {}) }).format(new Date(value)); }
 function toast(message) { const node = $("#toast"); node.textContent = message; node.classList.add("show"); setTimeout(() => node.classList.remove("show"), 3200); }
@@ -433,6 +456,7 @@ $("#invitation-institution").addEventListener("change", refreshInvitationCampuse
 $("#accept-invitation-form").addEventListener("submit", acceptInvitation);
 $("#identity-form").addEventListener("submit", linkIdentity);
 $("#open-atrium").addEventListener("click", openClassAtrium);
+$("#run-retention-purge").addEventListener("click", runRetentionPurge);
 $("#owner-access-form").addEventListener("submit", ownerAccess);
 $("#logout").addEventListener("click", ownerLogout);
 initialize();
