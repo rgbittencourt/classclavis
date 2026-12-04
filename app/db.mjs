@@ -42,16 +42,16 @@ function seed(db) {
     .run("idp_moodle_ifsc", "moodle_ifsc", "Moodle IFSC", "https://moodle.ifsc.edu.br", now, now);
 
   const apps = [
-    ["app_classauthor", "classauthor", "ClassAuthor", "https://rgbittencourt.github.io/classauthor/", "active"],
+    ["app_classauthor", "classauthor", "ClassAuthor", "https://classauthor.vercel.app/", "active"],
     ["app_classatelier", "classatelier", "ClassAtelier", "https://rgbittencourt.github.io/classatelier/", "active"],
     ["app_classacervo", "classacervo", "ClassAcervo", "https://rgbittencourt.github.io/classacervo/", "active"],
-    ["app_classpuente", "classpuente", "ClassPuente", "https://rgbittencourt.github.io/classpuente/", "active"],
+    ["app_classpuente", "classpuente", "ClassPuente", "https://rgbittencourt.github.io/classpuente/public/", "active"],
     ["app_classnotlibro", "classnotlibro", "ClassNotlibro", "https://caderno-aula-lti-homologacao.vercel.app/", "pilot"],
     ["app_classsaga", "classsaga", "ClassSaga", "https://rgbittencourt.github.io/classsaga/", "active"],
     ["app_classgradus", "classgradus", "ClassGradus", null, "pilot"],
     ["app_classelenchos", "classelenchos", "ClassElenchos", null, "pilot"],
     ["app_classatrium", "classatrium", "ClassAtrium", "https://rgbittencourt.github.io/classatrium/", "pilot"],
-    ["app_classclavis", "classclavis", "ClassClavis", null, "active"]
+    ["app_classclavis", "classclavis", "ClassClavis", "https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/", "active"]
   ];
   const insertApp = db.prepare(`INSERT OR IGNORE INTO applications
     (id, slug, name, launch_url, status, created_at, updated_at)

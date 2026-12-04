@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.30.0
+  version: 0.31.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -127,6 +127,18 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AccessDecision' }
+        '401': { description: Concessão do Atrium ausente, inválida ou expirada. }
+  /app-launches:
+    post:
+      summary: Revalida a licença e prepara a abertura de uma ferramenta autorizada.
+      description: A URL oficial vem do catálogo mantido no ClassClavis, nunca do navegador. A concessão assinada expira em cinco minutos e é destinada somente à aplicação solicitada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccessRequest' }
+      responses:
+        '200': { description: Decisão de lançamento; quando permitida, contém URL oficial e concessão curta. }
         '401': { description: Concessão do Atrium ausente, inválida ou expirada. }
   /activity-authorizations:
     post:

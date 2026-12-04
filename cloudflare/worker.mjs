@@ -2,10 +2,10 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const APPLICATION_CAPABILITIES = Object.freeze({
   classatrium: ["portal.read"],
-  classnotlibro: ["notebook.enable"],
+  classnotlibro: ["app.launch", "notebook.enable"],
   classauthor: ["app.launch"], classatelier: ["app.launch"], classacervo: ["app.launch"],
   classpuente: ["app.launch", "activity.configure"], classsaga: ["app.launch", "notebook.analytics.read"],
-  classgradus: ["app.launch", "notebook.evidence.read"], classclavis: ["app.launch"]
+  classgradus: ["app.launch", "notebook.evidence.read"], classelenchos: ["app.launch"], classclavis: ["app.launch"]
 });
 const RETENTION_POLICIES = Object.freeze([
   { key: "auditEvents", label: "Eventos de auditoria", status: "approved", retention: "18 months", cutoff: (now) => subtractUtcMonths(now, 18), sql: "SELECT COUNT(*) value FROM audit_events WHERE occurred_at < ?" },
@@ -35,7 +35,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.30.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", retentionMode: "manual-stage-1" }, 200, cors);
+    return json({ status: "ok", version: "0.31.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "application-grant", retentionMode: "manual-stage-1" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -94,6 +94,13 @@ export async function route(request, env) {
     const session = await verifyPortalGrant(bearer(request), keys.publicKey, keys.keyId);
     if (!session) return json({ error: "invalid_portal_session" }, 401, cors);
     try { return json(await issueApplicationGrant(env, session.userId, await request.json().catch(() => ({})), keys), 200, cors); }
+    catch (error) { return json({ error: error.message }, 400, cors); }
+  }
+  if (url.pathname === "/api/v1/app-launches" && request.method === "POST") {
+    const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
+    const session = await verifyPortalGrant(bearer(request), keys.publicKey, keys.keyId);
+    if (!session) return json({ error: "invalid_portal_session" }, 401, cors);
+    try { return json(await issueApplicationLaunch(env, session.userId, await request.json().catch(() => ({})), keys), 200, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
   if (url.pathname === "/api/v1/activity-authorizations" && request.method === "POST") {
@@ -637,6 +644,18 @@ async function issueApplicationGrant(env, userId, body, keys) {
   const grantToken = await signGrant({ sub: userId, aud: app, scope: [capability], ...(resourceId ? { resource: resourceId } : {}), jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString() }, keys.privateKey, keys.keyId);
   await audit(env.DB, { actorUserId: userId, eventType: "resource_access_checked", decision: "allowed", reason: "active_application_license", resourceType: app, resourceId: body.resourceId || grantId });
   return { allowed: true, wouldAllow: true, reason: "active_application_license", mode: "enforce", grantToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString() };
+}
+
+async function issueApplicationLaunch(env, userId, body, keys) {
+  const app = String(body.app || "").trim().toLowerCase();
+  const capability = String(body.capability || "app.launch").trim().toLowerCase();
+  const decision = await issueApplicationGrant(env, userId, { app, capability }, keys);
+  if (!decision.allowed) return decision;
+  const portal = await portalForUser(env.DB, userId);
+  const application = portal.applications.find((item) => item.slug === app);
+  if (!application?.launchUrl || !/^https:\/\//.test(application.launchUrl)) throw new Error("application_launch_unavailable");
+  await audit(env.DB, { actorUserId: userId, eventType: "application_launch_issued", decision: "allowed", reason: "licensed_gateway_launch", resourceType: app, resourceId: decision.grantToken ? "short_lived_grant" : null });
+  return { ...decision, app, capability, launchUrl: application.launchUrl, gatewayMode: "application-grant" };
 }
 
 async function issueActivityAuthorization(env, userId, body, keys) {

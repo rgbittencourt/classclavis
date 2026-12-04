@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.31.0 - 2026-12-03
+
+- adiciona `POST /api/v1/app-launches` como corretor comum de lançamento do Ecossistema Class;
+- recalcula a licença, seleciona a URL oficial cadastrada e emite concessão Ed25519 de cinco minutos;
+- registra lançamentos autorizados na auditoria e nega aplicações não licenciadas;
+- mantém explícito que origens públicas estáticas ainda exigem migração ou proteção própria para bloquear a URL direta.
+
 ## 0.30.0 - 2026-12-03
 
 - adiciona expurgo real manual, autenticado e com confirmação literal, limitado a desafios de login encerrados há mais de 30 dias e sessões administrativas encerradas há mais de 90 dias;

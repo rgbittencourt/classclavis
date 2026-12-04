@@ -18,6 +18,8 @@ test("seed administrativo cria IFSC, campus, proprietário e catálogo", () => {
   assert.equal(dashboard.applications, 10);
   assert.equal(dashboard.activeLicenses, 0);
   assert.equal(repo.applications().some((app) => app.slug === "classatrium"), true);
+  assert.equal(repo.applications().find((app) => app.slug === "classauthor").launchUrl, "https://classauthor.vercel.app/");
+  assert.equal(repo.applications().find((app) => app.slug === "classpuente").launchUrl, "https://rgbittencourt.github.io/classpuente/public/");
   assert.equal(repo.licenses().some((license) => license.id === "lic_owner_homologation"), false);
   db.close();
 });
@@ -238,7 +240,8 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     });
     assert.equal(deniedPreflight.status, 403);
     const health = await (await fetch(`${base}/api/v1/health`)).json();
-    assert.equal(health.version, "0.30.0");
+    assert.equal(health.version, "0.31.0");
+    assert.equal(health.launchGatewayMode, "application-grant");
     assert.equal(health.signingKeyMode, "ephemeral");
     const jwks = await (await fetch(`${base}/api/v1/jwks`)).json();
     assert.equal(jwks.keys.length, 1);
@@ -277,6 +280,16 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     assert.equal(applicationDecision.grantToken.split(".").length, 3);
     const applicationPayload = JSON.parse(Buffer.from(applicationDecision.grantToken.split(".")[1], "base64url"));
     assert.equal(applicationPayload.resource, "activity_test");
+    const launch = await (await fetch(`${base}/api/v1/app-launches`, {
+      method: "POST", headers: { ...portalHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify({ app: "classnotlibro", capability: "app.launch" })
+    })).json();
+    assert.equal(launch.allowed, true);
+    assert.equal(launch.launchUrl, "https://caderno-aula-lti-homologacao.vercel.app/");
+    assert.equal(launch.gatewayMode, "application-grant");
+    const launchPayload = JSON.parse(Buffer.from(launch.grantToken.split(".")[1], "base64url"));
+    assert.equal(launchPayload.aud, "classnotlibro");
+    assert.deepEqual(launchPayload.scope, ["app.launch"]);
     const events = await (await fetch(`${base}/api/v1/audit-events`, { headers })).json();
     assert.equal(events[0].eventType, "portal_session_issued");
     assert.equal(events.some((event) => event.eventType === "license_issued"), true);

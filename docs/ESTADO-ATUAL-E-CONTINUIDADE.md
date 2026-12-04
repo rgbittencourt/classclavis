@@ -8,9 +8,9 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.30.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.30.0` | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
-| ClassAtrium | `0.15.1` | <https://rgbittencourt.github.io/classatrium/> |
+| ClassClavis | `0.31.0` em preparação local | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.31.0` em preparação local | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassAtrium | `0.16.0` em preparação local | <https://rgbittencourt.github.io/classatrium/> |
 | ClassPuente | `0.11.2` | <https://rgbittencourt.github.io/classpuente/public/> |
 | Extensão ClassPuente | `0.6.2` | download pelo ClassPuente |
 | ClassNotlibro | `0.12.1` | <https://caderno-aula-lti-homologacao.vercel.app/> |
@@ -24,7 +24,7 @@ O ClassClavis `0.29.1` está publicado com o endpoint administrativo `GET /api/v
 
 O ClassClavis `0.29.2` acrescenta ao relatório a contagem dos identificadores de entrega de e-mail com prazo aprovado de 180 dias. O ClassNotlibro `0.12.2` simula a retenção da cópia local por período letivo mais 365 dias e a compactação de marcações sincronizadas por 90 dias. Também mostra no painel pessoal, em linguagem simples, a data de encerramento, a data-limite e a informação de que nenhuma exclusão automática está ativa, e permite que o estudante exclua antecipadamente somente o próprio caderno da atividade autenticada, com confirmação literal e comprovante mínimo sem conteúdo privado. A exportação discente foi removida. Para o docente autenticado, oferece relatórios e simulações por atividade e consolidadas por curso; estudantes recebem `403` nas rotas docentes. As datas por atividade ficam em cadastro separado, alimentado exclusivamente pelo `period_end` recebido em lançamento LTI assinado.
 
-O ClassClavis `0.30.0` ativa somente a primeira etapa manual do expurgo real: desafios de login encerrados há mais de 30 dias e sessões administrativas encerradas há mais de 90 dias. A operação exige sessão do proprietário, confirmação literal, backup anterior e gera auditoria. Todas as demais categorias continuam exclusivamente em `dry-run`; não existe agendamento automático.
+O ClassClavis `0.31.0` preserva a primeira etapa manual do expurgo real da versão anterior: desafios de login encerrados há mais de 30 dias e sessões administrativas encerradas há mais de 90 dias. A operação exige sessão do proprietário, confirmação literal, backup anterior e gera auditoria. Todas as demais categorias continuam exclusivamente em `dry-run`; não existe agendamento automático.
 
 ## 2. Banco remoto e dados de homologação
 
@@ -117,12 +117,12 @@ Validação ponta a ponta concluída em 3 de dezembro de 2026:
 
 ## 6. Verificações concluídas
 
-- ClassClavis `0.30.0`: `35/35` testes;
-- ClassAtrium: `15/15` testes;
+- ClassClavis `0.31.0`: `35/35` testes aprovados, inclusive o teste HTTP local;
+- ClassAtrium `0.16.0`: `16/16` testes;
 - ClassPuente: `22/22` testes;
-- ClassNotlibro `0.12.1`: `21/21` testes;
-- API pública `0.30.0`, assinatura, autenticação por e-mail, decisão de recurso, relatório de retenção em `dry-run` e primeiro expurgo manual restrito configurados;
-- ClassAtrium público `0.15.1`, acesso protegido e abertura do ClassPuente com concessão mínima;
+- ClassNotlibro `0.12.2`: `22/22` testes;
+- API `0.31.0` preparada localmente com corretor de lançamento comum, além de assinatura, autenticação por e-mail, decisão de recurso, retenção e expurgo restrito;
+- ClassAtrium `0.16.0` preparado localmente para solicitar URL oficial e concessão curta em todos os cards;
 - ClassPuente `0.11.2` e Extensão `0.6.2` duplicam com segurança uma atividade-modelo LTI oculta, migram atividades legadas sem substituir parâmetros existentes ou inserir tokens em URLs e gravam `period_end` somente nos parâmetros personalizados da atividade ClassNotlibro; a correção `0.6.2` lê a data antes de fechar o modal;
 - fluxo novo validado no curso-laboratório com a atividade oculta `144412`: nome, conteúdo, abertura em nova janela, autorização ClassClavis e `period_end=2026-12-20` foram conferidos; o lançamento LTI foi aceito, o relatório autenticado calculou a retenção até `2027-12-20`, permaneceu em `dry-run` e executou zero exclusões; o curso de produção não foi acessado;
 - o painel pessoal do ClassNotlibro `0.8.0` mostrou: “Prazo deste caderno: até 20/12/2027 (365 dias após o encerramento do período letivo em 20/12/2026). Nenhuma exclusão automática está ativa.”;
@@ -203,7 +203,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente`, o Manual Completo e a política em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis `0.30.0` está publicado com relatório geral de retenção em `dry-run` e expurgo real manual limitado a desafios encerrados há mais de 30 dias e sessões administrativas encerradas há mais de 90 dias. O ClassAtrium está em `0.15.1`, o ClassPuente em `0.11.2`, a Extensão ClassPuente em `0.6.2` e o ClassNotlibro em `0.12.2`. O estudante não acessa ferramentas do Ecossistema Class: assiste à aula no Moodle e, quando o professor habilita, usa somente o caderno incorporado. Não acessa relatórios nem exportação do ClassNotlibro. A exclusão do próprio caderno continua disponível com confirmação literal e comprovante mínimo sem conteúdo privado. Relatórios, datas de retenção e simulações são exclusivamente docentes e suas rotas retornam `403` para estudante. O curso de produção `PCT0111` não foi acessado. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md` no repositório `rgbittencourt/classclavis`, depois `docs/FLUXO-OPERACIONAL.md`, o README do `rgbittencourt/classpuente`, o Manual Completo e a política em `rgbittencourt/ecossistema-class-marcas`. O ClassClavis `0.31.0` e o ClassAtrium `0.16.0` estão preparados localmente para o gateway de lançamento; ainda não devem ser descritos como publicados enquanto implantação e validação ao vivo não forem concluídas. O ClassPuente está em `0.11.2`, a Extensão ClassPuente em `0.6.2` e o ClassNotlibro em `0.12.2`. O estudante não acessa ferramentas do Ecossistema Class: assiste à aula no Moodle e, quando o professor habilita, usa somente o caderno incorporado. Não acessa relatórios nem exportação do ClassNotlibro. A exclusão do próprio caderno continua disponível com confirmação literal e comprovante mínimo sem conteúdo privado. Relatórios, datas de retenção e simulações são exclusivamente docentes e suas rotas retornam `403` para estudante. O curso de produção `PCT0111` não foi acessado. Preserve Versionamento Semântico, documentação, testes, GitHub e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 

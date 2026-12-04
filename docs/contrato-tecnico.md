@@ -27,6 +27,10 @@ O backend recebe a concessão curta do Atrium e consulta `POST /api/v1/authoriza
 
 A ferramenta confere assinatura, `kid`, `aud`, `scope`, `nbf` e `exp` antes da operação sensível. O token não deve ser incluído em URL, log ou armazenamento persistente.
 
+### Lançamento pelo ClassAtrium
+
+`POST /api/v1/app-launches` recebe a sessão curta do Atrium e o par aplicação/capacidade. A resposta permitida contém a URL oficial cadastrada, uma concessão de cinco minutos e `gatewayMode: application-grant`. Uma aplicação não licenciada não recebe URL nem token. O fragmento usado na transição deve ser removido imediatamente pela ferramenta de destino e mantido no máximo em `sessionStorage`.
+
 Para o ClassNotlibro, a concessão representa a habilitação da atividade preparada por ClassAtelier, preservada por ClassAcervo e instalada por ClassPuente. ClassSaga e ClassGradus usam concessões próprias para indicadores e evidências explicitamente autorizadas. A identidade cotidiana do estudante continua sendo comprovada pelo LTI, e o conteúdo privado das anotações não é concedido automaticamente a consumidores posteriores.
 
 O ClassAtrium solicita uma concessão curta com público `classpuente` e capacidade `activity.configure`. A Extensão ClassPuente conserva essa concessão somente durante a sessão e, já dentro do formulário Moodle, chama `POST /activity-authorizations`. A resposta persistente não circula no endereço: a extensão inclui `class_activity_id` e `classclavis_grant` como parâmetros personalizados do LTI. O Moodle os entrega dentro do `id_token` assinado. No lançamento, o ClassNotlibro envia ambos pelo corpo de `POST /activity-authorizations/verify`; o ClassClavis confere assinatura, registro ativo e licença vigente. O token não integra a sessão do estudante nem o banco de anotações.

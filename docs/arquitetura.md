@@ -24,6 +24,12 @@ O proprietário solicita um código no e-mail cadastrado. O código é armazenad
 
 Uma verificação executada apenas em JavaScript no navegador é uma conveniência, não uma barreira definitiva. A proteção forte depende de manter chaves privadas e operações valiosas fora do cliente.
 
+## Gateway comum de lançamento
+
+O ClassAtrium não abre mais diretamente a URL armazenada no catálogo local. Para cada card, chama `POST /api/v1/app-launches` com a aplicação e a capacidade solicitada. O ClassClavis recalcula a licença, escolhe a URL oficial cadastrada no servidor e emite uma concessão curta destinada somente à ferramenta. O Atrium transporta essa concessão no fragmento do endereço, que não é enviado ao servidor de hospedagem.
+
+Essa etapa protege o fluxo de entrada e impede que um card adulterado escolha outro destino. Ela não torna privada uma origem já publicada no GitHub Pages. O bloqueio integral do endereço direto exige que a ferramenta valide a concessão antes de operações sensíveis ou seja servida por uma origem protegida pelo gateway.
+
 ## Sequência recomendada
 
 ClassPuente autentica o contexto Moodle ou LTI. O ClassClavis verifica instituição, usuário, aplicativo e recurso. Em seguida, emite uma concessão curta. ClassNotlibro, ClassSaga, ClassGradus ou outro aplicativo verifica a assinatura e solicita ao servidor apenas as operações permitidas.

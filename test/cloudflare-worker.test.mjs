@@ -85,7 +85,8 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.30.0");
+  assert.equal(health.version, "0.31.0");
+  assert.equal(health.launchGatewayMode, "application-grant");
   assert.equal(health.retentionMode, "manual-stage-1");
   assert.equal(health.resourceAuthorizationMode, "enforce");
   assert.equal(health.ownerAuthenticationMode, "email_code");
@@ -259,6 +260,18 @@ test("Worker emite concessão curta e retorna somente catálogo licenciado", asy
   const decision = await allowed.json();
   assert.equal(decision.allowed, true);
   assert.equal(decision.grantToken.split(".").length, 3);
+  const launchResponse = await route(new Request("https://classclavis.example/api/v1/app-launches", {
+    method: "POST", headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "application/json", Origin: "https://atrium.example" },
+    body: JSON.stringify({ app: "classnotlibro", capability: "app.launch" })
+  }), env);
+  assert.equal(launchResponse.status, 200);
+  const launch = await launchResponse.json();
+  assert.equal(launch.allowed, true);
+  assert.equal(launch.launchUrl, "https://notlibro.example/");
+  assert.equal(launch.gatewayMode, "application-grant");
+  const launchPayload = JSON.parse(Buffer.from(launch.grantToken.split(".")[1], "base64url"));
+  assert.equal(launchPayload.aud, "classnotlibro");
+  assert.deepEqual(launchPayload.scope, ["app.launch"]);
   const deniedApp = await route(new Request("https://classclavis.example/api/v1/authorizations/check", {
     method: "POST", headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ app: "classsaga", capability: "report.read" })
@@ -269,6 +282,11 @@ test("Worker emite concessão curta e retorna somente catálogo licenciado", asy
     body: JSON.stringify({ app: "classatrium", capability: "report.read" })
   }), env);
   assert.deepEqual(await deniedCapability.json(), { allowed: false, wouldAllow: false, reason: "capability_not_allowed", mode: "enforce" });
+  const deniedLaunch = await route(new Request("https://classclavis.example/api/v1/app-launches", {
+    method: "POST", headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ app: "classsaga", capability: "app.launch" })
+  }), env);
+  assert.deepEqual(await deniedLaunch.json(), { allowed: false, wouldAllow: false, reason: "application_not_licensed", mode: "enforce" });
   const denied = await route(new Request("https://classclavis.example/api/v1/me/apps", {
     headers: { Authorization: `Bearer ${session.accessToken}adulterado` }
   }), env);
