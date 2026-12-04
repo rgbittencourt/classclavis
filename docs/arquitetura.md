@@ -30,6 +30,8 @@ Uma verificação executada apenas em JavaScript no navegador é uma conveniênc
 
 O ClassAtrium não abre mais diretamente a URL armazenada no catálogo local. Para cada card, chama `POST /api/v1/app-launches` com a aplicação e a capacidade solicitada. O ClassClavis recalcula a licença, escolhe a URL oficial cadastrada no servidor e emite uma concessão curta destinada somente à ferramenta. O Atrium transporta essa concessão no fragmento do endereço, que não é enviado ao servidor de hospedagem.
 
+Quando o professor já está em uma ferramenta licenciada, os atalhos internos usam `POST /api/v1/application-launches`. A sessão da origem prova quem está fazendo o pedido, mas não dá acesso automático ao destino: o ClassClavis reconfirma ambas as licenças e cria uma concessão nova, exclusiva do destino. Esse é o mesmo gateway de licenças, apenas sem a volta visual ao ClassAtrium.
+
 Essa etapa protege o fluxo de entrada e impede que um card adulterado escolha outro destino. Ela não torna privada uma origem já publicada no GitHub Pages. O bloqueio integral do endereço direto exige que a ferramenta valide a concessão antes de operações sensíveis ou seja servida por uma origem protegida pelo gateway.
 
 ## Sequência recomendada

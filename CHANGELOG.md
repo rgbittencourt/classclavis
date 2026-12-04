@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.38.0 - 2026-12-04
+
+- acrescenta `POST /api/v1/application-launches`, que aceita a sessão válida de uma ferramenta de origem e revalida no servidor as licenças da origem e do destino;
+- emite uma concessão curta exclusiva da ferramenta de destino e devolve somente a URL oficial cadastrada no ClassClavis;
+- permite atalhos licenciados ClassAuthor → ClassAtelier, ClassAtelier → ClassAcervo e ClassAcervo → ClassAtelier, sem exigir retorno ao ClassAtrium;
+- mantém a negativa por padrão: sem licença da ferramenta de destino, nenhuma URL autorizada nem concessão é emitida.
+
 ## 0.37.0 - 2026-12-04
 
 - ativa a CAPA protegida do ClassAtelier `1.39.0`, com “Validando seu acesso…” antes do editor e portaria somente após uma negativa real;

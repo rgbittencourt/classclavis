@@ -360,6 +360,16 @@ test("Worker emite concessão curta e retorna somente catálogo licenciado", asy
   }), env);
   assert.equal(sessionVerified.status, 200);
   assert.deepEqual(await sessionVerified.json(), { valid: true, app: "classpuente", capabilities: ["activity.configure"], expiresAt: sessionPayload.exp });
+  const crossLaunchResponse = await route(new Request("https://classclavis.example/api/v1/application-launches", {
+    method: "POST", headers: { Authorization: `Bearer ${applicationSession.sessionToken}`, "Content-Type": "application/json", Origin: "https://puente.example" },
+    body: JSON.stringify({ app: "classnotlibro", capability: "app.launch" })
+  }), env);
+  assert.equal(crossLaunchResponse.status, 200);
+  const crossLaunch = await crossLaunchResponse.json();
+  assert.equal(crossLaunch.allowed, true);
+  assert.equal(crossLaunch.app, "classnotlibro");
+  assert.equal(crossLaunch.launchUrl, "https://notlibro.example/");
+  assert.equal(JSON.parse(Buffer.from(crossLaunch.grantToken.split(".")[1], "base64url")).aud, "classnotlibro");
   const deniedApp = await route(new Request("https://classclavis.example/api/v1/authorizations/check", {
     method: "POST", headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ app: "classsaga", capability: "report.read" })
@@ -375,6 +385,11 @@ test("Worker emite concessão curta e retorna somente catálogo licenciado", asy
     body: JSON.stringify({ app: "classsaga", capability: "app.launch" })
   }), env);
   assert.deepEqual(await deniedLaunch.json(), { allowed: false, wouldAllow: false, reason: "application_not_licensed", mode: "enforce" });
+  const invalidCrossLaunch = await route(new Request("https://classclavis.example/api/v1/application-launches", {
+    method: "POST", headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ app: "classnotlibro", capability: "app.launch" })
+  }), env);
+  assert.equal(invalidCrossLaunch.status, 401);
   const denied = await route(new Request("https://classclavis.example/api/v1/me/apps", {
     headers: { Authorization: `Bearer ${session.accessToken}adulterado` }
   }), env);

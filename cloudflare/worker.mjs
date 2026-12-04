@@ -103,6 +103,15 @@ export async function route(request, env) {
     try { return json(await issueApplicationLaunch(env, session.userId, await request.json().catch(() => ({})), keys), 200, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
   }
+  if (url.pathname === "/api/v1/application-launches" && request.method === "POST") {
+    const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
+    const source = await verifyApplicationSession(bearer(request), keys.publicKey, keys.keyId);
+    if (!source) return json({ error: "invalid_application_session" }, 401, cors);
+    const portal = await portalForUser(env.DB, source.userId);
+    if (!portal.applications.some((item) => item.slug === source.app)) return json({ error: "source_application_not_licensed" }, 403, cors);
+    try { return json(await issueApplicationLaunch(env, source.userId, await request.json().catch(() => ({})), keys), 200, cors); }
+    catch (error) { return json({ error: error.message }, 400, cors); }
+  }
   if (url.pathname === "/api/v1/sessions/owner/from-application-grant" && request.method === "POST") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
     const payload = await verifySignedGrant(bearer(request), keys.publicKey, keys.keyId);
@@ -926,6 +935,14 @@ async function verifyApplicationGrant(token, publicKey, keyId, audience, capabil
   const payload = await verifySignedGrant(token, publicKey, keyId);
   if (!payload || payload.aud !== audience || !payload.scope?.includes(capability) || !payload.sub) return null;
   return { userId: payload.sub, grantId: payload.jti };
+}
+
+async function verifyApplicationSession(token, publicKey, keyId) {
+  const payload = await verifySignedGrant(token, publicKey, keyId);
+  const app = String(payload?.aud || "").trim().toLowerCase();
+  const capabilities = Array.isArray(payload?.scope) ? payload.scope.filter((item) => (APPLICATION_CAPABILITIES[app] || []).includes(item)) : [];
+  if (!payload?.sub || payload.kind !== "application_session" || !APPLICATION_CAPABILITIES[app] || !capabilities.length) return null;
+  return { userId: payload.sub, app, grantId: payload.jti };
 }
 
 async function verifySignedGrant(token, publicKey, keyId) {

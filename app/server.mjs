@@ -116,6 +116,24 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
     const grantToken = signGrant({ sub: session.userId, aud: app, scope: [capability], jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString() }, portalConfig.privateKeyPem, { keyId: portalConfig.keyId });
     return sendJson(response, 200, { allowed: true, wouldAllow: true, reason: "active_application_license", mode: "enforce", app, capability, launchUrl: application.launchUrl, gatewayMode: "application-grant", grantToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString() }, cors);
   }
+  if (request.method === "POST" && url.pathname === "/api/v1/application-launches") {
+    const result = verifyGrant(request.headers.authorization?.replace(/^Bearer\s+/i, "") || "", portalConfig.publicKeyPem);
+    const source = result.valid ? result.payload : null;
+    const sourceApp = String(source?.aud || "").trim().toLowerCase();
+    const sourceCapabilities = Array.isArray(source?.scope) ? source.scope.filter((item) => (APPLICATION_CAPABILITIES[sourceApp] || []).includes(item)) : [];
+    if (!source?.sub || source.kind !== "application_session" || !APPLICATION_CAPABILITIES[sourceApp] || !sourceCapabilities.length) return sendJson(response, 401, { error: "invalid_application_session" }, cors);
+    if (!repository.portalForUser(source.sub).applications.some((item) => item.slug === sourceApp)) return sendJson(response, 403, { error: "source_application_not_licensed" }, cors);
+    const body = await readJson(request);
+    const app = String(body.app || "").trim().toLowerCase();
+    const capability = String(body.capability || "app.launch").trim().toLowerCase();
+    if (!/^[a-z][a-z0-9-]{1,63}$/.test(app) || !(APPLICATION_CAPABILITIES[app] || []).includes(capability)) return sendJson(response, 400, { error: "invalid_launch_request" }, cors);
+    const application = repository.portalForUser(source.sub).applications.find((item) => item.slug === app);
+    if (!application) return sendJson(response, 200, { allowed: false, wouldAllow: false, reason: "application_not_licensed", mode: "enforce" }, cors);
+    if (!application.launchUrl || !/^https:\/\//.test(application.launchUrl)) return sendJson(response, 400, { error: "application_launch_unavailable" }, cors);
+    const issuedAt = new Date(); const expiresAt = new Date(issuedAt.getTime() + 5 * 60 * 1000); const grantId = randomUUID();
+    const grantToken = signGrant({ sub: source.sub, aud: app, scope: [capability], jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString() }, portalConfig.privateKeyPem, { keyId: portalConfig.keyId });
+    return sendJson(response, 200, { allowed: true, wouldAllow: true, reason: "active_application_license", mode: "enforce", app, capability, launchUrl: application.launchUrl, gatewayMode: "application-grant", grantToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString() }, cors);
+  }
   if (request.method === "POST" && url.pathname === "/api/v1/application-grants/verify") {
     const result = verifyGrant(request.headers.authorization?.replace(/^Bearer\s+/i, "") || "", portalConfig.publicKeyPem);
     const payload = result.valid ? result.payload : null;

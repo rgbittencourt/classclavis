@@ -341,6 +341,13 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     })).json();
     assert.equal(sessionVerified.valid, true);
     assert.equal(sessionVerified.app, "classnotlibro");
+    const crossLaunch = await (await fetch(`${base}/api/v1/application-launches`, {
+      method: "POST", headers: { Authorization: `Bearer ${applicationSession.sessionToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ app: "classatelier", capability: "app.launch" })
+    })).json();
+    assert.equal(crossLaunch.allowed, true);
+    assert.equal(crossLaunch.app, "classatelier");
+    assert.equal(JSON.parse(Buffer.from(crossLaunch.grantToken.split(".")[1], "base64url")).aud, "classatelier");
     const events = await (await fetch(`${base}/api/v1/audit-events`, { headers })).json();
     assert.equal(events[0].eventType, "portal_session_issued");
     assert.equal(events.some((event) => event.eventType === "license_issued"), true);
