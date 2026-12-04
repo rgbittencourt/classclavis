@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.35.0 - 2026-12-04
+
+- permite que o proprietário abra o ClassClavis pelo card do ClassAtrium sem informar outra chave;
+- troca a concessão assinada `classclavis/app.launch` por uma sessão administrativa de oito horas somente depois de confirmar no servidor que a identidade é a proprietária ativa;
+- remove a concessão do endereço e conserva o código temporário por e-mail apenas como recuperação para a abertura direta do ClassClavis;
+- recusa a troca para identidades não proprietárias e mantém toda a auditoria da sessão.
+
 ## 0.34.2 - 2026-12-04
 
 - autoriza explicitamente a origem oficial `https://classauthor.vercel.app` a trocar concessões de abertura por sessões próprias;

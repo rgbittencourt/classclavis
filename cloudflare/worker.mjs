@@ -35,7 +35,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.34.2", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "application-session", retentionMode: "manual-stage-1" }, 200, cors);
+    return json({ status: "ok", version: "0.35.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "application-session", retentionMode: "manual-stage-1" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -102,6 +102,21 @@ export async function route(request, env) {
     if (!session) return json({ error: "invalid_portal_session" }, 401, cors);
     try { return json(await issueApplicationLaunch(env, session.userId, await request.json().catch(() => ({})), keys), 200, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
+  }
+  if (url.pathname === "/api/v1/sessions/owner/from-application-grant" && request.method === "POST") {
+    const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
+    const payload = await verifySignedGrant(bearer(request), keys.publicKey, keys.keyId);
+    const capabilities = Array.isArray(payload?.scope) ? payload.scope : [];
+    if (!payload?.sub || payload.aud !== "classclavis" || payload.kind || !capabilities.includes("app.launch")) return json({ error: "invalid_classclavis_grant" }, 401, cors);
+    const owner = await env.DB.prepare("SELECT id,status,is_owner isOwner FROM users WHERE id=?").bind(payload.sub).first();
+    if (!owner || owner.status !== "active" || !owner.isOwner) return json({ error: "owner_access_required" }, 403, cors);
+    const now = new Date();
+    const accessToken = randomSecret();
+    const sessionId = crypto.randomUUID();
+    const expiresAt = new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString();
+    await env.DB.prepare("INSERT INTO owner_sessions (id,owner_user_id,secret_hash,status,created_at,expires_at,last_used_at,revoked_at) VALUES (?,?,?,'active',?,?,?,NULL)").bind(sessionId, owner.id, await sha256Hex(accessToken), now.toISOString(), expiresAt, now.toISOString()).run();
+    await audit(env.DB, { actorUserId: owner.id, eventType: "owner_session_issued", decision: "allowed", reason: "classatrium_application_grant", resourceType: "owner_session", resourceId: sessionId });
+    return json({ accessToken, tokenType: "Bearer", expiresAt, owner: { id: owner.id, name: "Prof. Rogério Bittencourt" } }, 201, cors);
   }
   if (url.pathname === "/api/v1/application-grants/verify" && request.method === "POST") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);

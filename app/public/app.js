@@ -21,6 +21,34 @@ function obtainToken() {
   return sessionStorage.getItem("classclavis_owner_token") || "";
 }
 
+function obtainClassAtriumLaunch() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const apiBase = params.get("clavis");
+  const grant = params.get("grant");
+  if (!apiBase && !grant) return null;
+  history.replaceState(null, "", `${location.pathname}${location.search}`);
+  if (!apiBase || !grant) return null;
+  try {
+    const parsed = new URL(apiBase);
+    if (parsed.origin !== location.origin || parsed.pathname.replace(/\/$/, "") !== "/api/v1") return null;
+  } catch { return null; }
+  return { grant };
+}
+
+async function exchangeClassAtriumLaunch() {
+  const launch = obtainClassAtriumLaunch();
+  if (!launch) return false;
+  const response = await fetch("/api/v1/sessions/owner/from-application-grant", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${launch.grant}`, "Content-Type": "application/json" },
+    body: "{}"
+  });
+  const session = await response.json().catch(() => ({}));
+  if (!response.ok || !session.accessToken) return false;
+  sessionStorage.setItem("classclavis_owner_token", session.accessToken);
+  return true;
+}
+
 async function api(path, options = {}) {
   const response = await fetch(`/api/v1${path}`, {
     ...options,
@@ -40,6 +68,7 @@ async function initialize() {
     $("#accept-invitation-form").dataset.code = invitationCode;
     return;
   }
+  if (!obtainToken()) await exchangeClassAtriumLaunch();
   state.token = obtainToken();
   if (!state.token) return showAccessPanel();
   try {
