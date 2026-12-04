@@ -8,8 +8,8 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.37.0` preparado para publicação | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.37.0` preparada para publicação | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassClavis | `0.37.0` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.37.0` publicada | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
 | ClassAtrium | `0.17.3` publicado | <https://rgbittencourt.github.io/classatrium/> |
 | ClassAuthor | `1.24.0` publicado | <https://classauthor.vercel.app/> |
 | ClassAtelier | `1.39.0` publicado | <https://rgbittencourt.github.io/classatelier/> |
@@ -29,6 +29,7 @@
 - ClassAuthor `1.23.2` corrige também a regra posterior de `studio-ui.css`: a capa fica presa à viewport com rolagem interna, o workspace conserva rolagem de segurança e a portaria não aparece durante uma validação bem-sucedida. A aba real autenticada confirmou viewport de 616 px, conteúdo de 710 px, `overflow-y:auto`, portaria removida e versão `1.23.2`; `377/377` testes aprovados. ClassAtrium `0.17.2` sincroniza o card.
 - ClassAtelier `1.39.0` aplica o mesmo padrão de portaria: mostra “Validando seu acesso…” durante a confirmação, abre o editor quando autorizado e só explica a licença após uma negativa real. A concessão curta sai imediatamente do endereço, a sessão permanente do único proprietário fica neste navegador e as sessões comuns permanecem somente na aba. As quatro operações integradas com o ClassAuthor transportam a sessão do Atelier.
 - ClassAuthor `1.24.0` remove a exceção temporária por origem: figuras, slides, legendas e resumo de vídeo exigem agora uma sessão válida destinada ao ClassAtelier. A suíte completa do Author passou em `378/378`; os testes do Atelier para licença passaram em `4/4`, além das `63` verificações do corretor. ClassAtrium `0.17.3` sincroniza os dois cards.
+- ClassClavis `0.37.0` teve a migração remota `0034_classatelier_protected_cover.sql` aplicada e o Worker implantado com o identificador `2a3da526-b5b1-4894-9f02-5773d096bdf6`; saúde pública e ClassAtrium `0.17.3` confirmados após a publicação.
 
 Ao abrir qualquer ferramenta pelo ClassAtrium, a concessão assinada `app.launch` vale somente cinco minutos para realizar a passagem entre os dois aplicativos e é descartada logo depois. Para o Prof. Rogério Bittencourt, único proprietário, o Clavis troca essa mensagem técnica por uma sessão permanente: não existe encerramento automático no Atrium, no Clavis ou nas aplicações que já adotaram a sessão protegida. Os cinco minutos não são prazo de acesso. Todas as demais pessoas continuam sujeitas a licenças, revogação e sessões temporárias.
 
