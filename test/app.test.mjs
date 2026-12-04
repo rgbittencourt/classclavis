@@ -260,7 +260,7 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     });
     assert.equal(deniedPreflight.status, 403);
     const health = await (await fetch(`${base}/api/v1/health`)).json();
-    assert.equal(health.version, "0.31.2");
+    assert.equal(health.version, "0.32.0");
     assert.equal(health.launchGatewayMode, "application-grant");
     assert.equal(health.signingKeyMode, "ephemeral");
     const jwks = await (await fetch(`${base}/api/v1/jwks`)).json();
@@ -310,6 +310,12 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     const launchPayload = JSON.parse(Buffer.from(launch.grantToken.split(".")[1], "base64url"));
     assert.equal(launchPayload.aud, "classnotlibro");
     assert.deepEqual(launchPayload.scope, ["app.launch"]);
+    const verified = await (await fetch(`${base}/api/v1/application-grants/verify`, {
+      method: "POST", headers: { Authorization: `Bearer ${launch.grantToken}` }
+    })).json();
+    assert.equal(verified.valid, true);
+    assert.equal(verified.app, "classnotlibro");
+    assert.deepEqual(verified.capabilities, ["app.launch"]);
     const events = await (await fetch(`${base}/api/v1/audit-events`, { headers })).json();
     assert.equal(events[0].eventType, "portal_session_issued");
     assert.equal(events.some((event) => event.eventType === "license_issued"), true);

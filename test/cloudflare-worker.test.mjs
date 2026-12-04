@@ -86,7 +86,7 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.31.2");
+  assert.equal(health.version, "0.32.0");
   assert.equal(health.launchGatewayMode, "application-grant");
   assert.equal(health.retentionMode, "manual-stage-1");
   assert.equal(health.resourceAuthorizationMode, "enforce");
@@ -295,6 +295,16 @@ test("Worker emite concessão curta e retorna somente catálogo licenciado", asy
   const launchPayload = JSON.parse(Buffer.from(launch.grantToken.split(".")[1], "base64url"));
   assert.equal(launchPayload.aud, "classnotlibro");
   assert.deepEqual(launchPayload.scope, ["app.launch"]);
+  const puenteLaunch = await route(new Request("https://classclavis.example/api/v1/app-launches", {
+    method: "POST", headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "application/json", Origin: "https://atrium.example" },
+    body: JSON.stringify({ app: "classpuente", capability: "activity.configure" })
+  }), env);
+  const puente = await puenteLaunch.json();
+  const verified = await route(new Request("https://classclavis.example/api/v1/application-grants/verify", {
+    method: "POST", headers: { Authorization: `Bearer ${puente.grantToken}`, Origin: "https://atrium.example" }
+  }), env);
+  assert.equal(verified.status, 200);
+  assert.deepEqual(await verified.json(), { valid: true, app: "classpuente", capabilities: ["activity.configure"], expiresAt: JSON.parse(Buffer.from(puente.grantToken.split(".")[1], "base64url")).exp });
   const deniedApp = await route(new Request("https://classclavis.example/api/v1/authorizations/check", {
     method: "POST", headers: { Authorization: `Bearer ${session.accessToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ app: "classsaga", capability: "report.read" })

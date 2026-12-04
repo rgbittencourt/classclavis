@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.32.0 - 2026-12-04
+
+- adiciona `POST /api/v1/application-grants/verify` para as CAPAS das ferramentas;
+- revalida assinatura, prazo, público, capacidades reconhecidas e licença vigente;
+- inaugura a proteção de entrada no ClassPuente, sem substituir a autorização adicional das operações sensíveis.
+
 ## 0.31.2 - 2026-12-03
 
 - corrige o catálogo central para marcar ClassAtrium e ClassNotlibro como disponíveis;

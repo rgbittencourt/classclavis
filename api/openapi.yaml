@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: ClassClavis API
-  version: 0.31.2
+  version: 0.32.0
   description: API inicial de licenças, concessões e administração do Ecossistema Class.
 servers:
   - url: http://127.0.0.1:4174/api/v1
@@ -140,6 +140,15 @@ paths:
       responses:
         '200': { description: Decisão de lançamento; quando permitida, contém URL oficial e concessão curta. }
         '401': { description: Concessão do Atrium ausente, inválida ou expirada. }
+  /application-grants/verify:
+    post:
+      security: []
+      summary: Valida uma concessão curta apresentada pela aplicação de destino.
+      description: Confere assinatura, prazo, público, capacidades reconhecidas e se a licença continua ativa. A concessão deve ser enviada no cabeçalho Authorization.
+      responses:
+        '200': { description: Concessão válida e licença ainda ativa. }
+        '401': { description: Concessão ausente, inválida ou expirada. }
+        '403': { description: Licença revogada ou encerrada. }
   /activity-authorizations:
     post:
       summary: Emite ou reutiliza uma concessão persistente para habilitar o ClassNotlibro em uma atividade, mediante concessão curta do ClassPuente.

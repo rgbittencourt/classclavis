@@ -11,6 +11,10 @@
 | `notBefore` e `expiresAt` | Janela de validade. |
 
 O código pessoal do usuário proprietário é a única exceção: a autorização é marcada como permanente e não vence por data. O segredo continua armazenado apenas como hash e pode ser revogado. Todos os demais usuários exigem `expiresAt` futuro.
+
+### Validação na CAPA da aplicação
+
+`POST /api/v1/application-grants/verify` recebe a concessão curta no cabeçalho `Authorization: Bearer`. O ClassClavis confere assinatura Ed25519, prazo, público, capacidades reconhecidas e se a licença da pessoa continua vigente. A resposta nunca devolve o token. Uma CAPA deve liberar a interface somente após `valid: true`; operações sensíveis continuam obrigadas a validar sua autorização específica no servidor.
 | `graceUntil` | Tolerância operacional opcional. |
 | `status` | `active`, `suspended` ou `revoked`. |
 | `issuer` | Emissor confiável. |

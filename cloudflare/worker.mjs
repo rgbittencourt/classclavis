@@ -35,7 +35,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.31.2", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "application-grant", retentionMode: "manual-stage-1" }, 200, cors);
+    return json({ status: "ok", version: "0.32.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "application-grant", retentionMode: "manual-stage-1" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -102,6 +102,17 @@ export async function route(request, env) {
     if (!session) return json({ error: "invalid_portal_session" }, 401, cors);
     try { return json(await issueApplicationLaunch(env, session.userId, await request.json().catch(() => ({})), keys), 200, cors); }
     catch (error) { return json({ error: error.message }, 400, cors); }
+  }
+  if (url.pathname === "/api/v1/application-grants/verify" && request.method === "POST") {
+    const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
+    const payload = await verifySignedGrant(bearer(request), keys.publicKey, keys.keyId);
+    const app = String(payload?.aud || "").trim().toLowerCase();
+    const capabilities = Array.isArray(payload?.scope) ? payload.scope.filter((item) => (APPLICATION_CAPABILITIES[app] || []).includes(item)) : [];
+    if (!payload?.sub || !APPLICATION_CAPABILITIES[app] || !capabilities.length) return json({ valid: false, error: "invalid_application_grant" }, 401, cors);
+    const portal = await portalForUser(env.DB, payload.sub);
+    if (!portal.applications.some((item) => item.slug === app)) return json({ valid: false, error: "application_not_licensed" }, 403, cors);
+    await audit(env.DB, { actorUserId: payload.sub, eventType: "application_grant_verified", decision: "allowed", reason: "active_application_license", resourceType: app, resourceId: payload.jti || null });
+    return json({ valid: true, app, capabilities, expiresAt: payload.exp || null }, 200, cors);
   }
   if (url.pathname === "/api/v1/activity-authorizations" && request.method === "POST") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);

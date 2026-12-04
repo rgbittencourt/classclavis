@@ -44,7 +44,7 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   const cors = corsHeaders(request, allowedOrigins);
   if (request.method === "OPTIONS") return sendEmpty(response, cors ? 204 : 403, cors || {});
   if (url.pathname === "/api/v1/health") return sendJson(response, 200, {
-    status: "ok", version: "0.31.2", mode: "local-homologation", launchGatewayMode: "application-grant",
+    status: "ok", version: "0.32.0", mode: "local-homologation", launchGatewayMode: "application-grant",
     signingKeyMode: portalConfig.mode, signingKeyId: portalConfig.keyId
   }, cors);
   if (request.method === "GET" && url.pathname === "/api/v1/jwks") {
@@ -114,6 +114,16 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
     const issuedAt = new Date(); const expiresAt = new Date(issuedAt.getTime() + 5 * 60 * 1000); const grantId = randomUUID();
     const grantToken = signGrant({ sub: session.userId, aud: app, scope: [capability], jti: grantId, iat: issuedAt.toISOString(), nbf: issuedAt.toISOString(), exp: expiresAt.toISOString() }, portalConfig.privateKeyPem, { keyId: portalConfig.keyId });
     return sendJson(response, 200, { allowed: true, wouldAllow: true, reason: "active_application_license", mode: "enforce", app, capability, launchUrl: application.launchUrl, gatewayMode: "application-grant", grantToken, tokenType: "Bearer", expiresAt: expiresAt.toISOString() }, cors);
+  }
+  if (request.method === "POST" && url.pathname === "/api/v1/application-grants/verify") {
+    const result = verifyGrant(request.headers.authorization?.replace(/^Bearer\s+/i, "") || "", portalConfig.publicKeyPem);
+    const payload = result.valid ? result.payload : null;
+    const app = String(payload?.aud || "").trim().toLowerCase();
+    const capabilities = Array.isArray(payload?.scope) ? payload.scope.filter((item) => (APPLICATION_CAPABILITIES[app] || []).includes(item)) : [];
+    if (!payload?.sub || !APPLICATION_CAPABILITIES[app] || !capabilities.length) return sendJson(response, 401, { valid: false, error: "invalid_application_grant" }, cors);
+    const licensed = repository.portalForUser(payload.sub).applications.some((item) => item.slug === app);
+    if (!licensed) return sendJson(response, 403, { valid: false, error: "application_not_licensed" }, cors);
+    return sendJson(response, 200, { valid: true, app, capabilities, expiresAt: payload.exp || null }, cors);
   }
   if (!authorized(request, token)) return sendJson(response, 401, { error: "unauthorized" }, cors);
   if (request.method === "GET" && url.pathname === "/api/v1/me") {
@@ -287,7 +297,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const host = process.env.HOST || "127.0.0.1";
   const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
   server.listen(port, host, () => {
-    console.log(`ClassClavis v0.31.2 em http://${host}:${port}/#token=${token}`);
+    console.log(`ClassClavis v0.32.0 em http://${host}:${port}/#token=${token}`);
     console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
   });
 }
