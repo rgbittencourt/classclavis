@@ -8,10 +8,10 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.38.3` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.38.3` publicada | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
-| ClassAtrium | `0.18.1` publicado | <https://rgbittencourt.github.io/classatrium/> |
-| ClassAuthor | `1.25.0` publicado | <https://classauthor.vercel.app/> |
+| ClassClavis | `0.38.4` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.38.4` publicada | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassAtrium | `0.18.2` publicado | <https://rgbittencourt.github.io/classatrium/> |
+| ClassAuthor | `1.25.2` publicado | <https://classauthor.vercel.app/> |
 | ClassAtelier | `1.40.2` publicado | <https://rgbittencourt.github.io/classatelier/> |
 | ClassAcervo | `1.9.1` publicado | <https://rgbittencourt.github.io/classacervo/> |
 | ClassPuente | `0.12.1` publicado | <https://rgbittencourt.github.io/classpuente/public/> |
@@ -34,6 +34,7 @@
 - ClassClavis `0.38.0`, ClassAuthor `1.25.0`, ClassAtelier `1.40.0` e ClassAcervo `1.9.0` implantam a navegação licenciada direta entre aplicações: o aplicativo de origem pede ao Clavis uma concessão específica para o destino, sem obrigar a pessoa a voltar manualmente ao Atrium.
 - ClassAtrium `0.18.0` passa a tratar o catálogo retornado pelo ClassClavis como fonte oficial das versões, endereços e estados dos cards; o arquivo local fica apenas como apoio visual. ClassAtelier `1.40.1` mantém a tela “Validando seu acesso…” visível por pelo menos 900 ms antes de abrir o ClassAcervo. ClassClavis `0.38.2` sincroniza as duas versões no catálogo central pela migração `0038_atrium_catalog_authority.sql`.
 - As portarias de acesso sem licença de ClassAtelier `1.40.2`, ClassAcervo `1.9.1` e ClassPuente `0.12.1` seguem o padrão visual do ClassAuthor: somente cartão central, marca do aplicativo, fundo claro, botão coral e a mesma orientação de acesso pelo ClassAtrium. ClassAtrium `0.18.1` atualiza a contingência local e ClassClavis `0.38.3` registra as versões pela migração `0039_standard_access_gates.sql`.
+- ClassAuthor `1.25.2` promove formalmente o redesenho do estúdio a interface principal de produção, remove as marcas “teste” e “nova proposta” e adota o subtítulo “estúdio de autoria pedagógica”. ClassAtrium `0.18.2`, ClassClavis `0.38.4` e a migração `0040_classauthor_production_design.sql` sincronizam o catálogo.
 
 Ao abrir qualquer ferramenta pelo ClassAtrium, a concessão assinada `app.launch` vale somente cinco minutos para realizar a passagem entre os dois aplicativos e é descartada logo depois. Para o Prof. Rogério Bittencourt, único proprietário, o Clavis troca essa mensagem técnica por uma sessão permanente: não existe encerramento automático no Atrium, no Clavis ou nas aplicações que já adotaram a sessão protegida. Os cinco minutos não são prazo de acesso. Todas as demais pessoas continuam sujeitas a licenças, revogação e sessões temporárias.
 
@@ -237,7 +238,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md`, `docs/FLUXO-OPERACIONAL.md` e `docs/PRAZOS-E-VALIDADES.md` no repositório `rgbittencourt/classclavis`, depois o Manual Completo `1.24.0` e a política `0.5` em `rgbittencourt/ecossistema-class-marcas`. Estão publicados ClassClavis `0.38.3`, ClassAtrium `0.18.1`, ClassAuthor `1.25.0`, ClassAtelier `1.40.2`, ClassAcervo `1.9.1`, ClassPuente `0.12.1`, Extensão ClassPuente `0.6.2` e ClassNotlibro `0.12.2`. ClassAuthor, ClassAtelier, ClassAcervo e ClassPuente possuem portarias padronizadas e validam o acesso pelo ClassClavis. Existe uma única credencial humana permanente do proprietário; suas sessões no Clavis, no Atrium e nas aplicações protegidas também são permanentes. A concessão de passagem continua válida por cinco minutos e descartável para todos, pois não é licença nem sessão. As demais pessoas têm sessão do Atrium de dez minutos e sessões próprias de até oito horas, sempre limitadas pela licença. O estudante não acessa ferramentas do Ecossistema Class: assiste à aula no Moodle e, quando o professor habilita, usa somente o caderno incorporado, sem relatórios nem exportação. Preserve Versionamento Semântico, documentação, capturas atuais, testes, GitHub, a tabela canônica de prazos e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md`, `docs/FLUXO-OPERACIONAL.md` e `docs/PRAZOS-E-VALIDADES.md` no repositório `rgbittencourt/classclavis`, depois o Manual Completo `1.25.0`, a referência de design do ClassAuthor e a política `0.5` em `rgbittencourt/ecossistema-class-marcas`. Estão publicados ClassClavis `0.38.4`, ClassAtrium `0.18.2`, ClassAuthor `1.25.2`, ClassAtelier `1.40.2`, ClassAcervo `1.9.1`, ClassPuente `0.12.1`, Extensão ClassPuente `0.6.2` e ClassNotlibro `0.12.2`. ClassAuthor, ClassAtelier, ClassAcervo e ClassPuente possuem portarias padronizadas e validam o acesso pelo ClassClavis. Existe uma única credencial humana permanente do proprietário; suas sessões no Clavis, no Atrium e nas aplicações protegidas também são permanentes. A concessão de passagem continua válida por cinco minutos e descartável para todos, pois não é licença nem sessão. As demais pessoas têm sessão do Atrium de dez minutos e sessões próprias de até oito horas, sempre limitadas pela licença. O estudante não acessa ferramentas do Ecossistema Class: assiste à aula no Moodle e, quando o professor habilita, usa somente o caderno incorporado, sem relatórios nem exportação. Preserve Versionamento Semântico, documentação, capturas atuais, testes, GitHub, a tabela canônica de prazos e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 

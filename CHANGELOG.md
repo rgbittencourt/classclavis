@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.38.4 - 2026-12-05
+
+- registra ClassAuthor `1.25.2` como interface principal de produção, sem rótulos de teste;
+- sincroniza ClassAtrium `0.18.2` e o catálogo oficial pela migração `0040_classauthor_production_design.sql`;
+- atualiza o estado de continuidade e a referência do Manual Completo `1.25.0`.
+
 ## 0.38.3 - 2026-12-05
 
 - sincroniza o catálogo oficial com as portarias padronizadas de ClassAtelier `1.40.2`, ClassAcervo `1.9.1` e ClassPuente `0.12.1`;
