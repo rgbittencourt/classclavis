@@ -17,7 +17,7 @@
 | ClassPuente | `0.12.1` publicado | <https://rgbittencourt.github.io/classpuente/public/> |
 | Extensão ClassPuente | `0.6.2` | download pelo ClassPuente |
 | ClassNotlibro | `0.12.2` | <https://caderno-aula-lti-homologacao.vercel.app/> |
-| Manual completo | `1.23.0` | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
+| Manual completo | `1.24.0` | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
 
 ### Publicação protegida mais recente
 
@@ -237,7 +237,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md`, `docs/FLUXO-OPERACIONAL.md` e `docs/PRAZOS-E-VALIDADES.md` no repositório `rgbittencourt/classclavis`, depois o Manual Completo `1.23.0` e a política `0.5` em `rgbittencourt/ecossistema-class-marcas`. Estão publicados ClassClavis `0.38.3`, ClassAtrium `0.18.1`, ClassAuthor `1.25.0`, ClassAtelier `1.40.2`, ClassAcervo `1.9.1`, ClassPuente `0.12.1`, Extensão ClassPuente `0.6.2` e ClassNotlibro `0.12.2`. ClassAuthor, ClassAtelier, ClassAcervo e ClassPuente possuem portarias padronizadas e validam o acesso pelo ClassClavis. Existe uma única credencial humana permanente do proprietário; suas sessões no Clavis, no Atrium e nas aplicações protegidas também são permanentes. A concessão de passagem continua válida por cinco minutos e descartável para todos, pois não é licença nem sessão. As demais pessoas têm sessão do Atrium de dez minutos e sessões próprias de até oito horas, sempre limitadas pela licença. O estudante não acessa ferramentas do Ecossistema Class: assiste à aula no Moodle e, quando o professor habilita, usa somente o caderno incorporado, sem relatórios nem exportação. Preserve Versionamento Semântico, documentação, capturas atuais, testes, GitHub, a tabela canônica de prazos e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md`, `docs/FLUXO-OPERACIONAL.md` e `docs/PRAZOS-E-VALIDADES.md` no repositório `rgbittencourt/classclavis`, depois o Manual Completo `1.24.0` e a política `0.5` em `rgbittencourt/ecossistema-class-marcas`. Estão publicados ClassClavis `0.38.3`, ClassAtrium `0.18.1`, ClassAuthor `1.25.0`, ClassAtelier `1.40.2`, ClassAcervo `1.9.1`, ClassPuente `0.12.1`, Extensão ClassPuente `0.6.2` e ClassNotlibro `0.12.2`. ClassAuthor, ClassAtelier, ClassAcervo e ClassPuente possuem portarias padronizadas e validam o acesso pelo ClassClavis. Existe uma única credencial humana permanente do proprietário; suas sessões no Clavis, no Atrium e nas aplicações protegidas também são permanentes. A concessão de passagem continua válida por cinco minutos e descartável para todos, pois não é licença nem sessão. As demais pessoas têm sessão do Atrium de dez minutos e sessões próprias de até oito horas, sempre limitadas pela licença. O estudante não acessa ferramentas do Ecossistema Class: assiste à aula no Moodle e, quando o professor habilita, usa somente o caderno incorporado, sem relatórios nem exportação. Preserve Versionamento Semântico, documentação, capturas atuais, testes, GitHub, a tabela canônica de prazos e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 
