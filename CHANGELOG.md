@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.3 - 2026-12-05
+
+- sincroniza o catálogo oficial com as portarias padronizadas de ClassAtelier `1.40.2`, ClassAcervo `1.9.1` e ClassPuente `0.12.1`;
+- registra ClassAtrium `0.18.1`, que mantém atualizada a cópia local de contingência do catálogo.
+
 ## 0.38.2 - 2026-12-04
 
 - sincroniza o catálogo oficial com ClassAtelier `1.40.1` e ClassAtrium `0.18.0`;

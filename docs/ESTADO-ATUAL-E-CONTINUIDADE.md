@@ -8,13 +8,13 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.38.2` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.38.2` publicada | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
-| ClassAtrium | `0.18.0` publicado | <https://rgbittencourt.github.io/classatrium/> |
+| ClassClavis | `0.38.3` publicado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.38.3` publicada | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassAtrium | `0.18.1` publicado | <https://rgbittencourt.github.io/classatrium/> |
 | ClassAuthor | `1.25.0` publicado | <https://classauthor.vercel.app/> |
-| ClassAtelier | `1.40.1` publicado | <https://rgbittencourt.github.io/classatelier/> |
-| ClassAcervo | `1.9.0` publicado | <https://rgbittencourt.github.io/classacervo/> |
-| ClassPuente | `0.12.0` publicado | <https://rgbittencourt.github.io/classpuente/public/> |
+| ClassAtelier | `1.40.2` publicado | <https://rgbittencourt.github.io/classatelier/> |
+| ClassAcervo | `1.9.1` publicado | <https://rgbittencourt.github.io/classacervo/> |
+| ClassPuente | `0.12.1` publicado | <https://rgbittencourt.github.io/classpuente/public/> |
 | Extensão ClassPuente | `0.6.2` | download pelo ClassPuente |
 | ClassNotlibro | `0.12.2` | <https://caderno-aula-lti-homologacao.vercel.app/> |
 | Manual completo | `1.22.0` publicado | <https://github.com/rgbittencourt/ecossistema-class-marcas/blob/main/docs/MANUAL-COMPLETO-ECOSSISTEMA-CLASS.md> |
@@ -33,6 +33,7 @@
 - ClassAtelier `1.39.1` corrige o caminho da marca exibida durante a validação; ClassAtrium `0.17.4` sincroniza o card e a migração `0035_classatelier_logo_fix.sql` atualiza o catálogo remoto.
 - ClassClavis `0.38.0`, ClassAuthor `1.25.0`, ClassAtelier `1.40.0` e ClassAcervo `1.9.0` implantam a navegação licenciada direta entre aplicações: o aplicativo de origem pede ao Clavis uma concessão específica para o destino, sem obrigar a pessoa a voltar manualmente ao Atrium.
 - ClassAtrium `0.18.0` passa a tratar o catálogo retornado pelo ClassClavis como fonte oficial das versões, endereços e estados dos cards; o arquivo local fica apenas como apoio visual. ClassAtelier `1.40.1` mantém a tela “Validando seu acesso…” visível por pelo menos 900 ms antes de abrir o ClassAcervo. ClassClavis `0.38.2` sincroniza as duas versões no catálogo central pela migração `0038_atrium_catalog_authority.sql`.
+- As portarias de acesso sem licença de ClassAtelier `1.40.2`, ClassAcervo `1.9.1` e ClassPuente `0.12.1` seguem o padrão visual do ClassAuthor: somente cartão central, marca do aplicativo, fundo claro, botão coral e a mesma orientação de acesso pelo ClassAtrium. ClassAtrium `0.18.1` atualiza a contingência local e ClassClavis `0.38.3` registra as versões pela migração `0039_standard_access_gates.sql`.
 
 Ao abrir qualquer ferramenta pelo ClassAtrium, a concessão assinada `app.launch` vale somente cinco minutos para realizar a passagem entre os dois aplicativos e é descartada logo depois. Para o Prof. Rogério Bittencourt, único proprietário, o Clavis troca essa mensagem técnica por uma sessão permanente: não existe encerramento automático no Atrium, no Clavis ou nas aplicações que já adotaram a sessão protegida. Os cinco minutos não são prazo de acesso. Todas as demais pessoas continuam sujeitas a licenças, revogação e sessões temporárias.
 
