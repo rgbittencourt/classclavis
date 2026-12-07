@@ -57,7 +57,7 @@ async function fetchWithTimeout(url, fetchFn, timeoutMs) {
 export async function resolveApplicationVersion(slug, fallbackVersion, {
   fetchFn = globalThis.fetch,
   timeoutMs = 2500,
-  cacheTtlMs = 5 * 60 * 1000,
+  cacheTtlMs = 60 * 1000,
   now = Date.now()
 } = {}) {
   const cached = versionCache.get(slug);

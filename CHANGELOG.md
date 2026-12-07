@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.40.1 - 2026-12-07
+
+- reduz de cinco minutos para um minuto o cache das versões publicadas pelas aplicações;
+- atualiza o catálogo de contingência do ClassTilpass para `0.15.3`;
+- evita que o ClassAtrium permaneça exibindo uma versão anterior depois de uma publicação concluída.
+
 ## 0.40.0 - 2026-12-07
 
 - cadastra o ClassTilpass `0.15.0` no catálogo oficial e no gateway de lançamentos;
