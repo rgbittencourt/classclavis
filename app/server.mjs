@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { openDatabase, createRepository } from "./db.mjs";
 import { signGrant, verifyGrant } from "../src/token.mjs";
 import { createSigningMaterial, signingKeyFromEnvironment } from "../src/signing-keys.mjs";
+import { resolveApplicationVersions } from "./application-versions.mjs";
 
 const APP_DIR = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = resolve(APP_DIR, "public");
@@ -44,7 +45,7 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   const cors = corsHeaders(request, allowedOrigins);
   if (request.method === "OPTIONS") return sendEmpty(response, cors ? 204 : 403, cors || {});
   if (url.pathname === "/api/v1/health") return sendJson(response, 200, {
-    status: "ok", version: "0.38.5", mode: "local-homologation", launchGatewayMode: "cross-application-session",
+    status: "ok", version: "0.39.0", mode: "local-homologation", launchGatewayMode: "cross-application-session",
     signingKeyMode: portalConfig.mode, signingKeyId: portalConfig.keyId
   }, cors);
   if (request.method === "GET" && url.pathname === "/api/v1/jwks") {
@@ -85,7 +86,10 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   if (request.method === "GET" && url.pathname === "/api/v1/me/apps") {
     const session = portalSession(request, portalConfig.publicKeyPem, portalConfig.keyId);
     if (!session) return sendJson(response, 401, { error: "invalid_portal_session" }, cors);
-    return sendJson(response, 200, repository.portalForUser(session.userId), cors);
+    const portal = repository.portalForUser(session.userId);
+    portal.applications = await resolveApplicationVersions(portal.applications);
+    portal.versionsUpdatedAt = new Date().toISOString();
+    return sendJson(response, 200, portal, cors);
   }
   if (request.method === "POST" && url.pathname === "/api/v1/authorizations/check") {
     const session = portalSession(request, portalConfig.publicKeyPem, portalConfig.keyId);
@@ -338,7 +342,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const host = process.env.HOST || "127.0.0.1";
   const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
   server.listen(port, host, () => {
-    console.log(`ClassClavis v0.38.5 em http://${host}:${port}/#token=${token}`);
+    console.log(`ClassClavis v0.39.0 em http://${host}:${port}/#token=${token}`);
     console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
   });
 }

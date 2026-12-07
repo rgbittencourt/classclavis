@@ -1,3 +1,5 @@
+import { resolveApplicationVersions } from "../app/application-versions.mjs";
+
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const APPLICATION_CAPABILITIES = Object.freeze({
@@ -35,7 +37,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.38.5", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "cross-application-session", retentionMode: "manual-stage-1" }, 200, cors);
+    return json({ status: "ok", version: "0.39.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "cross-application-session", applicationVersionMode: "automatic-five-minute-cache", retentionMode: "manual-stage-1" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -87,7 +89,12 @@ export async function route(request, env) {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
     const session = await verifyPortalGrant(bearer(request), keys.publicKey, keys.keyId);
     if (!session) return json({ error: "invalid_portal_session" }, 401, cors);
-    return json(await portalForUser(env.DB, session.userId), 200, cors);
+    const portal = await portalForUser(env.DB, session.userId);
+    portal.applications = await resolveApplicationVersions(portal.applications, {
+      fetchFn: env.APPLICATION_VERSION_FETCH || globalThis.fetch
+    });
+    portal.versionsUpdatedAt = new Date().toISOString();
+    return json(portal, 200, cors);
   }
   if (url.pathname === "/api/v1/authorizations/check" && request.method === "POST") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
@@ -872,7 +879,7 @@ async function portalForUser(db, userId) {
     WHERE d.status='active' AND i.status='active' AND lower(?) LIKE '%@' || lower(d.domain)
     ORDER BY length(d.domain) DESC LIMIT 1`).bind(user.email).first() : null;
   const now = new Date().toISOString();
-  const applications = user.isOwner ? await db.prepare(`SELECT slug,name,status,launch_url launchUrl FROM applications WHERE status IN ('active','pilot') ORDER BY name`).all() : await db.prepare(`SELECT DISTINCT a.slug, a.name, a.status, a.launch_url AS launchUrl
+  const applications = user.isOwner ? await db.prepare(`SELECT slug,name,version,status,launch_url launchUrl FROM applications WHERE status IN ('active','pilot') ORDER BY name`).all() : await db.prepare(`SELECT DISTINCT a.slug, a.name, a.version, a.status, a.launch_url AS launchUrl
     FROM applications a JOIN entitlements e ON e.application_id = a.id AND e.status = 'active'
     JOIN licenses l ON l.id = e.license_id AND l.status = 'active'
     WHERE a.status IN ('active','pilot') AND l.not_before <= ? AND l.expires_at > ?

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.39.0 - 2026-12-06
+
+- consulta automaticamente a versão publicada por cada aplicação do Ecossistema Class;
+- devolve ao ClassAtrium a versão real, a fonte consultada e a indicação de atualização automática;
+- executa as consultas em paralelo, com limite de tempo, cache de cinco minutos e fallback para a última versão do catálogo;
+- prepara ClassGradus e ClassElenchos para atualização automática assim que suas publicações estiverem disponíveis;
+- sincroniza o ClassAtrium `0.19.0` e a migração `0042_automatic_application_versions.sql`.
+
 ## 0.38.5 - 2026-12-06
 
 - registra ClassAuthor `2.0.0` e sua compatibilidade com projetos da série `1.x`;

@@ -12,6 +12,9 @@ function environment() {
     CLASSCLAVIS_PUBLIC_URL: "https://classclavis.example",
     CLASSATRIUM_URL: "https://atrium.example/",
     ALLOWED_ORIGINS: "https://atrium.example,https://classauthor.vercel.app",
+    APPLICATION_VERSION_FETCH: async (url) => new Response(JSON.stringify({
+      version: url.includes("classatrium") ? "0.19.0" : "0.39.0"
+    }), { status: 200, headers: { "Content-Type": "application/json" } }),
     DB: fakeD1()
   };
 }
@@ -33,7 +36,7 @@ function fakeD1() {
           return null;
         },
         async all() {
-          if (sql.includes("FROM applications")) return { results: [{ slug: "classatrium", name: "ClassAtrium", status: "pilot", launchUrl: "https://atrium.example/" }, { slug: "classclavis", name: "ClassClavis", status: "active", launchUrl: "https://classclavis.example/" }, { slug: "classnotlibro", name: "ClassNotlibro", status: "pilot", launchUrl: "https://notlibro.example/" }, { slug: "classpuente", name: "ClassPuente", status: "pilot", launchUrl: "https://puente.example/" }] };
+          if (sql.includes("FROM applications")) return { results: [{ slug: "classatrium", name: "ClassAtrium", version: "0.18.3", status: "pilot", launchUrl: "https://atrium.example/" }, { slug: "classclavis", name: "ClassClavis", version: "0.38.5", status: "active", launchUrl: "https://classclavis.example/" }, { slug: "classnotlibro", name: "ClassNotlibro", version: "0.12.2", status: "pilot", launchUrl: "https://notlibro.example/" }, { slug: "classpuente", name: "ClassPuente", version: "0.12.1", status: "pilot", launchUrl: "https://puente.example/" }] };
           return { results: [] };
         },
         bind(...values) {
@@ -91,7 +94,7 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.38.5");
+  assert.equal(health.version, "0.39.0");
   assert.equal(health.launchGatewayMode, "cross-application-session");
   assert.equal(health.retentionMode, "manual-stage-1");
   assert.equal(health.resourceAuthorizationMode, "enforce");

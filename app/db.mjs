@@ -65,7 +65,7 @@ function seed(db) {
     updateLaunchUrl.run(app[3], now, app[0]);
   }
   const catalog = {
-    classauthor:["2.0.0","Planejamento e autoria pedagógica assistida."],classatelier:["1.40.2","Edição visual, composição e acabamento de aulas interativas, com acesso licenciado pelo ClassClavis."],classacervo:["1.9.1","Organização, publicação e preservação de cursos e materiais."],classpuente:["0.12.1","Integração assistida entre o Ecossistema Class e ambientes Moodle."],classnotlibro:["0.12.2","Anotações pessoais, destaques, post-its e escrita sobre a aula."],classsaga:["0.6.3","Relatórios pedagógicos e trajetórias de aprendizagem."],classatrium:["0.18.3","Portal de entrada para ferramentas autorizadas."],classclavis:["0.38.5","Administração de pessoas, escopos, licenças e auditoria de acesso."]
+    classauthor:["2.0.0","Planejamento e autoria pedagógica assistida."],classatelier:["1.40.2","Edição visual, composição e acabamento de aulas interativas, com acesso licenciado pelo ClassClavis."],classacervo:["1.9.1","Organização, publicação e preservação de cursos e materiais."],classpuente:["0.12.1","Integração assistida entre o Ecossistema Class e ambientes Moodle."],classnotlibro:["0.12.2","Anotações pessoais, destaques, post-its e escrita sobre a aula."],classsaga:["0.6.3","Relatórios pedagógicos e trajetórias de aprendizagem."],classatrium:["0.19.0","Portal de entrada para ferramentas autorizadas."],classclavis:["0.39.0","Administração de pessoas, escopos, licenças e auditoria de acesso."]
   };
   for(const [slug,[version,description]] of Object.entries(catalog)) db.prepare("UPDATE applications SET version=?,description=?,icon_url=?,updated_at=? WHERE slug=?").run(version,description,`https://rgbittencourt.github.io/classatrium/assets/apps/${slug}-icone.svg`,now,slug);
 
@@ -233,7 +233,7 @@ export function createRepository(db) {
         WHERE d.status='active' AND i.status='active' AND lower(?) LIKE '%@' || lower(d.domain)
         ORDER BY length(d.domain) DESC LIMIT 1`).get(user.email) : null;
       const now = new Date().toISOString();
-      const applications = user.isOwner ? db.prepare(`SELECT slug,name,status,launch_url AS launchUrl FROM applications WHERE status IN ('active','pilot') ORDER BY name`).all() : db.prepare(`SELECT DISTINCT a.slug, a.name, a.status,
+      const applications = user.isOwner ? db.prepare(`SELECT slug,name,version,status,launch_url AS launchUrl FROM applications WHERE status IN ('active','pilot') ORDER BY name`).all() : db.prepare(`SELECT DISTINCT a.slug, a.name, a.version, a.status,
         a.launch_url AS launchUrl
         FROM applications a
         JOIN entitlements e ON e.application_id = a.id AND e.status = 'active'
