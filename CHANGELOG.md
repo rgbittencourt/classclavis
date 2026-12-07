@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.38.5 - 2026-12-06
+
+- registra ClassAuthor `2.0.0` e sua compatibilidade com projetos da série `1.x`;
+- sincroniza ClassAtrium `0.18.3` e o catálogo oficial pela migração `0041_classauthor_2_0_0.sql`;
+- atualiza a continuidade e o Manual Completo `1.26.0`.
+
 ## 0.38.4 - 2026-12-05
 
 - registra ClassAuthor `1.25.2` como interface principal de produção, sem rótulos de teste;
