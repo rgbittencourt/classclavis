@@ -23,6 +23,7 @@ export const APPLICATION_VERSION_SOURCES = Object.freeze({
     { url: "https://caderno-aula-lti-homologacao.vercel.app/", format: "text" }
   ],
   classsaga: [{ url: "https://rgbittencourt.github.io/classsaga/", format: "text" }, githubPackage("classsaga"), githubReadme("classsaga")],
+  classtilpass: [{ url: "https://classtilpass-homologacao.onrender.com/saude", format: "json-version" }, githubReadme("classtilpass")],
   classclavis: [{ url: "https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health", format: "json-version" }, githubPackage("classclavis"), githubReadme("classclavis")],
   classgradus: [{ url: "https://rgbittencourt.github.io/classgradus/", format: "text" }, githubPackage("classgradus"), githubReadme("classgradus")],
   classelenchos: [{ url: "https://rgbittencourt.github.io/classelenchos/", format: "text" }, githubPackage("classelenchos"), githubReadme("classelenchos")]

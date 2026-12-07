@@ -15,7 +15,7 @@ test("seed administrativo cria IFSC, campus, proprietário e catálogo", () => {
   assert.equal(dashboard.institutions, 1);
   assert.equal(dashboard.campuses, 1);
   assert.equal(dashboard.users, 1);
-  assert.equal(dashboard.applications, 10);
+  assert.equal(dashboard.applications, 11);
   assert.equal(dashboard.activeLicenses, 0);
   assert.equal(repo.applications().some((app) => app.slug === "classatrium"), true);
   assert.equal(repo.applications().find((app) => app.slug === "classatrium").status, "active");
@@ -121,7 +121,7 @@ test("licença institucional projeta ferramentas somente para membro ativo", () 
   const portal = repo.portalForUser(member.userId);
   assert.deepEqual(portal.applications.map((app) => app.slug), ["classacervo", "classatelier"]);
   assert.equal(portal.user.institutionName, "Instituto Federal de Santa Catarina");
-  assert.equal(repo.portalForUser("user_owner_rogerio").applications.length, 10);
+  assert.equal(repo.portalForUser("user_owner_rogerio").applications.length, 11);
   db.close();
 });
 
@@ -147,7 +147,7 @@ test("licença de câmpus alcança apenas membros importados naquela unidade", (
   const person = repo.users().find((item) => item.email === "docente.campus@ifsc.edu.br");
   repo.issueCampusLicense({ campusId: campus.id, appSlugs: ["classsaga"], expiresAt: new Date(Date.now() + 365 * 86400000).toISOString() });
   assert.deepEqual(repo.portalForUser(person.id).applications.map((app) => app.slug), ["classsaga"]);
-  assert.deepEqual(repo.portalForUser("user_owner_rogerio").applications.length, 10);
+  assert.deepEqual(repo.portalForUser("user_owner_rogerio").applications.length, 11);
   db.close();
 });
 
@@ -274,7 +274,7 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     });
     assert.equal(deniedPreflight.status, 403);
     const health = await (await fetch(`${base}/api/v1/health`)).json();
-    assert.equal(health.version, "0.39.0");
+    assert.equal(health.version, "0.40.0");
     assert.equal(health.launchGatewayMode, "cross-application-session");
     assert.equal(health.signingKeyMode, "ephemeral");
     const jwks = await (await fetch(`${base}/api/v1/jwks`)).json();
@@ -284,7 +284,7 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     assert.equal((await fetch(`${base}/api/v1/dashboard`)).status, 401);
     const headers = { Authorization: "Bearer test-owner-token" };
     const dashboard = await (await fetch(`${base}/api/v1/dashboard`, { headers })).json();
-    assert.equal(dashboard.applications, 10);
+    assert.equal(dashboard.applications, 11);
     const expires = new Date(Date.now() + 365 * 86400000).toISOString();
     const issued = await fetch(`${base}/api/v1/licenses`, {
       method: "POST",
@@ -304,7 +304,7 @@ test("API local protege dados e permite emissão pelo proprietário", async () =
     assert.equal((await fetch(`${base}/api/v1/me/apps`, { headers })).status, 401);
     const portalHeaders = { Authorization: `Bearer ${portalSession.accessToken}` };
     const portal = await (await fetch(`${base}/api/v1/me/apps`, { headers: portalHeaders })).json();
-    assert.equal(portal.applications.length, 10);
+    assert.equal(portal.applications.length, 11);
     assert.equal(portal.applications.some((app) => app.slug === "classnotlibro"), true);
     const applicationDecision = await (await fetch(`${base}/api/v1/authorizations/check`, {
       method: "POST", headers: { ...portalHeaders, "Content-Type": "application/json" },

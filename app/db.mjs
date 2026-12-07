@@ -54,7 +54,8 @@ function seed(db) {
     ["app_classgradus", "classgradus", "ClassGradus", null, "pilot"],
     ["app_classelenchos", "classelenchos", "ClassElenchos", null, "pilot"],
     ["app_classatrium", "classatrium", "ClassAtrium", "https://rgbittencourt.github.io/classatrium/", "active"],
-    ["app_classclavis", "classclavis", "ClassClavis", "https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/", "active"]
+    ["app_classclavis", "classclavis", "ClassClavis", "https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/", "active"],
+    ["app_classtilpass", "classtilpass", "ClassTilpass", "https://classtilpass-homologacao.onrender.com/", "pilot"]
   ];
   const insertApp = db.prepare(`INSERT OR IGNORE INTO applications
     (id, slug, name, launch_url, status, created_at, updated_at)
@@ -65,7 +66,7 @@ function seed(db) {
     updateLaunchUrl.run(app[3], now, app[0]);
   }
   const catalog = {
-    classauthor:["2.0.0","Planejamento e autoria pedagógica assistida."],classatelier:["1.40.2","Edição visual, composição e acabamento de aulas interativas, com acesso licenciado pelo ClassClavis."],classacervo:["1.9.1","Organização, publicação e preservação de cursos e materiais."],classpuente:["0.12.1","Integração assistida entre o Ecossistema Class e ambientes Moodle."],classnotlibro:["0.12.2","Anotações pessoais, destaques, post-its e escrita sobre a aula."],classsaga:["0.6.3","Relatórios pedagógicos e trajetórias de aprendizagem."],classatrium:["0.19.0","Portal de entrada para ferramentas autorizadas."],classclavis:["0.39.0","Administração de pessoas, escopos, licenças e auditoria de acesso."]
+    classauthor:["2.0.0","Planejamento e autoria pedagógica assistida."],classatelier:["1.40.2","Edição visual, composição e acabamento de aulas interativas, com acesso licenciado pelo ClassClavis."],classacervo:["1.9.1","Organização, publicação e preservação de cursos e materiais."],classpuente:["0.12.1","Integração assistida entre o Ecossistema Class e ambientes Moodle."],classnotlibro:["0.12.2","Anotações pessoais, destaques, post-its e escrita sobre a aula."],classsaga:["0.6.3","Relatórios pedagógicos e trajetórias de aprendizagem."],classtilpass:["0.15.0","Adaptação assistida e revisada de materiais pedagógicos."],classatrium:["0.20.0","Portal de entrada para ferramentas autorizadas."],classclavis:["0.40.0","Administração de pessoas, escopos, licenças e auditoria de acesso."]
   };
   for(const [slug,[version,description]] of Object.entries(catalog)) db.prepare("UPDATE applications SET version=?,description=?,icon_url=?,updated_at=? WHERE slug=?").run(version,description,`https://rgbittencourt.github.io/classatrium/assets/apps/${slug}-icone.svg`,now,slug);
 

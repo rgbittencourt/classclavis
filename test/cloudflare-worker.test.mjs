@@ -13,7 +13,7 @@ function environment() {
     CLASSATRIUM_URL: "https://atrium.example/",
     ALLOWED_ORIGINS: "https://atrium.example,https://classauthor.vercel.app",
     APPLICATION_VERSION_FETCH: async (url) => new Response(JSON.stringify({
-      version: url.includes("classatrium") ? "0.19.0" : "0.39.0"
+      version: url.includes("classatrium") ? "0.20.0" : "0.40.0"
     }), { status: 200, headers: { "Content-Type": "application/json" } }),
     DB: fakeD1()
   };
@@ -94,7 +94,7 @@ async function authenticateOwner(env) {
 test("Worker publica saúde e JWKS sem chave privada", async () => {
   const env = environment();
   const health = await (await route(new Request("https://classclavis.example/api/v1/health"), env)).json();
-  assert.equal(health.version, "0.39.0");
+  assert.equal(health.version, "0.40.0");
   assert.equal(health.launchGatewayMode, "cross-application-session");
   assert.equal(health.retentionMode, "manual-stage-1");
   assert.equal(health.resourceAuthorizationMode, "enforce");

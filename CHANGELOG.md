@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.40.0 - 2026-12-07
+
+- cadastra o ClassTilpass `0.15.0` no catálogo oficial e no gateway de lançamentos;
+- reconhece a capacidade `app.launch` e permite sessão própria validada para o ClassTilpass;
+- adiciona a fonte automática de versão e o endereço de homologação no Render;
+- sincroniza o ClassAtrium `0.20.0` pela migração `0043_classtilpass_gateway.sql`.
+
 ## 0.39.0 - 2026-12-06
 
 - consulta automaticamente a versão publicada por cada aplicação do Ecossistema Class;

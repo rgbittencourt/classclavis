@@ -1,6 +1,6 @@
 # Estado atual e continuidade do Ecossistema Class
 
-**Registro de passagem:** 5 de dezembro de 2026
+**Registro de passagem:** 7 de dezembro de 2026
 **Responsável:** Prof. Rogério Bittencourt · INOVALAB — IFSC
 **Objetivo:** permitir a retomada integral do trabalho em uma nova conversa, máquina ou ambiente, sem depender do histórico anterior.
 
@@ -8,9 +8,10 @@
 
 | Componente | Versão | Endereço |
 |---|---:|---|
-| ClassClavis | `0.39.0` preparado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
-| API ClassClavis | `0.39.0` preparada | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
-| ClassAtrium | `0.19.0` preparado | <https://rgbittencourt.github.io/classatrium/> |
+| ClassClavis | `0.40.0` preparado | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/> |
+| API ClassClavis | `0.40.0` preparada | <https://classclavis-homologacao.rogerio-bittencourt-1a9.workers.dev/api/v1/health> |
+| ClassAtrium | `0.20.0` preparado | <https://rgbittencourt.github.io/classatrium/> |
+| ClassTilpass | `0.15.0` preparado | <https://classtilpass-homologacao.onrender.com/> |
 | ClassAuthor | `2.0.0` publicado | <https://classauthor.vercel.app/> |
 | ClassAtelier | `1.40.2` publicado | <https://rgbittencourt.github.io/classatelier/> |
 | ClassAcervo | `1.9.1` publicado | <https://rgbittencourt.github.io/classacervo/> |
@@ -37,6 +38,7 @@
 - ClassAuthor `1.25.2` promove formalmente o redesenho do estúdio a interface principal de produção, remove as marcas “teste” e “nova proposta” e adota o subtítulo “estúdio de autoria pedagógica”. ClassAtrium `0.18.2`, ClassClavis `0.38.4` e a migração `0040_classauthor_production_design.sql` sincronizam o catálogo.
 - ClassAuthor `2.0.0` identifica a nova geração da interface e mantém compatibilidade integral com projetos, rascunhos e backups da série `1.x`. ClassAtrium `0.18.3`, ClassClavis `0.38.5` e a migração `0041_classauthor_2_0_0.sql` publicam essa decisão no catálogo oficial.
 - ClassAtrium `0.19.0` e ClassClavis `0.39.0` eliminam a atualização manual das versões nos cards. O ClassClavis consulta a versão publicada por cada aplicação, em paralelo, usa cache de cinco minutos e devolve a última versão conhecida se uma fonte estiver indisponível. O Atrium atualiza os cards na entrada e novamente a cada cinco minutos enquanto permanecer aberto.
+- ClassTilpass `0.15.0`, ClassAtrium `0.20.0` e ClassClavis `0.40.0` preparam a entrada licenciada do novo aplicativo. O ClassTilpass troca a concessão `app.launch` por cookie próprio `HttpOnly`, mantém permanente a sessão do único proprietário e bloqueia a interface funcional quando a autorização não é confirmada. O card, a versão automática e a capacidade `classtilpass:app.launch` passam a integrar o catálogo central. O material do professor permanece no diretório local escolhido; a hospedagem processa apenas a cópia temporária necessária e a elimina ao finalizar o pacote.
 
 Ao abrir qualquer ferramenta pelo ClassAtrium, a concessão assinada `app.launch` vale somente cinco minutos para realizar a passagem entre os dois aplicativos e é descartada logo depois. Para o Prof. Rogério Bittencourt, único proprietário, o Clavis troca essa mensagem técnica por uma sessão permanente: não existe encerramento automático no Atrium, no Clavis ou nas aplicações que já adotaram a sessão protegida. Os cinco minutos não são prazo de acesso. Todas as demais pessoas continuam sujeitas a licenças, revogação e sessões temporárias.
 
@@ -221,7 +223,7 @@ A conclusão da retenção no curso-laboratório não encerra o Ecossistema Clas
 
 ### Próximos passos imediatos
 
-1. integrar a CAPA do ClassAtelier ao gateway, eliminando a exceção temporária das quatro ações legadas do editor;
+1. publicar o ClassTilpass `0.15.0`, criar o serviço de homologação no Render e validar o lançamento real pelo ClassAtrium;
 2. manter a tabela canônica de prazos sincronizada com código, testes e manuais;
 3. manter convites, autorizações, licenças revogadas, identificadores de entrega e eventos de auditoria somente em `dry-run`; qualquer nova categoria de expurgo exige outra autorização explícita e novo backup;
 4. verificar domínio próprio no Resend e substituir `onboarding@resend.dev` quando o projeto possuir uma zona DNS controlada;
@@ -240,7 +242,7 @@ O `CLASSCLAVIS_OWNER_TOKEN` permanece apenas no servidor local de desenvolviment
 
 ## 9. Texto pronto para uma nova conversa
 
-> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md`, `docs/FLUXO-OPERACIONAL.md` e `docs/PRAZOS-E-VALIDADES.md` no repositório `rgbittencourt/classclavis`, depois o Manual Completo `1.32.0`, a referência de design do ClassAuthor e a política `0.5` em `rgbittencourt/ecossistema-class-marcas`. Estão preparados ClassClavis `0.39.0` e ClassAtrium `0.19.0`, com atualização automática das versões dos cards a cada cinco minutos; permanecem ClassAuthor `2.0.0`, ClassAtelier `1.40.2`, ClassAcervo `1.9.1`, ClassPuente `0.12.1`, Extensão ClassPuente `0.6.2` e ClassNotlibro `0.12.2`. ClassAuthor, ClassAtelier, ClassAcervo e ClassPuente possuem portarias padronizadas e validam o acesso pelo ClassClavis. Existe uma única credencial humana permanente do proprietário; suas sessões no Clavis, no Atrium e nas aplicações protegidas também são permanentes. A concessão de passagem continua válida por cinco minutos e descartável para todos, pois não é licença nem sessão. As demais pessoas têm sessão do Atrium de dez minutos e sessões próprias de até oito horas, sempre limitadas pela licença. O estudante não acessa ferramentas do Ecossistema Class: assiste à aula no Moodle e, quando o professor habilita, usa somente o caderno incorporado, sem relatórios nem exportação. Preserve Versionamento Semântico, documentação, capturas atuais, testes, GitHub, a tabela canônica de prazos e as regras de segurança registradas.
+> Continue a implementação do Ecossistema Class a partir da documentação oficial. Leia primeiro `docs/ESTADO-ATUAL-E-CONTINUIDADE.md`, `docs/FLUXO-OPERACIONAL.md` e `docs/PRAZOS-E-VALIDADES.md` no repositório `rgbittencourt/classclavis`, depois o Manual Completo, a referência de design do ClassAuthor e a política vigente em `rgbittencourt/ecossistema-class-marcas`. Estão preparados ClassClavis `0.40.0`, ClassAtrium `0.20.0` e ClassTilpass `0.15.0`; o Tilpass entra pelo Atrium, exige licença `classtilpass:app.launch`, guarda os materiais no diretório local escolhido pelo professor e usa o servidor apenas para processamento temporário. Existe uma única credencial humana permanente do proprietário; suas sessões no Clavis, no Atrium e nas aplicações protegidas também são permanentes. A concessão de passagem continua válida por cinco minutos e descartável para todos, pois não é licença nem sessão. As demais pessoas têm sessão do Atrium de dez minutos e sessões próprias de até oito horas, sempre limitadas pela licença. O estudante não acessa ferramentas do Ecossistema Class. Preserve Versionamento Semântico, documentação, capturas atuais, testes, GitHub, a tabela canônica de prazos e as regras de segurança registradas.
 
 ## 10. Critério para sair da homologação
 

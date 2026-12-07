@@ -7,7 +7,8 @@ const APPLICATION_CAPABILITIES = Object.freeze({
   classnotlibro: ["app.launch", "notebook.enable"],
   classauthor: ["app.launch"], classatelier: ["app.launch"], classacervo: ["app.launch"],
   classpuente: ["app.launch", "activity.configure"], classsaga: ["app.launch", "notebook.analytics.read"],
-  classgradus: ["app.launch", "notebook.evidence.read"], classelenchos: ["app.launch"], classclavis: ["app.launch"]
+  classgradus: ["app.launch", "notebook.evidence.read"], classelenchos: ["app.launch"],
+  classtilpass: ["app.launch"], classclavis: ["app.launch"]
 });
 const RETENTION_POLICIES = Object.freeze([
   { key: "auditEvents", label: "Eventos de auditoria", status: "approved", retention: "18 months", cutoff: (now) => subtractUtcMonths(now, 18), sql: "SELECT COUNT(*) value FROM audit_events WHERE occurred_at < ?" },
@@ -37,7 +38,7 @@ export async function route(request, env) {
   if (request.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
   if (url.pathname === "/api/v1/health") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);
-    return json({ status: "ok", version: "0.39.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "cross-application-session", applicationVersionMode: "automatic-five-minute-cache", retentionMode: "manual-stage-1" }, 200, cors);
+    return json({ status: "ok", version: "0.40.0", mode: "cloudflare-homologation", signingKeyMode: "configured", signingKeyId: keys.keyId, emailDeliveryMode: env.RESEND_API_KEY ? "configured" : "pending_configuration", ownerAuthenticationMode: "email_code", resourceAuthorizationMode: "enforce", launchGatewayMode: "cross-application-session", applicationVersionMode: "automatic-five-minute-cache", retentionMode: "manual-stage-1" }, 200, cors);
   }
   if (url.pathname === "/api/v1/jwks" && request.method === "GET") {
     const keys = await signingKeys(env.CLASSCLAVIS_SIGNING_KEY_B64);

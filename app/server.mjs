@@ -10,7 +10,7 @@ import { resolveApplicationVersions } from "./application-versions.mjs";
 
 const APP_DIR = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = resolve(APP_DIR, "public");
-const APPLICATION_CAPABILITIES = Object.freeze({ classatrium:["portal.read"],classnotlibro:["app.launch","notebook.enable"],classauthor:["app.launch"],classatelier:["app.launch"],classacervo:["app.launch"],classpuente:["app.launch","activity.configure"],classsaga:["app.launch","notebook.analytics.read"],classgradus:["app.launch","notebook.evidence.read"],classelenchos:["app.launch"],classclavis:["app.launch"] });
+const APPLICATION_CAPABILITIES = Object.freeze({ classatrium:["portal.read"],classnotlibro:["app.launch","notebook.enable"],classauthor:["app.launch"],classatelier:["app.launch"],classacervo:["app.launch"],classpuente:["app.launch","activity.configure"],classsaga:["app.launch","notebook.analytics.read"],classgradus:["app.launch","notebook.evidence.read"],classelenchos:["app.launch"],classtilpass:["app.launch"],classclavis:["app.launch"] });
 
 export function createClassClavisServer({
   dbPath,
@@ -45,7 +45,7 @@ async function handleApi(request, response, url, repository, token, allowedOrigi
   const cors = corsHeaders(request, allowedOrigins);
   if (request.method === "OPTIONS") return sendEmpty(response, cors ? 204 : 403, cors || {});
   if (url.pathname === "/api/v1/health") return sendJson(response, 200, {
-    status: "ok", version: "0.39.0", mode: "local-homologation", launchGatewayMode: "cross-application-session",
+    status: "ok", version: "0.40.0", mode: "local-homologation", launchGatewayMode: "cross-application-session",
     signingKeyMode: portalConfig.mode, signingKeyId: portalConfig.keyId
   }, cors);
   if (request.method === "GET" && url.pathname === "/api/v1/jwks") {
@@ -342,7 +342,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const host = process.env.HOST || "127.0.0.1";
   const { server, token } = createClassClavisServer({ ownerToken: process.env.CLASSCLAVIS_OWNER_TOKEN });
   server.listen(port, host, () => {
-    console.log(`ClassClavis v0.39.0 em http://${host}:${port}/#token=${token}`);
+    console.log(`ClassClavis v0.40.0 em http://${host}:${port}/#token=${token}`);
     console.log("Homologação local: nenhuma ferramenta de produção foi alterada.");
   });
 }
